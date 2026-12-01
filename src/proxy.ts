@@ -34,6 +34,8 @@ const handleI18nRouting = createMiddleware(routing);
  */
 function getClientIp(request: NextRequest): string {
   return (
+    // Cloudflare sets cf-connecting-ip and sends no x-forwarded-for to the Worker
+    request.headers.get("cf-connecting-ip") ??
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     request.headers.get("x-real-ip") ??
     "anonymous"

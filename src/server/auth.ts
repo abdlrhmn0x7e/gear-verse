@@ -72,6 +72,10 @@ export const auth = betterAuth({
   },
 
   advanced: {
+    // Cloudflare sends the visitor's IP only in cf-connecting-ip; without it every visitor shares one rate-limit bucket
+    ipAddress: {
+      ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"],
+    },
     database: {
       generateId: false,
       useNumberId: true,
