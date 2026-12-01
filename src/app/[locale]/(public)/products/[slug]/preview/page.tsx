@@ -10,8 +10,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// a blocking route: the session read gates the page instead of streaming behind a boundary, so a draft only renders for admins
-export const instant = false;
 
 export default async function ProductPreviewPage({
   params,
