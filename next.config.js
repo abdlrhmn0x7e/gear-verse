@@ -9,7 +9,9 @@ import { env } from "./src/env.js";
 
 /** @type {import("next").NextConfig} */
 const config = {
-  cacheComponents: true,
+  // Cloudflare's adapter can't resume Partial Prerendering yet (opennextjs-cloudflare#1318), so pages render whole
+  // while `use cache` keeps caching their data
+  cacheComponents: false,
   // Every cached read is expired by its tag when the admin or a checkout changes the data, so the built-in 15-minute
   // revalidate only re-rendered unchanged pages for crawlers and prefetches, which used up Vercel's CPU allowance.
   // Redefining "default" covers each `use cache` that calls no cacheLife.
@@ -20,9 +22,9 @@ const config = {
       expire: 2592000, // 30 days
     },
   },
-  partialPrefetching: true,
   reactCompiler: true,
   experimental: {
+    useCache: true,
     turbopackRustReactCompiler: true,
     // On Vercel the restored Turbopack build cache recompiled from cold anyway (72s for a 4-file change, 3.2s locally),
     // so it only added ~16s of compaction before deploy and a 936 MB cache upload after. Dev keeps its cache.
@@ -30,6 +32,8 @@ const config = {
     // the storefront's root layout sits under [locale] and the admin has its own, so unmatched URLs need a 404 of their own
     globalNotFound: true,
   },
+  // left unbundled so the Workers build resolves their workerd entries: postgres's cloudflare:sockets client, Sentry's edge SDK
+  serverExternalPackages: ["postgres", "@sentry/nextjs"],
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -88,6 +92,9 @@ export default withSentryConfig(createNextIntlPlugin()(config), {
 
   // Avoid Ad Blockers
   tunnelRoute: true,
+
+  // its diagnostics-channel hooks only work on Node and add ~3 MB to the Worker, past Cloudflare's 10 MiB limit
+  buildTimeInstrumentation: false,
 
   // Capture React components names
   reactComponentAnnotation: {
