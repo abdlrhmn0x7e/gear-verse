@@ -20,6 +20,8 @@ async function getClientIp(): Promise<string> {
   await connection();
   const headersList = await headers();
   return (
+    // Cloudflare sets cf-connecting-ip and sends no x-forwarded-for to the Worker
+    headersList.get("cf-connecting-ip") ??
     headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     headersList.get("x-real-ip") ??
     "anonymous"

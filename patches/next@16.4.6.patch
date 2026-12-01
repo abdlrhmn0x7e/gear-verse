@@ -1,0 +1,14 @@
+diff --git a/dist/server/use-cache/use-cache-wrapper.js b/dist/server/use-cache/use-cache-wrapper.js
+index 5d1ecdac7184151473345ac6b0931a4a0e3d6247..5ff52c40623181bfd9a3805c4c02cd6a43eb3211 100644
+--- a/dist/server/use-cache/use-cache-wrapper.js
++++ b/dist/server/use-cache/use-cache-wrapper.js
+@@ -2080,7 +2080,8 @@ async function cache(kind, id, boundArgsLength, originalFn, args) {
+         // not be registered for other requests to join. And a draft mode request
+         // must not join a pending public fill, because it would be served the
+         // published content instead of the draft.
+-        const skipCrossRequestDedupe = isPrivate && !process.env.__NEXT_DEV_SERVER || workStore.isDraftMode;
++        // patched: Cloudflare Workers can't settle one request's promise in another (opennextjs-cloudflare#1464)
++        const skipCrossRequestDedupe = true;
+         try {
+             // The loop handles cross-request root param mismatches: when a
+             // cross-request joiner discovers that the leader's root params differ
