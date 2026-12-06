@@ -21,6 +21,8 @@ export default defineConfig({
       emitTsDeclarations: true,
       // the URL alone picks the locale ("/" is English, "/ar" is Arabic), so one URL always renders one page and can be cached
       strategy: ["url", "baseLocale"],
+      // "/ar", not "/ar/", as the Next.js app linked and canonicalized it
+      trailingSlash: "never",
     }),
   ],
 });

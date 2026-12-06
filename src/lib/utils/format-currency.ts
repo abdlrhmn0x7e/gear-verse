@@ -1,4 +1,5 @@
-import type { Locale } from "#lib/i18n/routing";
+import type { Locale } from "#lib/i18n/routing.ts";
+import { getLocale } from "#lib/paraglide/runtime.js";
 
 // Arabic keeps Western digits, as Egyptian shops and receipts write prices
 const NUMBER_LOCALES = {
@@ -6,7 +7,7 @@ const NUMBER_LOCALES = {
   ar: "ar-EG-u-nu-latn",
 } satisfies Record<Locale, string>;
 
-export function formatCurrency(amount: number, locale: Locale) {
+export function formatCurrency(amount: number, locale: Locale = getLocale()) {
   const whole = Number.isInteger(amount);
   return (
     new Intl.NumberFormat(NUMBER_LOCALES[locale], {
