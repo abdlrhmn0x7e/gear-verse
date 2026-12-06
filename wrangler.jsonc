@@ -3,6 +3,7 @@
   // not "gear-verse": that is the live Next.js Worker, and a deploy from this branch must not replace it before cutover
   "name": "gear-verse-svelte",
   "compatibility_date": "2025-11-01",
+  // nodejs_compat gives SvelteKit and Sentry AsyncLocalStorage
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // the adapter points the assets directory at its build output
   "assets": { "binding": "ASSETS" },
@@ -10,7 +11,12 @@
   "workers_dev": true,
   "preview_urls": true,
   "hyperdrive": [
-    // pools Neon connections near the database
+    // pools Neon connections near the database. Local runs connect to DATABASE_URL instead, see AGENTS.md
     { "binding": "HYPERDRIVE", "id": "14c07771748e4601a0073d4108c5b149" },
+  ],
+  "kv_namespaces": [
+    // the data cache's tag versions (src/server/cache.ts). Placeholder id: create the real namespace with
+    // `wrangler kv namespace create CACHE_TAGS` before the first deploy and put its id here. Local runs emulate KV with any id.
+    { "binding": "CACHE_TAGS", "id": "00000000000000000000000000000000" },
   ],
 }

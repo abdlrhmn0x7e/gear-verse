@@ -2,9 +2,25 @@ import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import adapter from "@sveltejs/adapter-cloudflare";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  // dev runs the server in Node with workerd's resolve conditions, and postgres's workerd build needs
+  // cloudflare:sockets, which only workerd has
+  resolve:
+    command === "serve"
+      ? {
+          alias: [
+            {
+              find: /^postgres$/,
+              replacement: fileURLToPath(
+                new URL("node_modules/postgres/src/index.js", import.meta.url),
+              ),
+            },
+          ],
+        }
+      : undefined,
   plugins: [
     tailwindcss(),
     sveltekit({
@@ -23,4 +39,4 @@ export default defineConfig({
       strategy: ["url", "baseLocale"],
     }),
   ],
-});
+}));
