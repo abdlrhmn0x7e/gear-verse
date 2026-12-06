@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import { db } from "#server/db";
-import { storeSettings } from "#server/db/schema";
+import { db } from "#server/db/index.ts";
+import { storeSettings } from "#server/db/schema/index.ts";
 
 export const _settings = {
   queries: {

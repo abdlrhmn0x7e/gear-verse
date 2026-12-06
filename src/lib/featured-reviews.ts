@@ -1,5 +1,5 @@
-import { cacheLife, cacheTag } from "next/cache";
-import { app } from "#server/application";
+import { app } from "#server/application/index.ts";
+import { cached } from "#server/cache.ts";
 
 export type FeaturedReview = Awaited<
   ReturnType<typeof getFeaturedReviews>
@@ -9,13 +9,10 @@ export type FeaturedReview = Awaited<
  * Real reviews from across the store for the home page, and for products that have none of their own yet.
  * Writing, editing or deleting a review expires the "reviews" tag.
  */
-export async function getFeaturedReviews(limit: number) {
-  "use cache";
-
-  cacheTag("reviews");
-  cacheLife("days");
-
-  return app.public.reviews.queries.findFeatured(limit);
+export function getFeaturedReviews(limit: number) {
+  return cached(`featured-reviews:${limit}`, ["reviews"], () =>
+    app.public.reviews.queries.findFeatured(limit),
+  );
 }
 
 /** "Omar Magdy" becomes "Omar M.": enough to read as a person without putting a full name on the home page. */

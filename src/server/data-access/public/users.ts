@@ -1,5 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { db } from "#server/db";
+import { db } from "#server/db/index.ts";
 import {
   addresses,
   cartItems,
@@ -9,7 +9,7 @@ import {
   products,
   reviews,
   users,
-} from "#server/db/schema";
+} from "#server/db/schema/index.ts";
 import { cartLineKey, mergeCartLines } from "../common/merge-cart-lines";
 
 export const _users = {

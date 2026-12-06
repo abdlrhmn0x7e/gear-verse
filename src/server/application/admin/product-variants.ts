@@ -1,8 +1,8 @@
-import { AppError } from "#lib/errors/app-error";
-import type { UpdateProductVariantInput } from "#lib/schemas/entities/product-variants";
-import { tryCatch } from "#lib/utils/try-catch";
-import { data } from "#server/data-access";
-import { invalidateProducts } from "#server/actions/cache";
+import { AppError } from "#lib/errors/app-error.ts";
+import type { UpdateProductVariantInput } from "#lib/schemas/entities/product-variants.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
+import { data } from "#server/data-access/index.ts";
+import { invalidateProducts } from "#server/actions/cache.ts";
 
 export const _productVariants = {
   queries: {

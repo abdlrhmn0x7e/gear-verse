@@ -1,14 +1,14 @@
-import type { BrandsGetPageInput } from "#lib/schemas/contracts/admin/brands";
+import type { BrandsGetPageInput } from "#lib/schemas/contracts/admin/brands.ts";
 import type {
   CreateBrandInput,
   UpdateBrandInput,
-} from "#lib/schemas/entities/brand";
-import { generateSlug } from "#lib/utils/slugs";
-import { data } from "#server/data-access";
+} from "#lib/schemas/entities/brand.ts";
+import { generateSlug } from "#lib/utils/slugs.ts";
+import { data } from "#server/data-access/index.ts";
 import { paginate } from "../helpers/pagination";
-import { tryCatch } from "#lib/utils/try-catch";
-import { AppError } from "#lib/errors/app-error";
-import { invalidateCache } from "#server/actions/cache";
+import { tryCatch } from "#lib/utils/try-catch.ts";
+import { AppError } from "#lib/errors/app-error.ts";
+import { invalidateCache } from "#server/actions/cache.ts";
 
 export const _brands = {
   queries: {

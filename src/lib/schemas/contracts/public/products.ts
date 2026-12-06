@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { paginationSchema } from "../pagination";
-import { routing } from "#lib/i18n/routing";
+import { routing } from "#lib/i18n/routing.ts";
 
 /** Route handlers can't read the [locale] segment, so storefront queries send it. */
 export const localeSchema = z

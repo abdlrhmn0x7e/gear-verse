@@ -9,9 +9,8 @@
 import type { JSONContent } from "@tiptap/core";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { isDeepStrictEqual } from "node:util";
-import { env } from "~/env";
-import { db } from "#server/db";
-import { categories, products } from "#server/db/schema";
+import { db } from "#server/db/index.ts";
+import { categories, products } from "#server/db/schema/index.ts";
 import drafts from "./drafts.json";
 
 type Draft<English, Arabic> = {
@@ -22,7 +21,7 @@ type Draft<English, Arabic> = {
 };
 
 const write = process.argv.includes("--write");
-const target = new URL(env.DATABASE_URL);
+const target = new URL(process.env.DATABASE_URL!);
 console.log(
   `${write ? "Writing to" : "Dry run against"} ${target.host}${target.pathname}\n`,
 );

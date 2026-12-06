@@ -1,5 +1,5 @@
-import { db } from "#server/db";
-import { carts } from "#server/db/schema";
+import { db } from "#server/db/index.ts";
+import { carts } from "#server/db/schema/index.ts";
 import { eq } from "drizzle-orm";
 
 export const _carts = {

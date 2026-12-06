@@ -10,9 +10,9 @@ import {
   type AnyColumn,
   type SQL,
 } from "drizzle-orm";
-import { AppError } from "#lib/errors/app-error";
-import { productAttributeValues } from "#server/db/schema/attributes";
-import { inventoryItems } from "#server/db/schema/inventory";
+import { AppError } from "#lib/errors/app-error.ts";
+import { productAttributeValues } from "#server/db/schema/attributes.ts";
+import { inventoryItems } from "#server/db/schema/inventory.ts";
 import { db, type Tx } from "../../db";
 import {
   categoryProductPositions,
@@ -31,7 +31,7 @@ import { fullVariantValuesCTE } from "../common/cte";
 import { getProductsOrdering } from "../common/products-ordering";
 import type { Pagination } from "../common/types";
 import { withTx } from "../common/transaction";
-import type { ArabicStatus } from "#lib/arabic";
+import type { ArabicStatus } from "#lib/arabic.ts";
 import { type NewOption } from "./options";
 import { _productVariants } from "./product-variants";
 

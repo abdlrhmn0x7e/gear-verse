@@ -1,5 +1,5 @@
 import { sql, eq, and } from "drizzle-orm";
-import { db } from "#server/db";
+import { QueryBuilder } from "drizzle-orm/pg-core";
 import {
   inventoryItems,
   media,
@@ -7,7 +7,7 @@ import {
   productOptionValues,
   productOptionValuesVariants,
   productVariants,
-} from "#server/db/schema";
+} from "#server/db/schema/index.ts";
 
 /**
  * A variant's option values ("Red", "Large") in the order its options are
@@ -16,6 +16,10 @@ import {
 export const orderedOptionValues = sql<
   string[]
 >`jsonb_agg(${productOptionValues.value} order by ${productOptions.order}, ${productOptions.id})`;
+
+// built without a database client: these are created at module load, outside any request, and queries that use them
+// run on the request's own client
+const db = new QueryBuilder();
 
 export const variantValuesCTE = db.$with("variant_values").as(
   db

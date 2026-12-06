@@ -8,7 +8,7 @@ import {
   timestamp,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import type { OrderMessageTemplates } from "#lib/order-message";
+import type { OrderMessageTemplates } from "#lib/order-message.ts";
 
 /**
  * The store's own details, one row only: the `id = 1` check keeps a second

@@ -1,7 +1,7 @@
-import { createTRPCRouter, protectedProcedure } from "#server/api/init";
-import { tryCatch } from "#lib/utils/try-catch";
+import { createTRPCRouter, protectedProcedure } from "#server/api/init.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
 import { errorMap } from "../../error-map";
-import { newCartItemSchema } from "#lib/schemas/entities/cart";
+import { newCartItemSchema } from "#lib/schemas/entities/cart.ts";
 import z from "zod";
 
 export const userCartsRouter = createTRPCRouter({

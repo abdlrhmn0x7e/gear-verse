@@ -1,11 +1,91 @@
-import type { Handle } from '@sveltejs/kit/hooks';
-import { getTextDirection } from '#lib/paraglide/runtime.js';
-import { paraglideMiddleware } from '#lib/paraglide/server.js';
+import { error, redirect } from "@sveltejs/kit";
+import { sequence, type Handle } from "@sveltejs/kit/hooks";
+import {
+  handleErrorWithSentry,
+  initCloudflareSentryHandle,
+  sentryHandle,
+} from "@sentry/sveltekit";
+import { PUBLIC_SENTRY_DSN } from "$app/env/public";
+import { getTextDirection } from "#lib/paraglide/runtime.js";
+import { paraglideMiddleware } from "#lib/paraglide/server.js";
 
-const handleParaglide: Handle = ({ event, resolve }) => paraglideMiddleware(event.request, ({ request, locale }) => {
-	return resolve({ ...event, request }, {
-		transformPageChunk: ({ html }) => html.replace('%paraglide.lang%', locale).replace('%paraglide.dir%', getTextDirection(locale))
-	});
-});
+// shortcut: hand-listed renamed product slugs, until slug edits in the admin record their own redirects
+const redirects = new Map(
+  ["", "/ar"].map((prefix) => [
+    `${prefix}/products/razer-huntman-v3-pro-tenekyeless-8khz-white-editiongood-condition`,
+    `${prefix}/products/razer-huntsman-v3-pro-tenkeyless-8khz-white-edition-used`,
+  ]),
+);
 
-export const handle: Handle = handleParaglide;
+const handleRedirects: Handle = ({ event, resolve }) => {
+  const destination = redirects.get(event.url.pathname);
+  if (destination) redirect(308, destination);
+  return resolve(event);
+};
+
+/** Auth routes: 30 requests per minute per visitor. */
+const handleAuthRateLimit: Handle = async ({ event, resolve }) => {
+  if (!event.url.pathname.startsWith("/api/auth")) return resolve(event);
+
+  const { ratelimit } = await import("#server/ratelimit.ts");
+  if (!ratelimit) return resolve(event);
+
+  // Cloudflare sends the visitor's IP only in cf-connecting-ip, which the adapter returns here
+  const { success, reset } = await ratelimit.auth.limit(
+    event.getClientAddress(),
+  );
+  if (!success) {
+    return Response.json(
+      {
+        error: "Too many requests",
+        message: `Rate limit exceeded. Try again at ${new Date(reset).toISOString()}`,
+      },
+      { status: 429 },
+    );
+  }
+
+  return resolve(event);
+};
+
+/** The admin is for admins only; anyone else gets the storefront's 404. */
+const handleAdminGuard: Handle = async ({ event, resolve }) => {
+  if (!/^\/admin(\/|$)/.test(event.url.pathname)) return resolve(event);
+
+  // loaded here only: the auth server pulls in the database and adapters, and every storefront page and link
+  // preload also runs these hooks, so importing it up top would cost each cold start for nothing
+  const { auth } = await import("#server/auth.ts");
+  const session = await auth.api.getSession({
+    headers: event.request.headers,
+  });
+
+  if (session?.user.role !== "admin") {
+    error(404);
+  }
+
+  return resolve(event);
+};
+
+const handleParaglide: Handle = ({ event, resolve }) =>
+  paraglideMiddleware(event.request, ({ request, locale }) =>
+    resolve(
+      { ...event, request },
+      {
+        transformPageChunk: ({ html }) =>
+          html
+            .replace("%paraglide.lang%", locale)
+            .replace("%paraglide.dir%", getTextDirection(locale)),
+      },
+    ),
+  );
+
+export const handle = sequence(
+  // without a DSN the SDK stays disabled
+  initCloudflareSentryHandle({ dsn: PUBLIC_SENTRY_DSN }),
+  sentryHandle(),
+  handleRedirects,
+  handleAuthRateLimit,
+  handleAdminGuard,
+  handleParaglide,
+);
+
+export const handleError = handleErrorWithSentry();

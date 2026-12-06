@@ -1,5 +1,5 @@
 import z from "zod";
-import { dashboardRanges } from "#server/application/helpers/dashboard-range";
+import { dashboardRanges } from "#server/application/helpers/dashboard-range.ts";
 import { paginationSchema } from "../pagination";
 
 export const ordersFilterSchema = z.object({

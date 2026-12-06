@@ -1,4 +1,4 @@
-import { env } from "~/env";
+import { PUBLIC_APP_URL } from "$app/env/public";
 
 /** The parts of a Nominatim `jsonv2` reverse result the address form uses. */
 export type NominatimAddress = {
@@ -21,7 +21,7 @@ export type NominatimAddress = {
 
 const ENDPOINT = "https://nominatim.openstreetmap.org/reverse";
 // Nominatim's usage policy asks every client to identify itself
-const USER_AGENT = `GearVerse/1.0 (+${env.NEXT_PUBLIC_APP_URL})`;
+const USER_AGENT = `GearVerse/1.0 (+${PUBLIC_APP_URL})`;
 const TIMEOUT_MS = 5000;
 
 export const _nominatim = {
@@ -51,7 +51,7 @@ export const _nominatim = {
       const response = await fetch(url, {
         headers: {
           "User-Agent": USER_AGENT,
-          Referer: env.NEXT_PUBLIC_APP_URL,
+          Referer: PUBLIC_APP_URL,
           Accept: "application/json",
         },
         cache: "no-store",

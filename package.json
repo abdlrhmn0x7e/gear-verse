@@ -8,9 +8,9 @@
     "#server/*": "./src/server/*"
   },
   "scripts": {
-    "dev": "vite dev",
+    "dev": "bun scripts/local-hyperdrive.ts vite dev",
     "build": "wrangler types && vite build",
-    "preview": "wrangler dev --port 4173",
+    "preview": "bun scripts/local-hyperdrive.ts wrangler dev --port 4173",
     "prepare": "svelte-kit sync || echo ''",
     "check": "wrangler types && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "gen": "wrangler types",

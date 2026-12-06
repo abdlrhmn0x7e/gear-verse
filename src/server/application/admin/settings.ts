@@ -1,17 +1,17 @@
-import { revalidateTag } from "next/cache";
-import { AppError } from "#lib/errors/app-error";
+import { AppError } from "#lib/errors/app-error.ts";
 import {
   defaultStoreSettings,
   splitEmails,
   type UpdateStoreSettingsInput,
-} from "#lib/schemas/entities/store-settings";
-import { tryCatch } from "#lib/utils/try-catch";
+} from "#lib/schemas/entities/store-settings.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
 import {
   defaultOrderMessageTemplates,
   type OrderMessageTemplates,
-} from "#lib/order-message";
-import { data } from "#server/data-access";
-import { isUndefinedTable } from "#server/data-access/common/errors";
+} from "#lib/order-message.ts";
+import { data } from "#server/data-access/index.ts";
+import { isUndefinedTable } from "#server/data-access/common/errors.ts";
+import { invalidateCache } from "#server/actions/cache.ts";
 
 export const _settings = {
   queries: {
@@ -43,8 +43,10 @@ export const _settings = {
       }
 
       return {
-        orderNotificationEmails: [] as string[],
-        ...(row ?? defaultStoreSettings),
+        ...(row ?? {
+          ...defaultStoreSettings,
+          orderNotificationEmails: [] as string[],
+        }),
         orderMessageTemplates: withDefaultTemplates(row?.orderMessageTemplates),
         ready: true,
       };
@@ -71,10 +73,9 @@ export const _settings = {
         );
       }
 
-      // tRPC runs in a Route Handler, where updateTag isn't allowed. An
-      // immediate expiry gives the same read-your-own-writes result: the next
-      // storefront request waits for fresh settings instead of serving stale.
-      revalidateTag("store-settings", { expire: 0 });
+      // the next storefront request waits for fresh settings instead of
+      // serving stale
+      await invalidateCache("store-settings");
 
       return {
         ...row,

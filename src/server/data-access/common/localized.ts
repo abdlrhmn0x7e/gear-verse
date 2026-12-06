@@ -1,5 +1,5 @@
 import { sql, type Column, type SQL } from "drizzle-orm";
-import type { Locale } from "#lib/i18n/routing";
+import type { Locale } from "#lib/i18n/routing.ts";
 
 /** `english` as the storefront shows it in `locale`: its Arabic twin on the Arabic site when there is one. */
 export function localized<T>(

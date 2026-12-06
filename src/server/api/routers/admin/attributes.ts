@@ -1,11 +1,11 @@
-import { tryCatch } from "#lib/utils/try-catch";
+import { tryCatch } from "#lib/utils/try-catch.ts";
 import { errorMap } from "../../error-map";
 import { adminProcedure, createTRPCRouter } from "../../init";
 import {
   connectCategoryAttributeInputSchema,
   createAttributeInputSchema,
   updateAttributeInputSchema,
-} from "#lib/schemas/entities/attribute";
+} from "#lib/schemas/entities/attribute.ts";
 import z from "zod";
 
 export const attributesRouter = createTRPCRouter({

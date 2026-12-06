@@ -1,7 +1,7 @@
-import { AppError } from "#lib/errors/app-error";
-import type { NewCartItem } from "#lib/schemas/entities/cart";
-import { tryCatch } from "#lib/utils/try-catch";
-import { data } from "#server/data-access";
+import { AppError } from "#lib/errors/app-error.ts";
+import type { NewCartItem } from "#lib/schemas/entities/cart.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
+import { data } from "#server/data-access/index.ts";
 
 export const _carts = {
   queries: {

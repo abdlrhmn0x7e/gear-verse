@@ -1,22 +1,26 @@
-import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { error } from "@sveltejs/kit";
+import { getRequestEvent } from "$app/server";
+import { PUBLIC_APP_URL } from "$app/env/public";
+import {
+  BETTER_AUTH_SECRET,
+  GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET,
+} from "$app/env/private";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { env } from "~/env";
-import { db } from "#server/db";
-import * as schema from "#server/db/schema";
+import { db } from "#server/db/index.ts";
+import * as schema from "#server/db/schema/index.ts";
 import { admin, anonymous, jwt } from "better-auth/plugins";
 import { mcp } from "@better-auth/mcp";
 import { cimd } from "@better-auth/cimd";
 import { fetchClientMetadataResource } from "@better-auth/cimd/node";
-import { nextCookies } from "better-auth/next-js";
+import { sveltekitCookies } from "better-auth/svelte-kit";
 import { data } from "./data-access";
-import { headers } from "next/headers";
-import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { invalidateCache } from "./actions/cache";
+import { perRequest } from "./request";
 
 /** The MCP endpoint admins paste into ChatGPT or Claude; access tokens are issued for this audience only. */
-export const mcpResource = `${env.NEXT_PUBLIC_APP_URL}/api/mcp`;
+export const mcpResource = `${PUBLIC_APP_URL}/api/mcp`;
 
 export function isActiveAdmin(user: Record<string, unknown>) {
   return user.role === "admin" && user.banned !== true;
@@ -24,7 +28,8 @@ export function isActiveAdmin(user: Record<string, unknown>) {
 
 function createAuth() {
   return betterAuth({
-    baseURL: env.NEXT_PUBLIC_APP_URL,
+    baseURL: PUBLIC_APP_URL,
+    secret: BETTER_AUTH_SECRET,
     // the jwt plugin's /token hands out a JWT for any session cookie; OAuth clients get theirs from /oauth2/token
     disabledPaths: ["/token"],
     database: drizzleAdapter(db, {
@@ -34,8 +39,8 @@ function createAuth() {
 
     socialProviders: {
       google: {
-        clientId: env.GOOGLE_CLIENT_ID,
-        clientSecret: env.GOOGLE_CLIENT_SECRET,
+        clientId: GOOGLE_CLIENT_ID,
+        clientSecret: GOOGLE_CLIENT_SECRET,
       },
     },
 
@@ -145,8 +150,8 @@ function createAuth() {
         },
       }),
       cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28" }),
-      // last, so cookies set by the other plugins' after hooks reach Next's cookie store
-      nextCookies(),
+      // last, so cookies set by the other plugins' after hooks reach SvelteKit's cookies
+      sveltekitCookies(getRequestEvent),
     ],
   });
 }
@@ -154,25 +159,16 @@ function createAuth() {
 type Auth = ReturnType<typeof createAuth>;
 
 // betterAuth() creates its $context promise at call time. On Cloudflare Workers, a module-level promise created during
-// one request (e.g. a segment prefetch that ends before $context settles) is dropped when that request ends, breaking
-// every later auth call on that isolate. Keying one instance per request (matching src/server/db/index.ts) keeps every
-// auth promise inside the request that awaits it; Node (next dev, bun scripts) keeps one shared instance.
+// one request (e.g. a prefetch that ends before $context settles) is dropped when that request ends, breaking every
+// later auth call on that isolate. One instance per request (matching src/server/db/index.ts) keeps every auth promise
+// inside the request that awaits it; Node (vite dev) keeps one shared instance.
 const isWorker = globalThis.navigator?.userAgent === "Cloudflare-Workers";
-const shared = isWorker ? undefined : createAuth();
-const instances = new WeakMap<object, Auth>();
+let shared: Auth | undefined;
+const requestAuth = isWorker
+  ? perRequest(createAuth)
+  : () => (shared ??= createAuth());
 
-function requestAuth(): Auth {
-  if (shared) return shared;
-  const context = getCloudflareContext();
-  let instance = instances.get(context);
-  if (!instance) {
-    instance = createAuth();
-    instances.set(context, instance);
-  }
-  return instance;
-}
-
-// callers like toNextJsHandler(auth.handler) read auth.handler at module load time, before any request context exists
+// callers like toSvelteKitHandler(auth) read auth.handler before any request context exists
 const deferredHandler: Auth["handler"] = (request) =>
   requestAuth().handler(request);
 
@@ -188,29 +184,22 @@ export const auth = new Proxy({} as Auth, {
   },
 });
 
-// better-auth checks its cookie cache against Date.now(). With partialPrefetching, headers() also resolves while a
-// prefetch is prerendered, so the session read waits for the real request instead of reading the clock there.
-export async function getSession() {
-  await connection();
-  return auth.api.getSession({ headers: await headers() });
+export function getSession() {
+  return auth.api.getSession({ headers: getRequestEvent().request.headers });
 }
 
 export async function requireAuth() {
-  "use server";
-
   const session = await getSession();
 
   if (!session) {
-    return notFound();
+    error(404);
   }
 }
 
 export async function requireAdmin() {
-  "use server";
-
   const session = await getSession();
 
   if (session?.user.role !== "admin") {
-    return notFound();
+    error(404);
   }
 }

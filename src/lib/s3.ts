@@ -1,14 +1,19 @@
-import { env } from "~/env";
+import {
+  AWS_S3_ACCESS_KEY_ID,
+  AWS_S3_BUCKET_NAME,
+  AWS_S3_REGION,
+  AWS_S3_SECRET_ACCESS_KEY,
+} from "$app/env/private";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const s3 = new S3Client({
-  region: env.AWS_S3_REGION,
+  region: AWS_S3_REGION,
   // the default signs the CRC32 of an empty body into presigned URLs, so S3 rejects every browser upload
   requestChecksumCalculation: "WHEN_REQUIRED",
   credentials: {
-    accessKeyId: env.AWS_S3_ACCESS_KEY_ID,
-    secretAccessKey: env.AWS_S3_SECRET_ACCESS_KEY,
+    accessKeyId: AWS_S3_ACCESS_KEY_ID,
+    secretAccessKey: AWS_S3_SECRET_ACCESS_KEY,
   },
 });
 
@@ -24,7 +29,7 @@ async function s3GetPresignedUrl({
   size: number;
 }) {
   const command = new PutObjectCommand({
-    Bucket: env.AWS_S3_BUCKET_NAME,
+    Bucket: AWS_S3_BUCKET_NAME,
     Key: fileId,
     ContentType: mimeType,
     ContentLength: size,
@@ -56,7 +61,7 @@ async function s3PutObject({
 }) {
   await s3.send(
     new PutObjectCommand({
-      Bucket: env.AWS_S3_BUCKET_NAME,
+      Bucket: AWS_S3_BUCKET_NAME,
       Key: key,
       Body: body,
       ContentType: mimeType,
@@ -68,7 +73,7 @@ async function s3PutObject({
 }
 
 function s3GetPublicUrl(key: string) {
-  return `https://${env.AWS_S3_BUCKET_NAME}.s3.${env.AWS_S3_REGION}.amazonaws.com/${key}`;
+  return `https://${AWS_S3_BUCKET_NAME}.s3.${AWS_S3_REGION}.amazonaws.com/${key}`;
 }
 
 /** Whether a URL points at an object in the project's bucket. */
