@@ -1,17 +1,17 @@
 import { revalidateTag } from "next/cache";
-import { AppError } from "~/lib/errors/app-error";
+import { AppError } from "#lib/errors/app-error";
 import {
   defaultStoreSettings,
   splitEmails,
   type UpdateStoreSettingsInput,
-} from "~/lib/schemas/entities/store-settings";
-import { tryCatch } from "~/lib/utils/try-catch";
+} from "#lib/schemas/entities/store-settings";
+import { tryCatch } from "#lib/utils/try-catch";
 import {
   defaultOrderMessageTemplates,
   type OrderMessageTemplates,
-} from "~/lib/order-message";
-import { data } from "~/server/data-access";
-import { isUndefinedTable } from "~/server/data-access/common/errors";
+} from "#lib/order-message";
+import { data } from "#server/data-access";
+import { isUndefinedTable } from "#server/data-access/common/errors";
 
 export const _settings = {
   queries: {

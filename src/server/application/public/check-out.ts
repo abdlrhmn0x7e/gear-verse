@@ -1,14 +1,14 @@
 import { after } from "next/server";
-import { AppError } from "~/lib/errors/app-error";
-import type { CreateAddressInput } from "~/lib/schemas/entities/address";
+import { AppError } from "#lib/errors/app-error";
+import type { CreateAddressInput } from "#lib/schemas/entities/address";
 import type {
   CreateOrderInput,
   CreateOrderItemInput,
-} from "~/lib/schemas/entities/order";
-import { tryCatch } from "~/lib/utils/try-catch";
-import { invalidateProducts } from "~/server/actions/cache";
-import { data } from "~/server/data-access";
-import { sendOrderPlacedEmail } from "~/server/emails/order-placed";
+} from "#lib/schemas/entities/order";
+import { tryCatch } from "#lib/utils/try-catch";
+import { invalidateProducts } from "#server/actions/cache";
+import { data } from "#server/data-access";
+import { sendOrderPlacedEmail } from "#server/emails/order-placed";
 
 export const _checkout = {
   queries: {

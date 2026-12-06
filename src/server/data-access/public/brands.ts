@@ -1,6 +1,6 @@
-import { db } from "~/server/db";
+import { db } from "#server/db";
 import { and, asc, eq, inArray } from "drizzle-orm";
-import { brands, media, products } from "~/server/db/schema";
+import { brands, media, products } from "#server/db/schema";
 import { getCategoryIdsBySlug } from "../common/category-ids";
 
 export const _brands = {

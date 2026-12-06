@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { tryCatch } from "~/lib/utils/try-catch";
+import { tryCatch } from "#lib/utils/try-catch";
 import { adminProcedure, createTRPCRouter } from "../../init";
 import {
   banUserInputSchema,
@@ -8,9 +8,9 @@ import {
   userIdInputSchema,
   usersGetManagePageInputSchema,
   usersGetPageInputSchema,
-} from "~/lib/schemas/contracts/admin/users";
+} from "#lib/schemas/contracts/admin/users";
 import { errorMap } from "../../error-map";
-import { createUserInputSchema } from "~/lib/schemas/entities/users";
+import { createUserInputSchema } from "#lib/schemas/entities/users";
 
 export const usersRouter = createTRPCRouter({
   queries: {

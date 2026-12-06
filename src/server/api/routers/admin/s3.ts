@@ -1,9 +1,9 @@
-import { s3GetPresignedUrl } from "~/lib/s3";
-import { createTRPCRouter, adminProcedure } from "~/server/api/init";
-import { tryCatch } from "~/lib/utils/try-catch";
+import { s3GetPresignedUrl } from "#lib/s3";
+import { createTRPCRouter, adminProcedure } from "#server/api/init";
+import { tryCatch } from "#lib/utils/try-catch";
 import { TRPCError } from "@trpc/server";
 import z from "zod";
-import { s3GetPresignedUrlInputSchema } from "~/lib/schemas/contracts/admin/s3";
+import { s3GetPresignedUrlInputSchema } from "#lib/schemas/contracts/admin/s3";
 
 export const s3Router = createTRPCRouter({
   /**

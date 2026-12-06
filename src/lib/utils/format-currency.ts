@@ -1,4 +1,4 @@
-import type { Locale } from "~/i18n/routing";
+import type { Locale } from "#lib/i18n/routing";
 
 // Arabic keeps Western digits, as Egyptian shops and receipts write prices
 const NUMBER_LOCALES = {

@@ -1,8 +1,8 @@
 import z from "zod";
 import { adminProcedure, createTRPCRouter } from "../../init";
-import { tryCatch } from "~/lib/utils/try-catch";
+import { tryCatch } from "#lib/utils/try-catch";
 import { errorMap } from "../../error-map";
-import { createAddressInputSchema } from "~/lib/schemas/entities";
+import { createAddressInputSchema } from "#lib/schemas/entities";
 
 export const addressesRouter = createTRPCRouter({
   queries: {

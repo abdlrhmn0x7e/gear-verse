@@ -1,4 +1,4 @@
-import type { AddressGovernoratesEnum } from "~/lib/schemas/entities/address";
+import type { AddressGovernoratesEnum } from "#lib/schemas/entities/address";
 
 /**
  * What a customer pays to ship to each governorate, in EGP: the cheapest

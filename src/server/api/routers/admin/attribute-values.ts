@@ -1,8 +1,8 @@
 import z from "zod";
 import { adminProcedure, createTRPCRouter } from "../../init";
-import { tryCatch } from "~/lib/utils/try-catch";
+import { tryCatch } from "#lib/utils/try-catch";
 import { errorMap } from "../../error-map";
-import { createAttributeValueInputSchema } from "~/lib/schemas/entities/attribute-value";
+import { createAttributeValueInputSchema } from "#lib/schemas/entities/attribute-value";
 
 export const attributeValuesRouter = createTRPCRouter({
   queries: {

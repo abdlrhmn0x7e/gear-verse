@@ -1,8 +1,8 @@
 import z from "zod";
-import { createTRPCRouter, protectedProcedure } from "~/server/api/init";
-import { tryCatch } from "~/lib/utils/try-catch";
+import { createTRPCRouter, protectedProcedure } from "#server/api/init";
+import { tryCatch } from "#lib/utils/try-catch";
 import { errorMap } from "../../error-map";
-import { ordersGetPageInputSchema } from "~/lib/schemas/contracts/public/orders";
+import { ordersGetPageInputSchema } from "#lib/schemas/contracts/public/orders";
 
 export const userOrdersRouter = createTRPCRouter({
   queries: {

@@ -1,6 +1,6 @@
-import { brandsFindAllInputSchema } from "~/lib/schemas/contracts/public/brands";
-import { tryCatch } from "~/lib/utils/try-catch";
-import { createTRPCRouter, publicProcedure } from "~/server/api/init";
+import { brandsFindAllInputSchema } from "#lib/schemas/contracts/public/brands";
+import { tryCatch } from "#lib/utils/try-catch";
+import { createTRPCRouter, publicProcedure } from "#server/api/init";
 import { errorMap } from "../../error-map";
 
 export const userBrandsRouter = createTRPCRouter({

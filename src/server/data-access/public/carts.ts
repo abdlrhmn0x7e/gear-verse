@@ -1,5 +1,5 @@
-import { AppError } from "~/lib/errors/app-error";
-import { db } from "~/server/db";
+import { AppError } from "#lib/errors/app-error";
+import { db } from "#server/db";
 import {
   cartItems,
   carts,
@@ -10,7 +10,7 @@ import {
   productOptionValuesVariants,
   products,
   productVariants,
-} from "~/server/db/schema";
+} from "#server/db/schema";
 import { orderedOptionValues } from "../common/cte";
 import { and, desc, eq, gt, isNull, isNotNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";

@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, not, sql } from "drizzle-orm";
-import { db } from "~/server/db";
-import { orderItems, orders } from "~/server/db/schema";
-import { products, reviews, users } from "~/server/db/schema";
+import { db } from "#server/db";
+import { orderItems, orders } from "#server/db/schema";
+import { products, reviews, users } from "#server/db/schema";
 
 type NewReview = typeof reviews.$inferInsert;
 type UpdateReview = Partial<NewReview>;

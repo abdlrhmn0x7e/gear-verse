@@ -1,9 +1,9 @@
 import { isAPIError } from "better-auth/api";
-import { data } from "~/server/data-access";
-import { auth } from "~/server/auth";
+import { data } from "#server/data-access";
+import { auth } from "#server/auth";
 import { paginate } from "../helpers/pagination";
-import { AppError } from "~/lib/errors/app-error";
-import { tryCatch } from "~/lib/utils/try-catch";
+import { AppError } from "#lib/errors/app-error";
+import { tryCatch } from "#lib/utils/try-catch";
 import {
   banDurations,
   type BanUserInput,
@@ -12,8 +12,8 @@ import {
   type UserIdInput,
   type UsersGetManagePageInput,
   type UsersGetPageInput,
-} from "~/lib/schemas/contracts";
-import type { CreateUserInput } from "~/lib/schemas/entities/users";
+} from "#lib/schemas/contracts";
+import type { CreateUserInput } from "#lib/schemas/entities/users";
 
 /** The signed-in admin making the change, and their request's headers for better-auth. */
 type Actor = { id: number; headers: Headers };

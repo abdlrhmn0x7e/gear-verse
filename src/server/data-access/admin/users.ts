@@ -1,5 +1,5 @@
-import { db } from "~/server/db";
-import { orders, sessions, users } from "~/server/db/schema";
+import { db } from "#server/db";
+import { orders, sessions, users } from "#server/db/schema";
 import {
   and,
   asc,
@@ -13,8 +13,8 @@ import {
   type SQL,
 } from "drizzle-orm";
 import type { Pagination } from "../common/types";
-import type { CreateUserInput } from "~/lib/schemas/entities/users";
-import type { UserRole, UserStatus } from "~/lib/schemas/contracts/admin/users";
+import type { CreateUserInput } from "#lib/schemas/entities/users";
+import type { UserRole, UserStatus } from "#lib/schemas/contracts/admin/users";
 
 /** Registered accounts only: guest checkouts make anonymous users. */
 const isRegistered = sql`${users.isAnonymous} is not true`;

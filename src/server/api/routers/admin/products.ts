@@ -1,7 +1,7 @@
 import {
   createProductInputSchema,
   updateProductInputSchema,
-} from "@schemas/entities";
+} from "#lib/schemas/entities";
 import z from "zod";
 import {
   productsBulkDeleteInputSchema,
@@ -11,10 +11,10 @@ import {
   productsReorderCategoryInputSchema,
   productsReorderPinnedInputSchema,
   productsReorderStoreInputSchema,
-} from "~/lib/schemas/contracts/admin/products";
-import { tryCatch } from "~/lib/utils/try-catch";
+} from "#lib/schemas/contracts/admin/products";
+import { tryCatch } from "#lib/utils/try-catch";
 import { errorMap } from "../../error-map";
-import { createTRPCRouter, adminProcedure } from "~/server/api/init";
+import { createTRPCRouter, adminProcedure } from "#server/api/init";
 
 export const productsRouter = createTRPCRouter({
   /**

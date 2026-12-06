@@ -1,4 +1,4 @@
-import type { JSONContent } from "@tiptap/react";
+import type { JSONContent } from "@tiptap/core";
 import { relations } from "drizzle-orm";
 import {
   bigint,

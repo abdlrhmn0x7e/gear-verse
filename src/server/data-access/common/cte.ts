@@ -1,5 +1,5 @@
 import { sql, eq, and } from "drizzle-orm";
-import { db } from "~/server/db";
+import { db } from "#server/db";
 import {
   inventoryItems,
   media,
@@ -7,7 +7,7 @@ import {
   productOptionValues,
   productOptionValuesVariants,
   productVariants,
-} from "~/server/db/schema";
+} from "#server/db/schema";
 
 /**
  * A variant's option values ("Red", "Large") in the order its options are

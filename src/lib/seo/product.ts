@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { formatCurrency } from "~/lib/utils/format-currency";
+import { formatCurrency } from "#lib/utils/format-currency";
 
 const DESCRIPTION_LENGTH = 160;
 const TITLE_LENGTH = 60;

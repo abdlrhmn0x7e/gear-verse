@@ -1,11 +1,11 @@
-import { createTRPCRouter, publicProcedure } from "~/server/api/init";
+import { createTRPCRouter, publicProcedure } from "#server/api/init";
 import z from "zod";
-import { tryCatch } from "~/lib/utils/try-catch";
+import { tryCatch } from "#lib/utils/try-catch";
 import { errorMap } from "../../error-map";
 import {
   localeSchema,
   productsGetPageInputSchema,
-} from "~/lib/schemas/contracts/public/products";
+} from "#lib/schemas/contracts/public/products";
 
 export const userProductsRouter = createTRPCRouter({
   queries: {

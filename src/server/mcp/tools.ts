@@ -1,30 +1,30 @@
 import type { ToolAnnotations } from "@modelcontextprotocol/server";
-import type { JSONContent } from "@tiptap/react";
+import type { JSONContent } from "@tiptap/core";
 import { MarkdownManager } from "@tiptap/markdown";
 import z from "zod";
 import {
   createProductInputSchema,
   updateProductInputSchema,
-} from "@schemas/entities";
-import { updateManyInventoryItemsInputSchema } from "~/lib/schemas/entities/inventory-item";
-import { productsGetPageInputSchema } from "~/lib/schemas/contracts/admin/products";
-import { brandsGetPageInputSchema } from "~/lib/schemas/contracts/admin/brands";
-import { mediaGetPageInputSchema } from "~/lib/schemas/contracts/admin/media";
-import { inventoryItemsGetPageInputSchema } from "~/lib/schemas/contracts/admin/inventory-items";
-import { AppError } from "~/lib/errors/app-error";
-import { createBrandInputSchema } from "~/lib/schemas/entities/brand";
-import { createCategoryInputSchema } from "~/lib/schemas/entities/category";
-import { deleteCategoryInputSchema } from "~/lib/schemas/contracts/admin/categories";
-import { contentExtensions } from "~/lib/editor/content-extensions";
+} from "#lib/schemas/entities";
+import { updateManyInventoryItemsInputSchema } from "#lib/schemas/entities/inventory-item";
+import { productsGetPageInputSchema } from "#lib/schemas/contracts/admin/products";
+import { brandsGetPageInputSchema } from "#lib/schemas/contracts/admin/brands";
+import { mediaGetPageInputSchema } from "#lib/schemas/contracts/admin/media";
+import { inventoryItemsGetPageInputSchema } from "#lib/schemas/contracts/admin/inventory-items";
+import { AppError } from "#lib/errors/app-error";
+import { createBrandInputSchema } from "#lib/schemas/entities/brand";
+import { createCategoryInputSchema } from "#lib/schemas/entities/category";
+import { deleteCategoryInputSchema } from "#lib/schemas/contracts/admin/categories";
+import { contentExtensions } from "#lib/editor/content-extensions";
 import {
   createFullOrderInputSchema,
   updateFullOrderInputSchema,
-} from "~/lib/schemas/entities/order";
-import { createAddressInputSchema } from "~/lib/schemas/entities/address";
-import { userEntitySchema } from "~/lib/schemas/entities/users";
-import { usersGetPageInputSchema } from "~/lib/schemas/contracts/admin/users";
-import { ordersGetPageInputSchema } from "~/lib/schemas/contracts/admin/orders";
-import { _admin } from "~/server/application/admin";
+} from "#lib/schemas/entities/order";
+import { createAddressInputSchema } from "#lib/schemas/entities/address";
+import { userEntitySchema } from "#lib/schemas/entities/users";
+import { usersGetPageInputSchema } from "#lib/schemas/contracts/admin/users";
+import { ordersGetPageInputSchema } from "#lib/schemas/contracts/admin/orders";
+import { _admin } from "#server/application/admin";
 
 export interface McpTool {
   name: string;

@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
-import { db } from "~/server/db";
-import { inventoryItems } from "~/server/db/schema";
+import { db } from "#server/db";
+import { inventoryItems } from "#server/db/schema";
 
 export const _inventory = {
   queries: {

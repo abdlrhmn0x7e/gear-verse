@@ -1,5 +1,5 @@
 import * as z from "zod";
-import type { OrderMessageTemplates } from "~/lib/order-message";
+import type { OrderMessageTemplates } from "#lib/order-message";
 
 /** The store's contact details and social links, as the storefront reads them. */
 export type StoreSettings = {

@@ -1,7 +1,7 @@
 import { cacheTag } from "next/cache";
 import { getLocale } from "next-intl/server";
-import type { CategoryTree } from "~/lib/schemas/entities/category";
-import { app } from "~/server/application";
+import type { CategoryTree } from "#lib/schemas/entities/category";
+import { app } from "#server/application";
 
 export async function getCategoryTree() {
   "use cache";

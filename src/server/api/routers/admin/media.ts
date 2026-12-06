@@ -1,9 +1,9 @@
-import { createMediaInputSchema } from "~/lib/schemas/entities/media";
-import { createTRPCRouter, adminProcedure } from "~/server/api/init";
+import { createMediaInputSchema } from "#lib/schemas/entities/media";
+import { createTRPCRouter, adminProcedure } from "#server/api/init";
 import z from "zod";
-import { tryCatch } from "~/lib/utils/try-catch";
+import { tryCatch } from "#lib/utils/try-catch";
 import { errorMap } from "../../error-map";
-import { mediaGetPageInputSchema } from "~/lib/schemas/contracts/admin/media";
+import { mediaGetPageInputSchema } from "#lib/schemas/contracts/admin/media";
 
 export const mediaRouter = createTRPCRouter({
   /**

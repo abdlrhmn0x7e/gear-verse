@@ -3,13 +3,13 @@ import { env } from "~/env";
 import {
   addressGovernoratesEnum,
   type AddressGovernoratesEnum,
-} from "~/lib/schemas/entities/address";
+} from "#lib/schemas/entities/address";
 import type {
   ReverseGeocodeInput,
   ReverseGeocodeResult,
-} from "~/lib/schemas/contracts/public/geocoding";
-import { data } from "~/server/data-access";
-import type { NominatimAddress } from "~/server/data-access/public/nominatim";
+} from "#lib/schemas/contracts/public/geocoding";
+import { data } from "#server/data-access";
+import type { NominatimAddress } from "#server/data-access/public/nominatim";
 
 /*
  * Nominatim's public instance allows at most one request per second for the

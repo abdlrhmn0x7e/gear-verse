@@ -1,4 +1,4 @@
-import { routing } from "~/i18n/routing";
+import { routing } from "#lib/i18n/routing";
 
 /**
  * Query params that only filter, sort or open a drawer on a listing. The

@@ -1,6 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
-import { inventoryItems, products, productVariants } from "~/server/db/schema";
+import { inventoryItems, products, productVariants } from "#server/db/schema";
 
 /**
  * True when the product has stock: its own stock row, or a variant that is

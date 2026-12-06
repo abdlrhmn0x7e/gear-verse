@@ -1,4 +1,4 @@
-import { data } from "~/server/data-access";
+import { data } from "#server/data-access";
 import { withWhatsApp } from "../helpers/order-message";
 import {
   comparePeriods,

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { paginationSchema } from "../pagination";
-import { arabicStatuses } from "~/lib/arabic";
+import { arabicStatuses } from "#lib/arabic";
 
 export const productsFilterSchema = z
   .object({

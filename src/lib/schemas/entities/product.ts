@@ -1,6 +1,6 @@
-import type { JSONContent } from "@tiptap/react";
+import type { JSONContent } from "@tiptap/core";
 import z from "zod";
-import { hasContent } from "~/lib/arabic";
+import { hasContent } from "#lib/arabic";
 import { inventoryItemSchema } from "./inventory-item";
 
 export const productEntitySchema = z.object({

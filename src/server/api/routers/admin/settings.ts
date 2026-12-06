@@ -1,7 +1,7 @@
-import { tryCatch } from "~/lib/utils/try-catch";
+import { tryCatch } from "#lib/utils/try-catch";
 import { adminProcedure, createTRPCRouter } from "../../init";
 import { errorMap } from "../../error-map";
-import { updateStoreSettingsInputSchema } from "~/lib/schemas/entities/store-settings";
+import { updateStoreSettingsInputSchema } from "#lib/schemas/entities/store-settings";
 
 export const settingsRouter = createTRPCRouter({
   queries: {

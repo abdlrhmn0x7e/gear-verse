@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, inArray, lt, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { db } from "~/server/db";
+import { db } from "#server/db";
 import {
   addresses,
   inventoryItems,
@@ -13,7 +13,7 @@ import {
   productVariants,
   reviews,
   users,
-} from "~/server/db/schema";
+} from "#server/db/schema";
 import { orderedOptionValues } from "../common/cte";
 
 type Period = { start: Date; end: Date };

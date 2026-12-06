@@ -1,6 +1,6 @@
 import { cacheTag } from "next/cache";
-import type { StoreSettings } from "~/lib/schemas/entities/store-settings";
-import { app } from "~/server/application";
+import type { StoreSettings } from "#lib/schemas/entities/store-settings";
+import { app } from "#server/application";
 
 export type { StoreSettings };
 

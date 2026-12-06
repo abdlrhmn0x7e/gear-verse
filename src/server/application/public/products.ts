@@ -1,9 +1,9 @@
-import type { ProductsGetPageInput } from "~/lib/schemas/contracts/public/products";
+import type { ProductsGetPageInput } from "#lib/schemas/contracts/public/products";
 import { paginate } from "../helpers/pagination";
-import { data } from "~/server/data-access";
-import { AppError } from "~/lib/errors/app-error";
-import { tryCatch } from "~/lib/utils/try-catch";
-import type { Locale } from "~/i18n/routing";
+import { data } from "#server/data-access";
+import { AppError } from "#lib/errors/app-error";
+import { tryCatch } from "#lib/utils/try-catch";
+import type { Locale } from "#lib/i18n/routing";
 
 export const _products = {
   queries: {

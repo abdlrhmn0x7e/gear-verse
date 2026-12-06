@@ -1,8 +1,8 @@
 import z from "zod";
-import { createTRPCRouter, adminProcedure } from "~/server/api/init";
-import { tryCatch } from "~/lib/utils/try-catch";
+import { createTRPCRouter, adminProcedure } from "#server/api/init";
+import { tryCatch } from "#lib/utils/try-catch";
 import { errorMap } from "../../error-map";
-import { updateProductVariantInputSchema } from "~/lib/schemas/entities/product-variants";
+import { updateProductVariantInputSchema } from "#lib/schemas/entities/product-variants";
 
 export const productVariantsRouter = createTRPCRouter({
   queries: {

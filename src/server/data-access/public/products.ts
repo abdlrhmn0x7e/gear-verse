@@ -11,8 +11,8 @@ import {
   sql,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import type { JSONContent } from "@tiptap/react";
-import { db } from "~/server/db";
+import type { JSONContent } from "@tiptap/core";
+import { db } from "#server/db";
 import {
   brands,
   categories,
@@ -22,7 +22,7 @@ import {
   productsMedia,
   reviews,
   seo,
-} from "~/server/db/schema";
+} from "#server/db/schema";
 import { getCategoryIdsBySlug } from "../common/category-ids";
 import { fullVariantsCTE, variantsCTE, type FullVariant } from "../common/cte";
 import { inStockSql, listedPriceSql } from "../common/purchasable";
@@ -31,7 +31,7 @@ import {
   getProductsOrdering,
   type ProductsSortBy,
 } from "../common/products-ordering";
-import type { Locale } from "~/i18n/routing";
+import type { Locale } from "#lib/i18n/routing";
 import { englishFallback, localized } from "../common/localized";
 
 /** A product's summary in `locale`; titles, brands and options stay as entered. */

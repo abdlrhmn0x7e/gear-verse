@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { app } from "~/server/application";
+import { app } from "#server/application";
 
 export type FeaturedReview = Awaited<
   ReturnType<typeof getFeaturedReviews>

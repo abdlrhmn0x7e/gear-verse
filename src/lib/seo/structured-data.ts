@@ -1,6 +1,6 @@
-import type { Locale } from "~/i18n/routing";
-import type { StoreSettings } from "~/lib/schemas/entities/store-settings";
-import { SHIPPING_RATES } from "~/lib/shipping-rates";
+import type { Locale } from "#lib/i18n/routing";
+import type { StoreSettings } from "#lib/schemas/entities/store-settings";
+import { SHIPPING_RATES } from "#lib/shipping-rates";
 import { localizedPath } from "./metadata";
 import { joinSummary } from "./product";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "./site";

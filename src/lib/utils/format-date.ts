@@ -1,6 +1,6 @@
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
-import type { Locale } from "~/i18n/routing";
+import type { Locale } from "#lib/i18n/routing";
 
 const DATE_FORMATS = {
   en: { pattern: "MMMM d, yyyy" },

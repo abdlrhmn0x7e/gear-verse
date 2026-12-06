@@ -11,22 +11,22 @@ import {
   lte,
   asc,
 } from "drizzle-orm";
-import type { CategoryTree } from "~/lib/schemas/entities/category";
-import { db } from "~/server/db";
+import type { CategoryTree } from "#lib/schemas/entities/category";
+import { db } from "#server/db";
 import {
   brands,
   categories,
   inventoryItems,
   media,
   products,
-} from "~/server/db/schema";
+} from "#server/db/schema";
 import {
   attributes,
   attributeValues,
   categoryAttributes,
-} from "~/server/db/schema/attributes";
+} from "#server/db/schema/attributes";
 import type { Pagination } from "../common/types";
-import type { CategoryProductsFilters } from "~/lib/schemas/contracts/public/categories";
+import type { CategoryProductsFilters } from "#lib/schemas/contracts/public/categories";
 import { getCategoryIdsBySlug } from "../common/category-ids";
 import { variantsCTE } from "../common/cte";
 import { listedPriceSql, purchasableSql } from "../common/purchasable";
@@ -35,7 +35,7 @@ import {
   type ProductsSortBy,
 } from "../common/products-ordering";
 import { alias } from "drizzle-orm/pg-core";
-import type { Locale } from "~/i18n/routing";
+import type { Locale } from "#lib/i18n/routing";
 import { englishFallback, localized } from "../common/localized";
 
 /** A category's name and description in `locale`, and which of them fell back to English. */

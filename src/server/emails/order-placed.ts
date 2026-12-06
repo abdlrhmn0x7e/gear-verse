@@ -1,10 +1,10 @@
 import * as Sentry from "@sentry/nextjs";
 import { Resend } from "resend";
 import { env } from "~/env";
-import { formatStreetLine } from "~/lib/address";
-import { formatCurrency } from "~/lib/utils/format-currency";
-import { humanizeString } from "~/lib/utils/humanize-string";
-import { data } from "~/server/data-access";
+import { formatStreetLine } from "#lib/address";
+import { formatCurrency } from "#lib/utils/format-currency";
+import { humanizeString } from "#lib/utils/humanize-string";
+import { data } from "#server/data-access";
 
 const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
 

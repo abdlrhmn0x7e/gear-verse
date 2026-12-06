@@ -1,5 +1,6 @@
-/** @type {import('prettier').Config & import('prettier-plugin-tailwindcss').PluginOptions} */
-// eslint-disable-next-line import/no-anonymous-default-export
+/** @type {import("prettier").Config} */
 export default {
-  plugins: ["prettier-plugin-tailwindcss"],
+  plugins: ["prettier-plugin-svelte", "prettier-plugin-tailwindcss"],
+  overrides: [{ files: "*.svelte", options: { parser: "svelte" } }],
+  tailwindStylesheet: "./src/routes/layout.css",
 };

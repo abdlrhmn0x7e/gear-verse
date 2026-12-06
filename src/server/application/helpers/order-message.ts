@@ -2,12 +2,12 @@ import {
   orderMessageItems,
   orderMessageVariant,
   renderOrderMessage,
-} from "~/lib/order-message";
-import { SHIPPING_RATES } from "~/lib/shipping-rates";
-import { tryCatch } from "~/lib/utils/try-catch";
-import { toWhatsAppNumber, whatsAppLink } from "~/lib/whatsapp";
+} from "#lib/order-message";
+import { SHIPPING_RATES } from "#lib/shipping-rates";
+import { tryCatch } from "#lib/utils/try-catch";
+import { toWhatsAppNumber, whatsAppLink } from "#lib/whatsapp";
 import arCheckout from "~/messages/ar/checkout.json";
-import { data } from "~/server/data-access";
+import { data } from "#server/data-access";
 import { withDefaultTemplates } from "../admin/settings";
 
 type ConfirmationOrder = Awaited<

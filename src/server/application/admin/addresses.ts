@@ -1,5 +1,5 @@
-import type { CreateAddressInput } from "~/lib/schemas/entities";
-import { data } from "~/server/data-access";
+import type { CreateAddressInput } from "#lib/schemas/entities";
+import { data } from "#server/data-access";
 
 export const _addresses = {
   queries: {

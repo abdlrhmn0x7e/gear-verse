@@ -1,5 +1,5 @@
-import { db } from "~/server/db";
-import { productOptionValues } from "~/server/db/schema";
+import { db } from "#server/db";
+import { productOptionValues } from "#server/db/schema";
 
 type NewOptionValue = typeof productOptionValues.$inferInsert;
 

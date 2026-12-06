@@ -1,6 +1,6 @@
 import { eq, sql } from "drizzle-orm";
-import { db } from "~/server/db";
-import { storeSettings } from "~/server/db/schema";
+import { db } from "#server/db";
+import { storeSettings } from "#server/db/schema";
 
 type StoreSettingsDto = Omit<
   typeof storeSettings.$inferInsert,

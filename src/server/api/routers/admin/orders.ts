@@ -1,13 +1,13 @@
-import { createTRPCRouter, adminProcedure } from "~/server/api/init";
+import { createTRPCRouter, adminProcedure } from "#server/api/init";
 import z from "zod";
-import { tryCatch } from "~/lib/utils/try-catch";
+import { tryCatch } from "#lib/utils/try-catch";
 import { errorMap } from "../../error-map";
-import { ordersGetPageInputSchema } from "~/lib/schemas/contracts/admin/orders";
+import { ordersGetPageInputSchema } from "#lib/schemas/contracts/admin/orders";
 import {
   createFullOrderInputSchema,
   setOrderItemStatusInputSchema,
   updateFullOrderInputSchema,
-} from "~/lib/schemas/entities";
+} from "#lib/schemas/entities";
 
 export const adminOrdersRouter = createTRPCRouter({
   queries: {

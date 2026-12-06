@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getPathname } from "~/i18n/navigation";
-import { routing, type Locale } from "~/i18n/routing";
+import { routing, type Locale } from "#lib/i18n/routing";
 import { SITE_NAME } from "./site";
 
 /**

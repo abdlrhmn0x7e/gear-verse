@@ -1,7 +1,7 @@
 import z from "zod";
-import { adminProcedure, createTRPCRouter } from "~/server/api/init";
-import { tryCatch } from "~/lib/utils/try-catch";
-import { dashboardRanges } from "~/server/application/helpers/dashboard-range";
+import { adminProcedure, createTRPCRouter } from "#server/api/init";
+import { tryCatch } from "#lib/utils/try-catch";
+import { dashboardRanges } from "#server/application/helpers/dashboard-range";
 import { errorMap } from "../../error-map";
 
 const rangeInput = z.object({ range: z.enum(dashboardRanges) });

@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
-import { db } from "~/server/db";
-import { orderItems, orders } from "~/server/db/schema";
-import { reviews, users } from "~/server/db/schema";
+import { db } from "#server/db";
+import { orderItems, orders } from "#server/db/schema";
+import { reviews, users } from "#server/db/schema";
 
 export const _reviews = {
   queries: {

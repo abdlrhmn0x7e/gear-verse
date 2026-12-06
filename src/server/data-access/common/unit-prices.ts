@@ -1,6 +1,6 @@
 import { inArray, sql } from "drizzle-orm";
-import type { Tx } from "~/server/db";
-import { orderItems, products, productVariants } from "~/server/db/schema";
+import type { Tx } from "#server/db";
+import { orderItems, products, productVariants } from "#server/db/schema";
 
 type Line = { productId: number; productVariantId?: number | null };
 
