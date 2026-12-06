@@ -1,4 +1,3 @@
-import { revalidateTag } from "next/cache";
 import { AppError } from "#lib/errors/app-error.ts";
 import {
   defaultStoreSettings,
@@ -12,6 +11,7 @@ import {
 } from "#lib/order-message.ts";
 import { data } from "#server/data-access/index.ts";
 import { isUndefinedTable } from "#server/data-access/common/errors.ts";
+import { invalidateCache } from "#server/actions/cache.ts";
 
 export const _settings = {
   queries: {
@@ -43,8 +43,10 @@ export const _settings = {
       }
 
       return {
-        orderNotificationEmails: [] as string[],
-        ...(row ?? defaultStoreSettings),
+        ...(row ?? {
+          ...defaultStoreSettings,
+          orderNotificationEmails: [] as string[],
+        }),
         orderMessageTemplates: withDefaultTemplates(row?.orderMessageTemplates),
         ready: true,
       };
@@ -71,10 +73,9 @@ export const _settings = {
         );
       }
 
-      // tRPC runs in a Route Handler, where updateTag isn't allowed. An
-      // immediate expiry gives the same read-your-own-writes result: the next
-      // storefront request waits for fresh settings instead of serving stale.
-      revalidateTag("store-settings", { expire: 0 });
+      // the next storefront request waits for fresh settings instead of
+      // serving stale
+      await invalidateCache("store-settings");
 
       return {
         ...row,
