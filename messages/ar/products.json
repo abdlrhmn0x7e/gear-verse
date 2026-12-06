@@ -1,0 +1,208 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"products_metadata_storeTitle": "اشتري سماعات IEM ومنتجات جيمنج مستوردة في مصر",
+	"products_metadata_storeDescription": "اشتري سماعات IEM (إن إير مونيتور) ودونجلات DAC وكابلات وأطراف أذن ومنتجات جيمنج مستوردة في مصر. الأسعار بالجنيه والدفع عند الاستلام.",
+	"products_metadata_productTitle": "سعر {title} في مصر | Gear Verse",
+	"products_metadata_productTitleShort": "سعر {title} في مصر",
+	"products_metadata_productDescription": "اشتري {title} من {brand} في مصر بسعر {price}.",
+	"products_metadata_productDescriptionNoBrand": "اشتري {title} في مصر بسعر {price}.",
+	"products_metadata_productDescriptionClose": "الدفع عند الاستلام في كل مصر.",
+	"products_metadata_categoryTitle": "اشتري {name} في مصر",
+	"products_metadata_categoryDescription": "{name}: مستوردة من براندات عالمية، متخلّص جماركها وبتوصل لحد بابك في كل مصر. الأسعار بالجنيه والدفع عند الاستلام.",
+	"products_breadcrumbStore": "المتجر",
+	"products_store_title": "سماعات IEM ومنتجات جيمنج في مصر",
+	"products_store_description": "سماعات IEM وإكسسوارات صوتيات ومنتجات جيمنج مستوردة من براندات عالمية، موجودة عندنا وجاهزة تتشحن لأي حتة في مصر.",
+	"products_category_fallbackDescription": "مستورد من براندات عالمية، متخلّص جماركه وبيوصل لحد باب بيتك.",
+	"products_listing_heading": "المنتجات",
+	"products_listing_resultsFor": "نتايج البحث عن {#q}«{#bdi}{query}{/bdi}»{/q}",
+	"products_listing_clearSearch": "امسح البحث",
+	"products_chips_label": "الأقسام",
+	"products_chips_allProducts": "كل المنتجات",
+	"products_chips_allIn": "كل {#bdi}{name}{/bdi}",
+	"products_chips_subLabel": "أقسام {name}",
+	"products_filters_title": "الفلاتر",
+	"products_filters_description": "ضيّق المنتجات بالبراند والسعر",
+	"products_filters_brand": "البراند",
+	"products_filters_price": "السعر",
+	"products_filters_priceRange": "نطاق السعر",
+	"products_filters_minPrice": "أقل سعر",
+	"products_filters_maxPrice": "أعلى سعر",
+	"products_filters_currency": "ج.م",
+	"products_filters_noBrands": "لسه مفيش براندات تفلتر بيها.",
+	"products_filters_attribute": "خاصية",
+	"products_filters_unknownAttribute": "خاصية مش معروفة",
+	"products_filters_clear": "امسح الفلاتر",
+	"products_sort_label": "رتّب المنتجات",
+	"products_sort_placeholder": "رتّب حسب",
+	"products_sort_default": "الترتيب: المميّز",
+	"products_sort_newest": "الترتيب: الأحدث",
+	"products_sort_oldest": "الترتيب: الأقدم",
+	"products_sort_priceAsc": "الترتيب: السعر من الأقل للأعلى",
+	"products_sort_priceDesc": "الترتيب: السعر من الأعلى للأقل",
+	"products_empty_filteredTitle": "مفيش حاجة على الفلاتر دي",
+	"products_empty_filteredBody": "جرّب تشيل فلتر، أو اتفرّج على كل اللي في المتجر.",
+	"products_empty_emptyTitle": "التشكيلة دي لسه فاضية",
+	"products_empty_emptyBody": "قولّنا إنت عايز إيه وإحنا هنجيبهولك.",
+	"products_empty_requestItem": "اطلب منتج",
+	"products_empty_browseAll": "اتفرّج على كل المنتجات",
+	"products_card_save": "وفّر ⁦{discount}%⁩",
+	"products_card_trending": "الأكثر طلبًا",
+	"products_card_was": "بدل",
+	"products_card_options": [
+		{
+			"declarations": [
+				"input count",
+				"local countPluralExact = count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPluralExact",
+				"countPlural"
+			],
+			"match": {
+				"countPluralExact=0, countPlural=*": "مفيش اختيارات",
+				"countPluralExact=*, countPlural=one": "اختيار واحد",
+				"countPluralExact=*, countPlural=two": "اختيارين",
+				"countPluralExact=*, countPlural=few": "{count: icu:pound} اختيارات",
+				"countPluralExact=*, countPlural=many": "{count: icu:pound} اختيار",
+				"countPluralExact=*, countPlural=*": "{count: icu:pound} اختيار"
+			}
+		}
+	],
+	"products_carousel_previous": "المنتجات اللي قبل",
+	"products_carousel_next": "المنتجات اللي بعد",
+	"products_storeTile_pitch": "لستة صغيرة، وكل حاجة فيها تستاهل فلوسها.",
+	"products_storeTile_cta": "شوف المتجر كله",
+	"products_details_used": "مستعمل",
+	"products_details_refurbished": "متجدّد",
+	"products_details_questions": "عندك سؤال؟ كلّمنا على واتساب {#link/}",
+	"products_details_questionMessage": "أهلًا Gear Verse، عندي سؤال عن {title}: {url}",
+	"products_details_heading": "التفاصيل",
+	"products_details_noDescription": "لسه مفيش وصف للمنتج ده.",
+	"products_details_related": "ممكن يعجبك كمان",
+	"products_details_loadingReviews": "بنحمّل التقييمات…",
+	"products_policies_deliveryTitle": "التوصيل",
+	"products_policies_deliveryBody": "بنوصّل لأي حتة في مصر. أغلب المناطق الطلب بيوصلها في يوم أو اتنين شغل، وتقدر تشوف الميعاد المتوقع وإنت بتكمّل طلبك.",
+	"products_policies_authenticityTitle": "أصلي وبالضمان",
+	"products_policies_authenticityBody": "بنبيع منتجات أصلية بس من براندات نثق فيها، وأغلب المنتجات معاها ضمان الشركة المصنّعة.",
+	"products_policies_returnsTitle": "الاسترجاع والاسترداد",
+	"products_policies_returnsBody": [
+		{
+			"declarations": [
+				"input hasWhatsApp"
+			],
+			"selectors": [
+				"hasWhatsApp"
+			],
+			"match": {
+				"hasWhatsApp=true": "بنرجّعلك فلوس المنتج بس لو وصلك فيه عيب أو متضرر، أو فيه مشكلة إحنا السبب فيها. بلّغنا على واتساب {#link/} خلال 24 ساعة من فتحه، ومعاك صور أو فيديوهات للمشكلة. لما فريقنا يعاينه ويوافق على الاسترجاع، بنستلم المنتج ونرجّعلك فلوسك خلال 7 أيام.",
+				"hasWhatsApp=*": "بنرجّعلك فلوس المنتج بس لو وصلك فيه عيب أو متضرر، أو فيه مشكلة إحنا السبب فيها. بلّغنا خلال 24 ساعة من فتحه، ومعاك صور أو فيديوهات للمشكلة. لما فريقنا يعاينه ويوافق على الاسترجاع، بنستلم المنتج ونرجّعلك فلوسك خلال 7 أيام."
+			}
+		}
+	],
+	"products_policies_returnsLink": "اقرا سياسة الاسترجاع والاسترداد كاملة",
+	"products_gallery_photos": "صور {title}",
+	"products_gallery_photoAlt": "{title}، صورة {index} من {total}",
+	"products_gallery_thumbnails": "صور المنتج",
+	"products_gallery_showPhoto": "اعرض صورة {index} من {total}",
+	"products_purchase_addToCart": "ضيف للسلة",
+	"products_purchase_viewCart": "شوف السلة",
+	"products_purchase_buyNow": "اشتري دلوقتي",
+	"products_purchase_checkOut": "كمّل الطلب",
+	"products_purchase_unavailable": "مش متاح",
+	"products_purchase_outOfStock": "خلصان",
+	"products_purchase_cartError": "معرفناش نحدّث السلة. جرّب تاني.",
+	"products_purchase_checkoutError": "معرفناش نبدأ الطلب. جرّب تاني.",
+	"products_stock_inStock": "موجود وجاهز للشحن",
+	"products_stock_low": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "فاضل قطعة واحدة بس",
+				"countPlural=two": "فاضل قطعتين بس",
+				"countPlural=few": "فاضل {count: icu:pound} قطع بس",
+				"countPlural=*": "فاضل {count: icu:pound} قطعة بس"
+			}
+		}
+	],
+	"products_stock_out": "خلصان",
+	"products_stock_backorder": "خلصان، بس متاح بالطلب",
+	"products_stock_unselected": "الاختيار ده مش متاح",
+	"products_stock_backorderNote": [
+		{
+			"declarations": [
+				"input days",
+				"local daysPlural = days: plural"
+			],
+			"selectors": [
+				"daysPlural"
+			],
+			"match": {
+				"daysPlural=one": "بنجيبهولك في حوالي يوم في المتوسط، من وقت ما نأكد طلبك على واتساب.",
+				"daysPlural=two": "بنجيبهولك في حوالي يومين في المتوسط، من وقت ما نأكد طلبك على واتساب.",
+				"daysPlural=few": "بنجيبهولك في حوالي {days: icu:pound} أيام في المتوسط، من وقت ما نأكد طلبك على واتساب.",
+				"daysPlural=*": "بنجيبهولك في حوالي {days: icu:pound} يوم في المتوسط، من وقت ما نأكد طلبك على واتساب."
+			}
+		}
+	],
+	"products_payment_label": "طرق الدفع",
+	"products_payment_note": "الدفع عند الاستلام متاح. مصاريف الشحن على حسب مكانك، وهنأكدها معاك.",
+	"products_payment_cash": "كاش",
+	"products_reviews_heading": "العملاء بيقولوا إيه",
+	"products_reviews_count": [
+		{
+			"declarations": [
+				"input count",
+				"local countPluralExact = count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPluralExact",
+				"countPlural"
+			],
+			"match": {
+				"countPluralExact=0, countPlural=*": "مفيش تقييمات",
+				"countPluralExact=*, countPlural=one": "تقييم واحد",
+				"countPluralExact=*, countPlural=two": "تقييمين",
+				"countPluralExact=*, countPlural=few": "{count: icu:pound} تقييمات",
+				"countPluralExact=*, countPlural=many": "{count: icu:pound} تقييم",
+				"countPluralExact=*, countPlural=*": "{count: icu:pound} تقييم"
+			}
+		}
+	],
+	"products_reviews_none": "لسه مفيش تقييمات للمنتج ده.",
+	"products_reviews_noneWithOthers": "لسه مفيش تقييمات للمنتج ده. بص العملاء قالوا إيه عن حاجات تانية اشتروها مننا.",
+	"products_reviews_verified": "اشترى مننا",
+	"products_reviews_onProduct": "عن {#link}{title}{/link}",
+	"products_reviews_signInPrompt": "{#signIn}سجّل دخول{/signIn} عشان تقيّم المنتج ده.",
+	"products_reviews_write": "اكتب تقييم",
+	"products_reviews_writeDescription": "قول لباقي العملاء رأيك فيه.",
+	"products_reviews_post": "انشر التقييم",
+	"products_reviews_created": "تقييمك اتنشر",
+	"products_reviews_edit": "عدّل التقييم",
+	"products_reviews_editTitle": "عدّل التقييم",
+	"products_reviews_save": "احفظ",
+	"products_reviews_updated": "تقييمك اتعدّل",
+	"products_reviews_delete": "امسح التقييم",
+	"products_reviews_deleteDialog_title": "تمسح تقييمك؟",
+	"products_reviews_deleteDialog_description": "مش هتقدر ترجّعه تاني. تقييمك هيتمسح خالص ومش هيظهر على المنتج.",
+	"products_reviews_deleteDialog_cancel": "إلغاء",
+	"products_reviews_deleteDialog_confirm": "امسح التقييم",
+	"products_reviews_yourReview": "تقييمك",
+	"products_reviews_placeholder": "إيه رأيك فيه؟",
+	"products_reviews_rating": "التقييم",
+	"products_reviews_stars": "{rating} من 5 نجوم",
+	"products_search_title": "دوّر على منتج",
+	"products_search_drawerPlaceholder": "كيبوردات، ماوسات، IEMs…",
+	"products_search_errorTitle": "معرفناش نحمّل المنتجات",
+	"products_search_errorBody": "اتأكد من النت وجرّب تدوّر تاني.",
+	"products_search_emptyTitle": "مش في التشكيلة",
+	"products_search_emptyBody": "بس لسه نقدر نجيبهولك.",
+	"products_search_request": "اطلب «{#bdi}{item}{/bdi}»"
+}

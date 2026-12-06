@@ -1,0 +1,23 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"returns_metadata_title": "Returns & Refunds Policy",
+	"returns_metadata_description": "We refund products that arrive defective or damaged when you report the issue within 24 hours of opening.",
+	"returns_accept_heading": "When we accept returns",
+	"returns_accept_body": "We accept a return and refund only when the product arrives with a manufacturing defect, is damaged, or has a problem caused by us.",
+	"returns_accept_qualify": "To qualify:",
+	"returns_accept_report": "Report the issue within 24 hours of opening the product.",
+	"returns_accept_evidence": "Send photos or videos showing the problem. We may ask for these to confirm it.",
+	"returns_accept_inspect": "Our team will inspect the product and verify the issue before we approve anything.",
+	"returns_approved_heading": "What happens once we approve",
+	"returns_approved_collect": "We'll arrange to collect the product from you.",
+	"returns_approved_refund": "Your refund will be processed within 7 days of approval.",
+	"returns_declined_heading": "When we can't accept a return",
+	"returns_declined_intro": "We can't accept a return or refund if:",
+	"returns_declined_noDefect": "The product was opened and our inspection finds no defect or issue.",
+	"returns_declined_misuse": "The problem was caused by misuse, mishandling, or accidental damage after delivery.",
+	"returns_declined_late": "You reported the issue after the 24-hour window.",
+	"returns_note_heading": "Good to know",
+	"returns_note_body": "We may decline any return that doesn't meet the conditions above. By placing an order, you agree to this policy.",
+	"returns_report_heading": "How to report an issue",
+	"returns_report_body": "Report it on WhatsApp at {#number/} within 24 hours of opening the product, with photos or videos showing the problem."
+}

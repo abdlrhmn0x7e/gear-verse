@@ -1,0 +1,23 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"common_metadata_title": "Gear Verse: اشتري سماعات IEM ومنتجات جيمنج في مصر",
+	"common_metadata_description": "سماعات IEM (إن إير مونيتور) ودونجلات DAC وكابلات ومنتجات جيمنج مستوردة وموجودة في مصر. الأسعار بالجنيه، توصيل في 1–2 يوم، والدفع عند الاستلام.",
+	"common_metadata_siteImageAlt": "Gear Verse: سماعات IEM ومنتجات جيمنج مستوردة في مصر",
+	"common_close": "اقفل",
+	"common_imageError": "معرفناش نحمّل الصورة",
+	"common_skipToContent": "اتخطّى للمحتوى",
+	"common_trust_label": "وعودنا",
+	"common_trust_delivery_title": "توصيل في يوم أو اتنين",
+	"common_trust_delivery_description": "لمعظم المناطق في مصر",
+	"common_trust_originals_title": "أصلي وبس",
+	"common_trust_originals_panelTitle": "منتجات أصلية متأكدين منها",
+	"common_trust_originals_description": "ومعظمها عليه ضمان البراند",
+	"common_trust_cod_title": "الدفع عند الاستلام",
+	"common_trust_cod_description": "بتدفع الشحن بس مقدمًا",
+	"common_whatsapp_question": "أهلًا Gear Verse، عندي سؤال.",
+	"common_whatsapp_orderQuestion": "أهلًا Gear Verse، عندي سؤال عن طلبي.",
+	"common_whatsapp_orderQuestionNumbered": "أهلًا Gear Verse، عندي سؤال عن طلبي رقم {id}.",
+	"common_whatsapp_reportIssue": "أهلًا Gear Verse، فيه مشكلة في منتج من طلبي.",
+	"common_whatsapp_requestItem": "أهلًا Gear Verse، ممكن تجيبولي ده؟ {item}",
+	"common_whatsapp_requestAnything": "أهلًا Gear Verse، بدوّر على حاجة مش موجودة في تشكيلتكم."
+}

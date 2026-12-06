@@ -1,0 +1,51 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"cart_title": "Your cart",
+	"cart_close": "Close cart",
+	"cart_loading": "Loading your cart…",
+	"cart_count": [
+		{
+			"declarations": [
+				"input count",
+				"local countPluralExact = count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPluralExact",
+				"countPlural"
+			],
+			"match": {
+				"countPluralExact=0, countPlural=*": "Nothing here yet.",
+				"countPluralExact=*, countPlural=one": "{count: icu:pound} item",
+				"countPluralExact=*, countPlural=*": "{count: icu:pound} items"
+			}
+		}
+	],
+	"cart_itemFallback": "this item",
+	"cart_empty_title": "Your cart is empty",
+	"cart_empty_description": "Hand-imported gear, delivered in Egypt in 1–2 business days.",
+	"cart_empty_browse": "Browse the store",
+	"cart_subtotal": "Subtotal",
+	"cart_fixToCheckout": "Update the items marked above to check out.",
+	"cart_checkout": "Check out",
+	"cart_updateError": "Couldn't update your cart. Try again.",
+	"cart_stock_backorderPartial": "{#strong}{stock} in stock, {backorder} on backorder{/strong}. About {days} days on average after we confirm on WhatsApp.",
+	"cart_stock_backorderAll": "{#strong}On backorder{/strong}. About {days} days on average after we confirm on WhatsApp.",
+	"cart_stock_out": "Out of stock",
+	"cart_stock_short": "Only {stock} left",
+	"cart_stock_remove": "Remove",
+	"cart_stock_changeTo": "Change to {stock}",
+	"cart_stock_fixError": "We couldn't update your cart. Please try again.",
+	"cart_quantity_group": "Quantity of {item}",
+	"cart_quantity_remove": "Remove {item}",
+	"cart_quantity_decrease": "Decrease quantity of {item}",
+	"cart_quantity_increase": "Increase quantity of {item}",
+	"cart_serverErrors_productUnavailable": "This product is no longer available",
+	"cart_serverErrors_productOutOfStock": "This product is out of stock",
+	"cart_serverErrors_cartHasAll": "Only {stock} left in stock, and your cart already has them all",
+	"cart_serverErrors_chooseSavedAddress": "Please choose one of your saved addresses",
+	"cart_serverErrors_cartEmpty": "Cart is empty",
+	"cart_serverErrors_itemUnavailable": "{title} is no longer available, please remove it from your cart",
+	"cart_serverErrors_itemShort": "Insufficient stock for {title}: only {stock} left",
+	"cart_serverErrors_itemOut": "Insufficient stock for {title}: it is out of stock"
+}

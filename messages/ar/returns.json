@@ -1,0 +1,23 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"returns_metadata_title": "سياسة الاسترجاع والاسترداد",
+	"returns_metadata_description": "بنرجّعلك فلوس المنتج لو وصلك فيه عيب أو متضرر، بشرط تبلّغنا خلال 24 ساعة من فتحه.",
+	"returns_accept_heading": "إمتى بنقبل الاسترجاع",
+	"returns_accept_body": "بنقبل الاسترجاع ونرجّعلك فلوسك بس لو المنتج وصلك فيه عيب صناعة، أو متضرر، أو فيه مشكلة إحنا السبب فيها.",
+	"returns_accept_qualify": "علشان الاسترجاع يتقبل:",
+	"returns_accept_report": "بلّغنا بالمشكلة خلال 24 ساعة من فتح المنتج.",
+	"returns_accept_evidence": "ابعتلنا صور أو فيديوهات بتوضّح المشكلة. ممكن نطلبها منك علشان نتأكد منها.",
+	"returns_accept_inspect": "فريقنا هيفحص المنتج ويتأكد من المشكلة قبل ما نوافق على أي حاجة.",
+	"returns_approved_heading": "إيه اللي بيحصل بعد ما نوافق",
+	"returns_approved_collect": "هنرتّب ونستلم المنتج منك.",
+	"returns_approved_refund": "هنرجّعلك فلوسك خلال 7 أيام من الموافقة.",
+	"returns_declined_heading": "إمتى مش هنقدر نقبل الاسترجاع",
+	"returns_declined_intro": "مش هنقدر نقبل استرجاع أو نرجّعلك فلوسك لو:",
+	"returns_declined_noDefect": "المنتج اتفتح والفحص بتاعنا ملقاش فيه أي عيب أو مشكلة.",
+	"returns_declined_misuse": "المشكلة حصلت بسبب سوء استخدام، أو سوء تعامل، أو ضرر بالغلط بعد ما المنتج وصلك.",
+	"returns_declined_late": "بلّغت بالمشكلة بعد مدة الـ24 ساعة.",
+	"returns_note_heading": "مهم تعرف",
+	"returns_note_body": "ممكن نرفض أي استرجاع مش مطابق للشروط اللي فوق. وبمجرد ما تعمل طلب، تبقى موافق على السياسة دي.",
+	"returns_report_heading": "إزاي تبلّغ عن مشكلة",
+	"returns_report_body": "بلّغنا على واتساب على رقم {#number/} خلال 24 ساعة من فتح المنتج، ومعاك صور أو فيديوهات بتوضّح المشكلة."
+}

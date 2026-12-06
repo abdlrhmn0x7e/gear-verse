@@ -1,0 +1,17 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"footer_tagline": "Gear worth the money, in stock in Egypt. If it's not on the shelf, we'll get it.",
+	"footer_shop": "Shop",
+	"footer_allProducts": "All products",
+	"footer_help": "Help",
+	"footer_guides": "Buying guides",
+	"footer_requestItem": "Request an item",
+	"footer_faq": "FAQ",
+	"footer_myOrders": "My orders",
+	"footer_returns": "Returns & refunds",
+	"footer_contact": "Contact",
+	"footer_chatOnWhatsApp": "Chat with us on WhatsApp",
+	"footer_waysToPay": "Ways to pay",
+	"footer_paymentNote": "Cash on delivery available. Shipping depends on your location, and we'll confirm it with you.",
+	"footer_copyright": "© {#year/} {#brand}Gear Verse{/brand}. All rights reserved."
+}

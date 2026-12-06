@@ -1,0 +1,90 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"cart_title": "سلتك",
+	"cart_close": "اقفل السلة",
+	"cart_loading": "بنحمّل سلتك…",
+	"cart_count": [
+		{
+			"declarations": [
+				"input count",
+				"local countPluralExact = count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPluralExact",
+				"countPlural"
+			],
+			"match": {
+				"countPluralExact=0, countPlural=*": "لسه مفيش حاجة هنا.",
+				"countPluralExact=*, countPlural=one": "منتج واحد",
+				"countPluralExact=*, countPlural=two": "منتجين",
+				"countPluralExact=*, countPlural=few": "{count: icu:pound} منتجات",
+				"countPluralExact=*, countPlural=many": "{count: icu:pound} منتج",
+				"countPluralExact=*, countPlural=*": "{count: icu:pound} منتج"
+			}
+		}
+	],
+	"cart_itemFallback": "المنتج ده",
+	"cart_empty_title": "سلتك فاضية",
+	"cart_empty_description": "منتجات مستوردة مخصوص، وبتوصلك في مصر في يوم أو اتنين شغل.",
+	"cart_empty_browse": "اتفرّج على المتجر",
+	"cart_subtotal": "المجموع",
+	"cart_fixToCheckout": "عدّل المنتجات اللي متعلّم عليها فوق عشان تكمّل طلبك.",
+	"cart_checkout": "كمّل الطلب",
+	"cart_updateError": "معرفناش نعدّل سلتك. جرّب تاني.",
+	"cart_stock_backorderPartial": [
+		{
+			"declarations": [
+				"input stock",
+				"input backorder",
+				"input days",
+				"local daysPlural = days: plural"
+			],
+			"selectors": [
+				"daysPlural"
+			],
+			"match": {
+				"daysPlural=one": "{#strong}متاح {stock}، و{backorder} بالطلب{/strong}. بياخد حوالي يوم في المتوسط من بعد ما نأكد معاك على واتساب.",
+				"daysPlural=two": "{#strong}متاح {stock}، و{backorder} بالطلب{/strong}. بياخد حوالي يومين في المتوسط من بعد ما نأكد معاك على واتساب.",
+				"daysPlural=few": "{#strong}متاح {stock}، و{backorder} بالطلب{/strong}. بياخد حوالي {days: icu:pound} أيام في المتوسط من بعد ما نأكد معاك على واتساب.",
+				"daysPlural=many": "{#strong}متاح {stock}، و{backorder} بالطلب{/strong}. بياخد حوالي {days: icu:pound} يوم في المتوسط من بعد ما نأكد معاك على واتساب.",
+				"daysPlural=*": "{#strong}متاح {stock}، و{backorder} بالطلب{/strong}. بياخد حوالي {days: icu:pound} يوم في المتوسط من بعد ما نأكد معاك على واتساب."
+			}
+		}
+	],
+	"cart_stock_backorderAll": [
+		{
+			"declarations": [
+				"input days",
+				"local daysPlural = days: plural"
+			],
+			"selectors": [
+				"daysPlural"
+			],
+			"match": {
+				"daysPlural=one": "{#strong}متاح بالطلب{/strong}. بياخد حوالي يوم في المتوسط من بعد ما نأكد معاك على واتساب.",
+				"daysPlural=two": "{#strong}متاح بالطلب{/strong}. بياخد حوالي يومين في المتوسط من بعد ما نأكد معاك على واتساب.",
+				"daysPlural=few": "{#strong}متاح بالطلب{/strong}. بياخد حوالي {days: icu:pound} أيام في المتوسط من بعد ما نأكد معاك على واتساب.",
+				"daysPlural=many": "{#strong}متاح بالطلب{/strong}. بياخد حوالي {days: icu:pound} يوم في المتوسط من بعد ما نأكد معاك على واتساب.",
+				"daysPlural=*": "{#strong}متاح بالطلب{/strong}. بياخد حوالي {days: icu:pound} يوم في المتوسط من بعد ما نأكد معاك على واتساب."
+			}
+		}
+	],
+	"cart_stock_out": "خلصان",
+	"cart_stock_short": "فاضل {stock} بس",
+	"cart_stock_remove": "شيله",
+	"cart_stock_changeTo": "خليه {stock}",
+	"cart_stock_fixError": "معرفناش نعدّل سلتك. جرّب تاني لو سمحت.",
+	"cart_quantity_group": "كمية {item}",
+	"cart_quantity_remove": "شيل {item}",
+	"cart_quantity_decrease": "قلّل كمية {item}",
+	"cart_quantity_increase": "زوّد كمية {item}",
+	"cart_serverErrors_productUnavailable": "المنتج ده مبقاش متاح",
+	"cart_serverErrors_productOutOfStock": "المنتج ده خلصان",
+	"cart_serverErrors_cartHasAll": "فاضل {stock} بس، وكلهم في سلتك خلاص",
+	"cart_serverErrors_chooseSavedAddress": "اختار عنوان من عناوينك المحفوظة",
+	"cart_serverErrors_cartEmpty": "سلتك فاضية",
+	"cart_serverErrors_itemUnavailable": "{title} مبقاش متاح، شيله من سلتك لو سمحت",
+	"cart_serverErrors_itemShort": "الكمية مش كفاية من {title}: فاضل {stock} بس",
+	"cart_serverErrors_itemOut": "{title} خلصان"
+}

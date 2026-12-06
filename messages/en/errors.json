@@ -1,0 +1,13 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"errors_notFound_title": "Page not found",
+	"errors_notFound_description": "The page you're looking for doesn't exist or has moved.",
+	"errors_notFound_browse": "Browse the store",
+	"errors_error_title": "Something went wrong",
+	"errors_error_description": "This page didn't load. Try again, or carry on shopping.",
+	"errors_error_retry": "Try again",
+	"errors_error_browse": "Browse the store",
+	"errors_global_title": "Something Went Wrong!",
+	"errors_global_description": "An unexpected error has occurred. Our team has been notified.",
+	"errors_global_home": "Go back home kiddo"
+}

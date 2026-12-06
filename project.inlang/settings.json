@@ -5,7 +5,20 @@
 		"https://cdn.jsdelivr.net/npm/@inlang/plugin-m-function-matcher@2/dist/index.js"
 	],
 	"plugin.inlang.messageFormat": {
-		"pathPattern": "./messages/{locale}.json"
+		"pathPattern": [
+			"./messages/{locale}/auth.json",
+			"./messages/{locale}/cart.json",
+			"./messages/{locale}/checkout.json",
+			"./messages/{locale}/common.json",
+			"./messages/{locale}/errors.json",
+			"./messages/{locale}/footer.json",
+			"./messages/{locale}/guides.json",
+			"./messages/{locale}/landing.json",
+			"./messages/{locale}/nav.json",
+			"./messages/{locale}/orders.json",
+			"./messages/{locale}/products.json",
+			"./messages/{locale}/returns.json"
+		]
 	},
 	"baseLocale": "en",
 	"locales": [
