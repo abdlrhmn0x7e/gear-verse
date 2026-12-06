@@ -199,3 +199,65 @@ Pass `--local <origin>` to compare against `bun run dev`, and `--all` to include
 
   The root layout provides the client: `<QueryClientProvider client={makeQueryClient()}>` with `makeQueryClient` from
   `#lib/trpc.ts`.
+
+
+## Design system
+
+`/dev/ui` (and `/ar/dev/ui`) renders every primitive in both themes. Check a change to a primitive there.
+
+### Primitives
+
+- `src/lib/components/ui/<name>` holds one primitive. Its classes are the legacy React component's, unchanged where
+  they can be. Most sit on Bits UI. Drawer and toast sit on `@ui-sdk/svelte`. Label, separator, aspect-ratio and
+  pagination are plain elements, so they ship no library code.
+- To add one, run `bunx shadcn-svelte@latest add <name> --no-deps-install`, then `git checkout package.json bun.lock`
+  (the CLI rewrites dependencies). Restyle it from the legacy file of the same name and delete that file.
+- Import `#lib/utils/cn.ts` and `#lib/components/ui/<name>/index.ts` with the extension. The type checker does not
+  resolve `#lib/*` without it, though Vite does.
+- Variants use `tv` from `tailwind-variants/lite`. The full package ships its own merge engine; `cn` already merges.
+- The custom variants in `src/lib/styles/shadcn.css` match Bits' attributes, so `data-open:`, `data-checked:` and
+  `data-disabled:` work as in legacy. A Bits item reports keyboard focus as `data-highlighted`, not `:focus`.
+- Base UI's CSS variables have Bits names: `--bits-<component>-content-transform-origin`,
+  `--bits-<component>-anchor-width`, `--bits-<component>-content-available-height`.
+- Keep `$app/navigation` out of shared components and the root layout. It pulls the client router (16 KB) into
+  every page. `$app/state` costs about 2 KB.
+
+### Overlays
+
+- Toasts: `import { toast } from "#lib/components/ui/toast/index.js"`, then `toast.success("Saved")`,
+  `toast.error(...)`, `toast.loading(...)`, `toast.promise(...)`, `toast.dismiss(id)`. The region mounts on the first
+  call, so pages that never toast don't load it. It sits in the top layer, above any dialog or drawer.
+- Dialog content ignores presses in the toast region, so closing a toast doesn't close the dialog under it.
+- Drawer content sets `BitsConfig defaultPortalTo` to itself. A Select, menu or popover opened inside a drawer
+  renders into the drawer, which then treats presses on it as inside.
+- `Drawer.Root swipeDirection="left" | "right"` names the edge in LTR terms. RTL mirrors it.
+- `DrawerDialog` is a drawer below 768px and a dialog above. Its server HTML is the dialog.
+
+### Icons
+
+- Icons compile to inline `<svg>` with unplugin-icons: `import Tick02Icon from "~icons/hugeicons/tick-02"`. Sets
+  installed: `hugeicons`, `tabler`, `lucide`. A legacy `@hugeicons/core-free-icons` name maps to kebab case
+  (`ArrowRight01Icon` is `arrow-right-01`). Browse names at https://icones.js.org.
+- Pass `stroke-width="2"` where legacy passed `strokeWidth={2}`. Size comes from classes (`size-4`) or the parent's
+  `[&_svg]` rules. Icons are `aria-hidden`. Label the control that holds them.
+- `src/lib/icons-map.ts` maps a category's icon enum to its component.
+
+### Images
+
+`src/lib/components/store-image.svelte` renders product and brand images.
+
+- Props: `src`, `alt`, `width` and `height` (default 640, the size it shows at), `layout` (`constrained`,
+  `fullWidth`, `fixed`), `sizes`, `priority` (eager, `fetchpriority="high"`, no fade; use it for the LCP image),
+  `unoptimized`.
+- A production build loads images through Cloudflare's `/cdn-cgi/image/` with a srcset. `IMAGE_TRANSFORMS` at the
+  top of the file is the one switch; off, or `unoptimized` on one image, loads the original URL. The local Workers
+  runtime has no `/cdn-cgi/image/`, so `bun run preview` shows resized images as failed.
+- Until it loads it shows a skeleton and fades in. If it fails it shows the "couldn't load" state.
+
+### Theme
+
+- mode-watcher sets `dark` on `<html>` before paint. It keeps next-themes' storage key `theme` and default `light`,
+  so a visitor's saved choice carries over.
+- Switch with `setMode("dark" | "light" | "system")` and read `mode.current` from `mode-watcher`.
+- Colours are tokens in `src/routes/layout.css`, redefined under `.dark`. Style with the tokens, never raw colours.
+- Fonts are self-hosted from `src/lib/fonts`. The layout preloads Geist latin, plus Noto Kufi Arabic under `/ar`.

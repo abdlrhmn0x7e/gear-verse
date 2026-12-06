@@ -3,7 +3,27 @@ import adapter from "@sveltejs/adapter-cloudflare";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
+import Icons from "unplugin-icons/vite";
 import { defineConfig } from "vite";
+
+/**
+ * Compiles an Iconify icon into a Svelte component that renders a plain <svg>, so icons ship no runtime and only the
+ * glyphs that are imported. Iconify sets stroke-width on every path; it is hoisted to the <svg> so a call site can
+ * change it with stroke-width="1.5", as the React icons' strokeWidth prop did. 24px by default like lucide-react and
+ * Hugeicons; a size-* class overrides it.
+ */
+function svgComponent(svg: string) {
+  const stroke = svg.match(/ stroke-width="([\d.]+)"/)?.[1];
+  if (stroke)
+    svg = svg
+      .replaceAll(/ stroke-width="[\d.]+"/g, "")
+      .replace("<svg ", `<svg stroke-width="${stroke}" `);
+  svg = svg
+    .replace(/ width="[^"]*"/, ' width="24"')
+    .replace(/ height="[^"]*"/, ' height="24"');
+  const open = svg.indexOf(">");
+  return `<script>const{...p}=$props()</script>${svg.slice(0, open)} aria-hidden="true" {...p}>${svg.slice(open + 1)}`;
+}
 
 export default defineConfig(({ command }) => ({
   // dev runs the server in Node with workerd's resolve conditions, and postgres's workerd build needs
@@ -23,6 +43,7 @@ export default defineConfig(({ command }) => ({
       : undefined,
   plugins: [
     tailwindcss(),
+    Icons({ compiler: { compiler: svgComponent, extension: "svelte" } }),
     sveltekit({
       compilerOptions: {
         // runes mode everywhere except libraries; removable in Svelte 6

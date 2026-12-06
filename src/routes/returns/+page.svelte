@@ -8,7 +8,7 @@
   let { data }: PageProps = $props();
 </script>
 
-<Seo meta={data.meta} jsonLd={data.jsonLd} />
+<Seo meta={data.meta} />
 
 <div class="mx-auto w-full max-w-7xl px-6 pt-28 pb-12 md:pt-36 lg:px-8">
   <header class="max-w-2xl">

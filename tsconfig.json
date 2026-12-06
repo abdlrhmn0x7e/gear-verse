@@ -2,6 +2,8 @@
   "extends": "$app/tsconfig",
   "compilerOptions": {
     "strict": true,
+    // the only JavaScript in the project is generated (Paraglide) and ships its own declarations
+    "checkJs": false,
     "types": ["$app/types", "./worker-configuration.d.ts", "node"]
   },
   "include": ["src", "scripts", "vite.config.ts", "eslint.config.js", "prettier.config.js", "drizzle.config.ts"],
