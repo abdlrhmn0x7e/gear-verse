@@ -10,8 +10,8 @@ import type { JSONContent } from "@tiptap/core";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { isDeepStrictEqual } from "node:util";
 import { env } from "~/env";
-import { db } from "#server/db";
-import { categories, products } from "#server/db/schema";
+import { db } from "#server/db/index.ts";
+import { categories, products } from "#server/db/schema/index.ts";
 import drafts from "./drafts.json";
 
 type Draft<English, Arabic> = {

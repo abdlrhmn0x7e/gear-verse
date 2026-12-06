@@ -1,6 +1,6 @@
 import { fetchClientMetadataResource } from "@better-auth/cimd/node";
-import { AppError } from "#lib/errors/app-error";
-import { MAX_UPLOAD_SIZE_BYTES } from "#lib/schemas/contracts/admin/s3";
+import { AppError } from "#lib/errors/app-error.ts";
+import { MAX_UPLOAD_SIZE_BYTES } from "#lib/schemas/contracts/admin/s3.ts";
 
 const MAX_REDIRECTS = 3;
 

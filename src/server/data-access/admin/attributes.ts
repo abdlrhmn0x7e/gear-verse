@@ -1,11 +1,11 @@
 import { sql, asc, eq, and } from "drizzle-orm";
-import { db } from "#server/db";
-import { categories } from "#server/db/schema";
+import { db } from "#server/db/index.ts";
+import { categories } from "#server/db/schema/index.ts";
 import {
   attributes,
   attributeValues,
   categoryAttributes,
-} from "#server/db/schema/attributes";
+} from "#server/db/schema/attributes.ts";
 
 type CreateAttributeInput = typeof attributes.$inferInsert;
 type UpdateAttributeInput = Partial<typeof attributes.$inferInsert>;

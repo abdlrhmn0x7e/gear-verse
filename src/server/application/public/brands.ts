@@ -1,5 +1,5 @@
-import type { BrandsFindAllInput } from "#lib/schemas/contracts/public/brands";
-import { data } from "#server/data-access";
+import type { BrandsFindAllInput } from "#lib/schemas/contracts/public/brands.ts";
+import { data } from "#server/data-access/index.ts";
 
 export const _brands = {
   queries: {

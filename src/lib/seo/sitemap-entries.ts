@@ -1,5 +1,5 @@
 import { cacheTag } from "next/cache";
-import { app } from "#server/application";
+import { app } from "#server/application/index.ts";
 
 /**
  * The indexable products and categories. "sitemap" is invalidated whenever a

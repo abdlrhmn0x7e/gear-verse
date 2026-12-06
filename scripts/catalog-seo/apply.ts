@@ -9,8 +9,8 @@
 import assert from "node:assert/strict";
 import { eq } from "drizzle-orm";
 import { env } from "~/env";
-import { db } from "#server/db";
-import { products, seo } from "#server/db/schema";
+import { db } from "#server/db/index.ts";
+import { products, seo } from "#server/db/schema/index.ts";
 import titles from "./titles.json";
 
 const write = process.argv.includes("--write");

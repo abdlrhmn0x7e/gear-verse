@@ -1,6 +1,6 @@
 import { eq, asc } from "drizzle-orm";
-import { db } from "#server/db";
-import { attributeValues } from "#server/db/schema/attributes";
+import { db } from "#server/db/index.ts";
+import { attributeValues } from "#server/db/schema/attributes.ts";
 
 type CreateAttributeValueInput = typeof attributeValues.$inferInsert;
 

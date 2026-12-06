@@ -5,26 +5,26 @@ import z from "zod";
 import {
   createProductInputSchema,
   updateProductInputSchema,
-} from "#lib/schemas/entities";
-import { updateManyInventoryItemsInputSchema } from "#lib/schemas/entities/inventory-item";
-import { productsGetPageInputSchema } from "#lib/schemas/contracts/admin/products";
-import { brandsGetPageInputSchema } from "#lib/schemas/contracts/admin/brands";
-import { mediaGetPageInputSchema } from "#lib/schemas/contracts/admin/media";
-import { inventoryItemsGetPageInputSchema } from "#lib/schemas/contracts/admin/inventory-items";
-import { AppError } from "#lib/errors/app-error";
-import { createBrandInputSchema } from "#lib/schemas/entities/brand";
-import { createCategoryInputSchema } from "#lib/schemas/entities/category";
-import { deleteCategoryInputSchema } from "#lib/schemas/contracts/admin/categories";
-import { contentExtensions } from "#lib/editor/content-extensions";
+} from "#lib/schemas/entities/index.ts";
+import { updateManyInventoryItemsInputSchema } from "#lib/schemas/entities/inventory-item.ts";
+import { productsGetPageInputSchema } from "#lib/schemas/contracts/admin/products.ts";
+import { brandsGetPageInputSchema } from "#lib/schemas/contracts/admin/brands.ts";
+import { mediaGetPageInputSchema } from "#lib/schemas/contracts/admin/media.ts";
+import { inventoryItemsGetPageInputSchema } from "#lib/schemas/contracts/admin/inventory-items.ts";
+import { AppError } from "#lib/errors/app-error.ts";
+import { createBrandInputSchema } from "#lib/schemas/entities/brand.ts";
+import { createCategoryInputSchema } from "#lib/schemas/entities/category.ts";
+import { deleteCategoryInputSchema } from "#lib/schemas/contracts/admin/categories.ts";
+import { contentExtensions } from "#lib/editor/content-extensions.ts";
 import {
   createFullOrderInputSchema,
   updateFullOrderInputSchema,
-} from "#lib/schemas/entities/order";
-import { createAddressInputSchema } from "#lib/schemas/entities/address";
-import { userEntitySchema } from "#lib/schemas/entities/users";
-import { usersGetPageInputSchema } from "#lib/schemas/contracts/admin/users";
-import { ordersGetPageInputSchema } from "#lib/schemas/contracts/admin/orders";
-import { _admin } from "#server/application/admin";
+} from "#lib/schemas/entities/order.ts";
+import { createAddressInputSchema } from "#lib/schemas/entities/address.ts";
+import { userEntitySchema } from "#lib/schemas/entities/users.ts";
+import { usersGetPageInputSchema } from "#lib/schemas/contracts/admin/users.ts";
+import { ordersGetPageInputSchema } from "#lib/schemas/contracts/admin/orders.ts";
+import { _admin } from "#server/application/admin/index.ts";
 
 export interface McpTool {
   name: string;

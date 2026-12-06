@@ -1,6 +1,6 @@
-import type { Tx } from "#server/db";
+import type { Tx } from "#server/db/index.ts";
 import { withTx } from "../common/transaction";
-import { productOptions, productOptionValues } from "#server/db/schema";
+import { productOptions, productOptionValues } from "#server/db/schema/index.ts";
 
 export type NewOption = typeof productOptions.$inferInsert & {
   values: { id: number; value: string; order: number }[];

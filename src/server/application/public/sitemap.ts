@@ -1,4 +1,4 @@
-import { data } from "#server/data-access";
+import { data } from "#server/data-access/index.ts";
 
 export const _sitemap = {
   queries: {

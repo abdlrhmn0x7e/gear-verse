@@ -7,8 +7,8 @@ import {
   productOptionValuesVariants,
   products,
   productVariants,
-} from "#server/db/schema";
-import { db, type Tx } from "#server/db";
+} from "#server/db/schema/index.ts";
+import { db, type Tx } from "#server/db/index.ts";
 import { withTx } from "../common/transaction";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { fullVariantValuesCTE } from "../common/cte";

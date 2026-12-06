@@ -1,6 +1,6 @@
-import { reverseGeocodeInputSchema } from "#lib/schemas/contracts/public/geocoding";
-import { tryCatch } from "#lib/utils/try-catch";
-import { createTRPCRouter, protectedProcedure } from "#server/api/init";
+import { reverseGeocodeInputSchema } from "#lib/schemas/contracts/public/geocoding.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
+import { createTRPCRouter, protectedProcedure } from "#server/api/init.ts";
 import { errorMap } from "../../error-map";
 
 export const userGeocodingRouter = createTRPCRouter({

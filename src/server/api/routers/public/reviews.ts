@@ -3,10 +3,10 @@ import {
   createTRPCRouter,
   protectedProcedure,
   publicProcedure,
-} from "#server/api/init";
-import { tryCatch } from "#lib/utils/try-catch";
+} from "#server/api/init.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
 import { errorMap } from "../../error-map";
-import { createReviewInputSchema } from "#lib/schemas/entities/reviews";
+import { createReviewInputSchema } from "#lib/schemas/entities/reviews.ts";
 
 export const userReviewsRouter = createTRPCRouter({
   queries: {

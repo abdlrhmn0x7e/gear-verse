@@ -1,12 +1,12 @@
-import { createTRPCRouter, protectedProcedure } from "#server/api/init";
+import { createTRPCRouter, protectedProcedure } from "#server/api/init.ts";
 import { TRPCError } from "@trpc/server";
-import { createAddressInputSchema } from "#lib/schemas/entities/address";
-import { tryCatch } from "#lib/utils/try-catch";
+import { createAddressInputSchema } from "#lib/schemas/entities/address.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
 import { errorMap } from "../../error-map";
 import {
   completeCheckoutInputSchema,
   deleteAddressInputSchema,
-} from "#lib/schemas/contracts/public/checkout";
+} from "#lib/schemas/contracts/public/checkout.ts";
 
 export const userCheckoutRouter = createTRPCRouter({
   queries: {

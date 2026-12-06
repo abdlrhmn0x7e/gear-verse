@@ -1,12 +1,12 @@
-import { AppError } from "#lib/errors/app-error";
+import { AppError } from "#lib/errors/app-error.ts";
 import type {
   CategoriesFindAllInput,
   CategoryProductsInput,
-} from "#lib/schemas/contracts/public/categories";
-import { tryCatch } from "#lib/utils/try-catch";
-import { data } from "#server/data-access";
+} from "#lib/schemas/contracts/public/categories.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
+import { data } from "#server/data-access/index.ts";
 import { paginate } from "../helpers/pagination";
-import type { Locale } from "#lib/i18n/routing";
+import type { Locale } from "#lib/i18n/routing.ts";
 
 /** Categories whose subtree has a product that can be bought, so the store never links to an empty one. */
 async function liveCategorySlugs() {
