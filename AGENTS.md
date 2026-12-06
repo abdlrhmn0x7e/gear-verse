@@ -48,3 +48,48 @@ you are about to use. The differences that matter most here:
 - `bun run build` builds the Worker. `bun run preview` serves that build in the local Workers runtime on port 4173.
 - `bun run check` runs `svelte-check` over the whole project.
 - `bun run gen` regenerates `worker-configuration.d.ts` after `wrangler.jsonc` changes.
+
+## Server layer on SvelteKit and Workers
+
+- `bun run dev` and `bun run preview` go through `scripts/local-hyperdrive.ts`, which sets
+  `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` from `DATABASE_URL` in `.env`. Wrangler's local Hyperdrive
+  connects to that database, so nothing beyond `.env` is needed. Start either through `bun run`, not `vite dev` or
+  `wrangler dev` directly.
+- `#server/db` gives each Worker request its own Postgres client and keeps one shared client in Node and bun. Bun scripts
+  run outside SvelteKit and read `DATABASE_URL` from `process.env`.
+- `#server/request.ts` has `perRequest(create)`: one value per request, for anything that must not outlive it on Workers.
+- Cached reads use `cached(key, tags, load)` from `#server/cache.ts`, the replacement for Next's `"use cache"`. Put
+  everything the result depends on in `key`, the locale included. Expire entries with `invalidateCache(tag)` or the
+  helpers in `#server/actions/cache.ts` after a write. Tag versions live in the `CACHE_TAGS` KV namespace. Entries live
+  one day at most. The Workers cache keeps nothing under `vite dev` or on workers.dev hosts, so there every read loads.
+- Better Auth is served by `src/routes/api/auth/[...all]/+server.ts`. Read the session on the server with `getSession()`
+  from `#server/auth.ts`. `requireAuth()` and `requireAdmin()` throw a 404.
+- The browser calls tRPC through `trpc` from `#lib/trpc.ts` with `@tanstack/svelte-query`. Query keys follow the
+  procedure path, so a mutation can invalidate everything under one router:
+
+```svelte
+<script lang="ts">
+  import { createMutation, createQuery, useQueryClient } from "@tanstack/svelte-query";
+  import { trpc, type RouterInput } from "#lib/trpc.ts";
+
+  const queryClient = useQueryClient();
+
+  const brands = createQuery(() => ({
+    queryKey: ["public", "brands", "findAll"],
+    queryFn: () => trpc.public.brands.queries.findAll.query({}),
+  }));
+
+  const saveSettings = createMutation(() => ({
+    mutationFn: (input: RouterInput["admin"]["settings"]["mutations"]["update"]) =>
+      trpc.admin.settings.mutations.update.mutate(input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "settings"] }),
+  }));
+</script>
+
+{#each brands.data ?? [] as brand (brand.id)}
+  <p>{brand.name}</p>
+{/each}
+```
+
+  The root layout provides the client: `<QueryClientProvider client={makeQueryClient()}>` with `makeQueryClient` from
+  `#lib/trpc.ts`.
