@@ -48,3 +48,108 @@ you are about to use. The differences that matter most here:
 - `bun run build` builds the Worker. `bun run preview` serves that build in the local Workers runtime on port 4173.
 - `bun run check` runs `svelte-check` over the whole project.
 - `bun run gen` regenerates `worker-configuration.d.ts` after `wrangler.jsonc` changes.
+
+## i18n
+
+Paraglide compiles `messages/{locale}/{namespace}.json` into one function per message, imported as
+`import { m } from "#lib/paraglide/messages.js"`. Each namespace file is listed in `project.inlang/settings.json`
+under `pathPattern`, so a new namespace needs a line there. Edit the JSON by hand: inlang tools that save through the
+SDK write every message into every listed file.
+
+A key is the next-intl namespace and path joined with `_`, with `-` inside a segment also turned into `_`:
+
+| next-intl                                                        | Paraglide                                                                    |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `t("details.loadingReviews")` in `products`                      | `m.products_details_loadingReviews()`                                        |
+| `t("count", { count })` in `cart` (an ICU plural)                | `m.cart_count({ count })`                                                    |
+| `t.rich("report.body", { number: () => <Link /> })` in `returns` | `<ParaglideMessage message={m.returns_report_body}>` with a `number` snippet |
+| `t("categories.iems-dac.heading")` in `guides.categorySeo`       | `m.guides_categorySeo_categories_iems_dac_heading()`                         |
+
+Rich text renders through `ParaglideMessage` from `@inlang/paraglide-js-svelte`, with one snippet per tag. A tag that
+wraps text receives it as `children`. Never put a message through `{@html}`.
+
+```svelte
+<ParaglideMessage message={m.checkout_emptyCart}>
+  {#snippet link({ children })}
+    <a href={localizeHref("/products")}>{@render children?.()}</a>
+  {/snippet}
+</ParaglideMessage>
+```
+
+For a key chosen at runtime, map values to message functions (`{ "iems-dac": m.guides_categorySeo_categories_iems_dac_heading }`)
+instead of building the key, so unused messages stay detectable and unused ones stay out of the bundle.
+
+- `getLocale()` replaces `useLocale()` and `getLocale()` from next-intl, on the server and in the browser. A message
+  takes a locale as its second argument: `m.cart_title({}, { locale: "ar" })`.
+- `formatCurrency(amount)` and `formatDate(date)` in `src/lib/utils` use the current locale unless given one.
+- `customerErrorMessage(error, fallback)` replaces the `useCustomerErrorMessage()` hook.
+- `bun run check:messages` runs `inlang check` and the Arabic copy rules. It passes today.
+
+### Links
+
+`#lib/i18n/navigation.ts` holds what `~/i18n/navigation` offered:
+
+- `localizeHref("/products")` for every internal link: "/products" on an English page, "/ar/products" on an Arabic one.
+  Pass `{ locale }` to link to a given language. Use it with `goto` in place of `router.push`, and `invalidateAll()` in
+  place of `router.refresh()`.
+- `switchLocaleHref(page.url)` is the current page in the other language with its query. The link needs
+  `data-sveltekit-reload`, because `<html lang dir>` and every message render for one locale.
+- `LOCALE_NAMES`, `otherLocale()` and `getTextDirection(locale)` for the switcher and for `dir`.
+
+The URL alone sets the locale. There is no locale cookie and no redirect of returning Arabic visitors from English URLs,
+so one URL always renders the same HTML and can be cached.
+
+## SEO
+
+A public page builds its head in `+page.server.ts` and renders it with `seo.svelte`:
+
+```ts
+// +page.server.ts
+export const load: PageServerLoad = ({ url }) => ({
+  meta: pageMetadata({
+    title: m.returns_metadata_title(),
+    description: m.returns_metadata_description(),
+    path: "/returns",
+    origin: url.origin,
+  }),
+  jsonLd: [breadcrumbJsonLd(items, getLocale(), url.origin)],
+});
+```
+
+```svelte
+<!-- +page.svelte -->
+<Seo meta={data.meta} jsonLd={data.jsonLd} />
+```
+
+- `pageMetadata` in `#lib/seo/metadata.ts` does what Next's metadata did for these pages: " | Gear Verse" after the title
+  (unless `absoluteTitle: true`), canonical and Open Graph URL in the page's own locale, hreflang for en, ar and
+  x-default, the site image unless `images` are given, and `robots` when set.
+- The JSON-LD builders in `#lib/seo/structured-data.ts` take the origin as their last argument.
+- The store's `OnlineStore` JSON-LD (`siteJsonLd`) appears on every public page. It belongs in the root layout.
+- Listing URLs with filter params (`isFacetedSearch` and `isListingPath` in `#lib/seo/faceted.ts`) are served with
+  `X-Robots-Tag: noindex, follow`.
+
+### Parity check
+
+Every public page must match production. Build, serve the build, then compare:
+
+```sh
+bun run build
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://unused:unused@localhost:5432/unused bun run preview
+bun scripts/seo-parity.ts /returns /ar/returns
+```
+
+`wrangler dev` refuses to start without a local Hyperdrive string. The dummy one serves pages that don't query the
+database; never point it at the live database. The script compares the status, `X-Robots-Tag`, `<html lang dir>`,
+`<title>`, every meta tag, canonical and alternate links, and each JSON-LD block as parsed JSON, with both origins
+replaced by `{origin}`. It prints `PASS` per page or each difference with both values, and exits 1 on any difference:
+
+```
+FAIL /ar/returns  1 difference
+  <meta property=og:image:alt>
+    prod:  Gear Verse: سماعات IEM ومنتجات جيمنج مستوردة في مصر
+    local: GearVerse: سماعات IEM ومنتجات جيمنج مستوردة في مصر
+```
+
+Pass `--local <origin>` to compare against `bun run dev`, and `--all` to include `viewport`, `text-scale` and
+`next-size-adjust`, which come from `src/app.html` or Next.js rather than the page.
