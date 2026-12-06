@@ -2,23 +2,19 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
-import * as Sentry from "@sentry/nextjs";
+import * as Sentry from "@sentry/sveltekit";
+import { getRequestEvent } from "$app/server";
 
 import { getSession } from "../auth";
 import { app } from "../application";
 import { ratelimit } from "../ratelimit";
-import { cache } from "react";
-import { headers } from "next/headers";
-import { connection } from "next/server";
 
 /**
  * Get client IP address from request headers.
  * Checks common headers set by proxies/load balancers.
  */
-async function getClientIp(): Promise<string> {
-  // the limiter reads Date.now(), so wait for the request rather than a prefetch prerender (see getSession)
-  await connection();
-  const headersList = await headers();
+function getClientIp(): string {
+  const headersList = getRequestEvent().request.headers;
   return (
     // Cloudflare sets cf-connecting-ip and sends no x-forwarded-for to the Worker
     headersList.get("cf-connecting-ip") ??
@@ -28,15 +24,15 @@ async function getClientIp(): Promise<string> {
   );
 }
 
-export const createTRPCContext = cache(async () => {
-  /**
-   * @see: https://trpc.io/docs/server/context
-   */
-
+/**
+ * Built once per request by the fetch adapter in src/routes/api/trpc.
+ * @see: https://trpc.io/docs/server/context
+ */
+export function createTRPCContext() {
   return {
     app,
   };
-});
+}
 
 const t = initTRPC.context<typeof createTRPCContext>().create({
   transformer: superjson,
@@ -131,7 +127,7 @@ const publicRateLimitMiddleware = t.middleware(async ({ next }) => {
     return next();
   }
 
-  const ip = await getClientIp();
+  const ip = getClientIp();
   const { success, reset } = await ratelimit.public.limit(ip);
 
   if (!success) {
@@ -154,7 +150,7 @@ const protectedRateLimitMiddleware = t.middleware(async ({ next, ctx }) => {
   }
 
   const typedCtx = ctx as { user?: { id: number } };
-  const identifier = typedCtx.user?.id?.toString() ?? (await getClientIp());
+  const identifier = typedCtx.user?.id?.toString() ?? getClientIp();
   const { success, reset } = await ratelimit.protected.limit(identifier);
 
   if (!success) {
@@ -177,7 +173,7 @@ const adminRateLimitMiddleware = t.middleware(async ({ next, ctx }) => {
   }
 
   const typedCtx = ctx as { user?: { id: number } };
-  const identifier = typedCtx.user?.id?.toString() ?? (await getClientIp());
+  const identifier = typedCtx.user?.id?.toString() ?? getClientIp();
   const { success, reset } = await ratelimit.admin.limit(identifier);
 
   if (!success) {

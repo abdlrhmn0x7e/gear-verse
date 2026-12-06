@@ -1,4 +1,4 @@
-import { headers } from "next/headers";
+import { getRequestEvent } from "$app/server";
 import { tryCatch } from "#lib/utils/try-catch.ts";
 import { adminProcedure, createTRPCRouter } from "../../init";
 import {
@@ -92,7 +92,7 @@ export const usersRouter = createTRPCRouter({
         const { data, error } = await tryCatch(
           ctx.app.admin.users.mutations.setRole(input, {
             id: ctx.user.id,
-            headers: await headers(),
+            headers: getRequestEvent().request.headers,
           }),
         );
         if (error) {
@@ -107,7 +107,7 @@ export const usersRouter = createTRPCRouter({
         const { data, error } = await tryCatch(
           ctx.app.admin.users.mutations.ban(input, {
             id: ctx.user.id,
-            headers: await headers(),
+            headers: getRequestEvent().request.headers,
           }),
         );
         if (error) {
@@ -122,7 +122,7 @@ export const usersRouter = createTRPCRouter({
         const { data, error } = await tryCatch(
           ctx.app.admin.users.mutations.unban(input, {
             id: ctx.user.id,
-            headers: await headers(),
+            headers: getRequestEvent().request.headers,
           }),
         );
         if (error) {

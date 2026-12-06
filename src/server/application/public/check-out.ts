@@ -1,4 +1,4 @@
-import { after } from "next/server";
+import { waitUntil } from "cloudflare:workers";
 import { AppError } from "#lib/errors/app-error.ts";
 import type { CreateAddressInput } from "#lib/schemas/entities/address.ts";
 import type {
@@ -105,8 +105,8 @@ export const _checkout = {
       // Invalidate product pages and listings to update stock info
       await invalidateProducts(items.map((item) => item.productId));
 
-      // the team's email waits until the customer has their confirmation
-      after(() => sendOrderPlacedEmail(order.id));
+      // the team's email goes out in the background, so the customer's confirmation never waits for it
+      waitUntil(sendOrderPlacedEmail(order.id));
 
       return order;
     },

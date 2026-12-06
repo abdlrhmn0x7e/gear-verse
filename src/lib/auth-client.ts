@@ -1,12 +1,10 @@
-import { createAuthClient } from "better-auth/react";
+import { createAuthClient } from "better-auth/svelte";
 import { adminClient, anonymousClient } from "better-auth/client/plugins";
-import { env } from "~/env";
+import { PUBLIC_APP_URL } from "$app/env/public";
 
 export const authClient = createAuthClient({
-  baseURL: env.NEXT_PUBLIC_APP_URL,
+  baseURL: PUBLIC_APP_URL,
   plugins: [adminClient(), anonymousClient()],
 });
 
-export type User = NonNullable<
-  Awaited<ReturnType<typeof authClient.useSession>>["data"]
->["user"];
+export type User = (typeof authClient.$Infer.Session)["user"];
