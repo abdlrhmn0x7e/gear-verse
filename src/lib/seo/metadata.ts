@@ -1,17 +1,40 @@
-import type { Metadata } from "next";
-import { getLocale, getTranslations } from "next-intl/server";
-import { getPathname } from "~/i18n/navigation";
-import { routing, type Locale } from "#lib/i18n/routing";
-import { SITE_NAME } from "./site";
+import { routing, type Locale } from "#lib/i18n/routing.ts";
+import { m } from "#lib/paraglide/messages.js";
+import { getLocale, localizeHref } from "#lib/paraglide/runtime.js";
 
-/**
- * app/opengraph-image.png. Next only applies a file-based image to pages that
- * don't set `openGraph` themselves, so the pages that do name it again.
- */
-const SITE_IMAGE = {
-  url: "/opengraph-image.png",
-  width: 1200,
-  height: 630,
+export const SITE_NAME = "Gear Verse";
+
+export type MetadataImage = {
+  url: string;
+  width?: number;
+  height?: number;
+  alt?: string;
+};
+
+/** Everything a page's head says about it. `seo.svelte` renders it tag for tag as the Next.js app did. */
+export type PageMetadata = {
+  /** the whole `<title>`, " | Gear Verse" included */
+  title: string;
+  description: string;
+  robots?: { index: boolean; follow: boolean };
+  canonical: string;
+  alternates: { hreflang: string; href: string }[];
+  openGraph: {
+    type: "website";
+    title: string;
+    description: string;
+    url: string;
+    siteName: string;
+    locale: string;
+    alternateLocale: string[];
+    images: MetadataImage[];
+  };
+  twitter: {
+    card: "summary_large_image";
+    title: string;
+    description: string;
+    images: MetadataImage[];
+  };
 };
 
 const OPEN_GRAPH_LOCALES = {
@@ -19,68 +42,86 @@ const OPEN_GRAPH_LOCALES = {
   ar: "ar_EG",
 } satisfies Record<Locale, string>;
 
-export function openGraphLocales(locale: Locale) {
-  return {
-    locale: OPEN_GRAPH_LOCALES[locale],
-    alternateLocale: routing.locales
-      .filter((other) => other !== locale)
-      .map((other) => OPEN_GRAPH_LOCALES[other]),
-  };
-}
-
 /** "/products" stays as is in English and becomes "/ar/products" in Arabic. */
 export function localizedPath(path: string, locale: Locale) {
-  return getPathname({ href: path, locale });
+  return localizeHref(path, { locale });
+}
+
+/** A URL as Next's metadataBase resolved it: the bare origin for "/", absolute URLs untouched. */
+function metadataUrl(origin: string, href: string) {
+  if (/^https?:\/\//.test(href)) return href;
+  return href === "/" ? origin : `${origin}${href}`;
 }
 
 /** hreflang for a page that exists in every locale, with English as the x-default. */
-export function languageAlternates(path: string) {
-  return {
-    ...Object.fromEntries(
-      routing.locales.map((locale) => [locale, localizedPath(path, locale)]),
+export function languageAlternates(path: string, origin: string) {
+  return [...routing.locales, "x-default" as const].map((hreflang) => ({
+    hreflang,
+    href: metadataUrl(
+      origin,
+      localizedPath(
+        path,
+        hreflang === "x-default" ? routing.defaultLocale : hreflang,
+      ),
     ),
-    "x-default": localizedPath(path, routing.defaultLocale),
-  };
+  }));
 }
 
 /**
- * Metadata merges shallowly, so a page that sets `openGraph` or `twitter`
- * drops the root layout's. This puts the shared fields back. The canonical is
- * the page's own locale URL: an /ar page that pointed at its English twin would
- * drop out of the index.
+ * The head of a public page. The canonical is the page's own locale URL: an /ar page that pointed at its English
+ * twin would drop out of the index.
  */
-export async function pageMetadata({
+export function pageMetadata({
   title,
+  absoluteTitle = false,
   description,
   path,
+  origin,
   images,
+  robots,
+  locale = getLocale(),
 }: {
   title: string;
+  /** true when `title` is the whole `<title>`; otherwise " | Gear Verse" follows it */
+  absoluteTitle?: boolean;
   description: string;
-  /** the unprefixed canonical path, also used as the Open Graph url */
+  /** the unprefixed path, e.g. "/returns" */
   path: string;
-  /** defaults to app/opengraph-image.png */
+  /** the site's origin, e.g. "https://gearverse-eg.com" */
+  origin: string;
+  /** defaults to the site's Open Graph image */
   images?: string[];
-}) {
-  const [locale, t] = await Promise.all([
-    getLocale(),
-    getTranslations("common.metadata"),
-  ]);
-  const url = localizedPath(path, locale);
-  const ogImages = images?.length
-    ? images
-    : [{ ...SITE_IMAGE, alt: t("siteImageAlt") }];
+  robots?: PageMetadata["robots"];
+  locale?: Locale;
+}): PageMetadata {
+  const url = metadataUrl(origin, localizedPath(path, locale));
+  const ogImages: MetadataImage[] = images?.length
+    ? images.map((image) => ({ url: metadataUrl(origin, image) }))
+    : [
+        {
+          url: metadataUrl(origin, "/opengraph-image.png"),
+          width: 1200,
+          height: 630,
+          alt: m.common_metadata_siteImageAlt({}, { locale }),
+        },
+      ];
 
   return {
+    title: absoluteTitle ? title : `${title} | ${SITE_NAME}`,
     description,
-    alternates: { canonical: url, languages: languageAlternates(path) },
+    robots,
+    canonical: url,
+    alternates: languageAlternates(path, origin),
     openGraph: {
       type: "website",
-      siteName: SITE_NAME,
-      ...openGraphLocales(locale),
       title,
       description,
       url,
+      siteName: SITE_NAME,
+      locale: OPEN_GRAPH_LOCALES[locale],
+      alternateLocale: routing.locales
+        .filter((other) => other !== locale)
+        .map((other) => OPEN_GRAPH_LOCALES[other]),
       images: ogImages,
     },
     twitter: {
@@ -89,5 +130,5 @@ export async function pageMetadata({
       description,
       images: ogImages,
     },
-  } satisfies Metadata;
+  };
 }
