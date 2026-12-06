@@ -8,6 +8,7 @@ import {
 import { PUBLIC_SENTRY_DSN } from "$app/env/public";
 import { getTextDirection } from "#lib/paraglide/runtime.js";
 import { paraglideMiddleware } from "#lib/paraglide/server.js";
+import { isFacetedSearch, isListingPath } from "#lib/seo/faceted.ts";
 
 // shortcut: hand-listed renamed product slugs, until slug edits in the admin record their own redirects
 const redirects = new Map(
@@ -18,9 +19,29 @@ const redirects = new Map(
 );
 
 const handleRedirects: Handle = ({ event, resolve }) => {
-  const destination = redirects.get(event.url.pathname);
+  const { pathname, search } = event.url;
+  const destination = redirects.get(pathname);
   if (destination) redirect(308, destination);
+  // English lives at unprefixed URLs, so /en/... is a permanent redirect to its unprefixed twin
+  if (/^\/en(\/|$)/.test(pathname)) {
+    redirect(308, (pathname.slice(3) || "/") + search);
+  }
   return resolve(event);
+};
+
+/**
+ * Filtered and sorted listings copy the clean page, so they stay out of the index while their links are still
+ * followed. A header rather than page metadata, so the page's HTML doesn't depend on its query.
+ */
+const handleFacetedNoindex: Handle = async ({ event, resolve }) => {
+  const response = await resolve(event);
+  if (
+    isListingPath(event.url.pathname) &&
+    isFacetedSearch(event.url.searchParams)
+  ) {
+    response.headers.set("X-Robots-Tag", "noindex, follow");
+  }
+  return response;
 };
 
 /** Auth routes: 30 requests per minute per visitor. */
@@ -85,6 +106,7 @@ export const handle = sequence(
   handleRedirects,
   handleAuthRateLimit,
   handleAdminGuard,
+  handleFacetedNoindex,
   handleParaglide,
 );
 
