@@ -38,14 +38,21 @@ you are about to use. The differences that matter most here:
   exactly as the Next.js app renders them at https://gearverse-eg.com. Compare against that site.
 - Storefront pages load data in `+page.server.ts` by calling the application layer in `src/server`. Client-side
   queries and mutations go through the existing tRPC routers.
-- The database in `.env` is the live one. Read from it freely. Never run a migration, a seed, or any write against
-  it, and never run `bun run db:migrate` or `db:push`.
+- The database in `.env` is the live one. Read from it freely. Never run a migration or a seed against it, and never
+  run `bun run db:migrate` or `db:push`. The only writes allowed while testing are the ones an anonymous visitor makes
+  by browsing: an anonymous session and items in its cart. Never place an order, submit a review or a product
+  request, upload a file, or run an admin mutation. Check that those forms open and validate, and stop there.
+- Never render a component inside `<svelte:head>`. In dev, Svelte loses its render context after one, and the next
+  head element throws. Use plain elements, snippets, or a function with `{@html}` such as `jsonLdScript`.
 - Never run `wrangler deploy`.
 - Code style stays as the existing TypeScript has it: double quotes, two spaces, Prettier defaults.
 
 ## Commands
 
 - `bun run dev` starts the Vite dev server.
+- `DEV_ADMIN_EMAIL=<an admin's email> bun run dev` signs every request in as that user, for working on the admin
+  without Google sign-in. Find an admin with a read of the `users` table. It works in dev only: `getSession()` in
+  `#server/auth.ts` drops the branch from every build.
 - `bun run build` builds the Worker. `bun run preview` serves that build in the local Workers runtime on port 4173.
 - `bun run check` runs `svelte-check` over the whole project.
 - `bun run gen` regenerates `worker-configuration.d.ts` after `wrangler.jsonc` changes.
@@ -126,7 +133,10 @@ export const load: PageServerLoad = ({ url }) => ({
   (unless `absoluteTitle: true`), canonical and Open Graph URL in the page's own locale, hreflang for en, ar and
   x-default, the site image unless `images` are given, and `robots` when set.
 - The JSON-LD builders in `#lib/seo/structured-data.ts` take the origin as their last argument.
-- The store's `OnlineStore` JSON-LD (`siteJsonLd`) appears on every public page. It belongs in the root layout.
+- The store's `OnlineStore` JSON-LD (`siteJsonLd`) is rendered by the root layout on every page. A page passes only
+  its own JSON-LD to `seo.svelte`.
+- The cart drawer is open while the URL has `?cart=true`. Open and close it with `setCartOpen` from
+  `#lib/cart-drawer.ts`.
 - Listing URLs with filter params (`isFacetedSearch` and `isListingPath` in `#lib/seo/faceted.ts`) are served with
   `X-Robots-Tag: noindex, follow`.
 
@@ -136,12 +146,11 @@ Every public page must match production. Build, serve the build, then compare:
 
 ```sh
 bun run build
-CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://unused:unused@localhost:5432/unused bun run preview
+bun run preview
 bun scripts/seo-parity.ts /returns /ar/returns
 ```
 
-`wrangler dev` refuses to start without a local Hyperdrive string. The dummy one serves pages that don't query the
-database; never point it at the live database. The script compares the status, `X-Robots-Tag`, `<html lang dir>`,
+The script compares the status, `X-Robots-Tag`, `<html lang dir>`,
 `<title>`, every meta tag, canonical and alternate links, and each JSON-LD block as parsed JSON, with both origins
 replaced by `{origin}`. It prints `PASS` per page or each difference with both values, and exits 1 on any difference:
 
@@ -203,7 +212,8 @@ Pass `--local <origin>` to compare against `bun run dev`, and `--all` to include
 
 ## Design system
 
-`/dev/ui` (and `/ar/dev/ui`) renders every primitive in both themes. Check a change to a primitive there.
+`/dev/ui` (and `/ar/dev/ui`) renders every primitive in both themes, under `bun run dev` only. Check a change to a
+primitive there.
 
 ### Primitives
 

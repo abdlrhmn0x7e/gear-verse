@@ -3,7 +3,7 @@
   import { ModeWatcher } from "mode-watcher";
   import { QueryClientProvider } from "@tanstack/svelte-query";
   import { BitsConfig } from "bits-ui";
-  import JsonLd from "#lib/components/json-ld.svelte";
+  import { jsonLdScript } from "#lib/seo/json-ld.ts";
   import { makeQueryClient } from "#lib/trpc.ts";
   import { getLocale, getTextDirection } from "#lib/paraglide/runtime.js";
   import geistLatin from "#lib/fonts/geist-latin-wght-normal.woff2?url";
@@ -19,7 +19,8 @@
 </script>
 
 <svelte:head>
-  <JsonLd data={data.siteJsonLd} />
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -- escaped in jsonLdScript -->
+  {@html jsonLdScript(data.siteJsonLd)}
   <link
     rel="preload"
     href={geistLatin}

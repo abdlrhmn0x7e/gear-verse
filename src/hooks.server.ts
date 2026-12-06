@@ -74,10 +74,8 @@ const handleAdminGuard: Handle = async ({ event, resolve }) => {
 
   // loaded here only: the auth server pulls in the database and adapters, and every storefront page and link
   // preload also runs these hooks, so importing it up top would cost each cold start for nothing
-  const { auth } = await import("#server/auth.ts");
-  const session = await auth.api.getSession({
-    headers: event.request.headers,
-  });
+  const { getSession } = await import("#server/auth.ts");
+  const session = await getSession();
 
   if (session?.user.role !== "admin") {
     error(404);

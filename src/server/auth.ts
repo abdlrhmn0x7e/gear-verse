@@ -1,4 +1,5 @@
 import { error } from "@sveltejs/kit";
+import { dev } from "$app/env";
 import { getRequestEvent } from "$app/server";
 import { PUBLIC_APP_URL } from "$app/env/public";
 import {
@@ -184,7 +185,27 @@ export const auth = new Proxy({} as Auth, {
   },
 });
 
-export function getSession() {
+export async function getSession() {
+  // `DEV_ADMIN_EMAIL=you@example.com bun run dev` signs every request in as that user, so the admin can be worked on
+  // without Google sign-in. `dev` is false in every build, so this never reaches a deploy.
+  if (dev && process.env.DEV_ADMIN_EMAIL) {
+    const user = await db.query.users.findFirst({
+      where: (users, { eq }) => eq(users.email, process.env.DEV_ADMIN_EMAIL!),
+    });
+    if (!user) throw new Error("DEV_ADMIN_EMAIL matches no user");
+    const now = new Date();
+    return {
+      user,
+      session: {
+        id: "dev",
+        token: "dev",
+        userId: user.id,
+        createdAt: now,
+        updatedAt: now,
+        expiresAt: new Date(now.getTime() + 60 * 60 * 1000),
+      },
+    } as unknown as Awaited<ReturnType<typeof auth.api.getSession>>;
+  }
   return auth.api.getSession({ headers: getRequestEvent().request.headers });
 }
 

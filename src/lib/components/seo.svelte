@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { MetadataImage, PageMetadata } from "#lib/seo/metadata.ts";
   import { SITE_NAME } from "#lib/seo/metadata.ts";
-  import JsonLd from "./json-ld.svelte";
+  import { jsonLdScript } from "#lib/seo/json-ld.ts";
 
   let {
     meta,
@@ -52,7 +52,8 @@
   {/each}
 
   {#each jsonLd as data, index (index)}
-    <JsonLd {data} />
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -- escaped in jsonLdScript -->
+    {@html jsonLdScript(data)}
   {/each}
 </svelte:head>
 
