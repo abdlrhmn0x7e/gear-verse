@@ -54,16 +54,20 @@ const inventoryOf = (line: StockLine) =>
       : isNull(inventoryItems.productVariantId),
   );
 
-/** What stock holds for each line, locked until the transaction ends so two orders can't take the same units. */
+/**
+ * What stock holds for each line, locked until the transaction ends so two orders can't take the same units. Rows are
+ * locked in one order whatever the lines' order, so two edits of the same items can't wait on each other.
+ */
 async function lockStock(tx: Tx, lines: StockLine[]) {
+  const byKey = new Map(lines.map((line) => [cartLineKey(line), line]));
   const stock = new Map<string, number>();
-  for (const line of lines) {
+  for (const key of [...byKey.keys()].sort()) {
     const [inventory] = await tx
       .select({ quantity: inventoryItems.quantity })
       .from(inventoryItems)
-      .where(inventoryOf(line))
+      .where(inventoryOf(byKey.get(key)!))
       .for("update");
-    stock.set(cartLineKey(line), inventory?.quantity ?? 0);
+    stock.set(key, inventory?.quantity ?? 0);
   }
   return stock;
 }
@@ -586,7 +590,8 @@ export const _orders = {
           // quantity drops backordered units before held ones, so we source
           // less instead of releasing stock we have; added units take what
           // stock holds and backorder the rest
-          const stock = await lockStock(tx, itemsInput);
+          // the removed lines' rows too: their units go back further down
+          const stock = await lockStock(tx, [...deleted, ...itemsInput]);
           const prices = await getCurrentUnitPrices(tx, itemsInput);
           const lines = withUnitPrices(
             itemsInput,

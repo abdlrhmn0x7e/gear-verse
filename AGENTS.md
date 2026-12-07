@@ -407,7 +407,7 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
 | `products/product-carousel.svelte`, `-item`  | `label`, `rows` (1 or 2), `class`, `children`                                                 |
 | `products/store-tile.svelte`                 | `class`: the "shop everything" tile at the end of a grid                                      |
 | `products/product-details.svelte`            | `product`, `categoryPath`, `descriptionHtml`, `related` (from `getProductPage`), `slug`, `whatsappNumber`, `preview`, `reviews` snippet |
-| `products/product-gallery.svelte`            | `media`, `variantPhotos`, `title`; scrolls to the selected variant's photo                    |
+| `products/product-gallery.svelte`            | `media`, `variantPhotos`, `title`; leads with the opening variant's photo and scrolls to the selected one's |
 | `products/product-variant-selector.svelte`   | none; reads the selection                                                                     |
 | `products/product-price.svelte`              | `originalPrice`, `strikeThroughPrice`, `size` (`lg`, `sm`); uses the selection's price when one is set |
 | `products/stock-status.svelte`               | `state` (a `StockState`)                                                                      |
@@ -700,6 +700,11 @@ dialogs load when first opened.
 ```
 
 - `OrderActions` is the row menu, `DeleteOrderDialog` the confirm, `ItemStatusSelect` one line's own status.
+- An admin's new order or edit never fails for lack of stock: added units take what stock holds and the rest go on
+  backorder (`backorderedAfterEdit` in `#server/data-access/common/stock-diff.ts`, checked by `stock-diff-check.ts`),
+  whether or not the product has `allowBackorder`, which is the storefront's rule.
+- The customer picker lists registered accounts and guests an admin has named (`users.queries.getPage`). A guest
+  still called "Anonymous" stays out.
 - The order form keeps plain `$state` and validates with `createOrderFormSchema` or `editOrderFormSchema` from
   `#lib/admin/orders/order-form.ts`, not superforms, so an edit sends what legacy's dirty fields sent: `{ id }` plus each
   field whose input changed, and `items` whole, without line ids, when any line changed. The server prices the order;
