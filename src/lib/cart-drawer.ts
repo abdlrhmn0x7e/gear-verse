@@ -3,7 +3,8 @@ import { page } from "$app/state";
 
 /** The cart drawer is open while the URL has `?cart=true`, so the back button closes it and a link can open it. */
 export function isCartOpen() {
-  return page.url.searchParams.get("cart") === "true";
+  // a shallow goto leaves page.url on the rendered page and puts the new one in page.shallow
+  return (page.shallow?.url ?? page.url).searchParams.get("cart") === "true";
 }
 
 export function setCartOpen(open: boolean) {
@@ -13,7 +14,7 @@ export function setCartOpen(open: boolean) {
     history.back();
     return Promise.resolve();
   }
-  const url = new URL(page.url.href);
+  const url = new URL((page.shallow?.url ?? page.url).href);
   if (open) url.searchParams.set("cart", "true");
   else url.searchParams.delete("cart");
   // shallow: the page's data doesn't depend on the drawer, so nothing reloads. A drawer that came with the URL (a

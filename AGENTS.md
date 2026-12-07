@@ -610,3 +610,49 @@ one file per legacy component: `hero`, `more-products`, `category-bento`, `why-u
   `Message` and `Bubble` primitives were used only here; their classes are inlined and they were not ported.
 - The page's own first-load JavaScript is about 23 KB gzipped over `/returns`: the page node (about 14 KB, a third of
   it the copy of both locales), `store-image` and the product card. Most of the rest is hydration of static markup.
+
+## Checkout and orders
+
+`/checkout`, `/checkout/success?orderId=…` and `/orders` (and their `/ar` twins) live in `src/routes/(public)/(protected)`.
+They are per visitor and never cached: the group's layout sends `cache-control: private, no-cache, no-store`, renders
+`robots: noindex, nofollow` with the site title, and each load 404s without a session (production shows the same
+not-found page, with status 200 because Next streams its loading shell first). The loads read the cart, the saved
+addresses and the first page of orders on the server, as production does.
+
+- `checkout/+page.svelte` holds the cart query (`["public", "carts", "find"]`, the load's cart as `initialData`), the
+  stock check (an out-of-stock or short line disables Place order; a backorder line explains the wait), the governorate
+  the summary prices shipping for, and `checkout.mutations.complete`, which goes to the success page.
+- `/checkout/success` with a missing or non-numeric id is a 404. An empty id, `0` or another visitor's order is the
+  error page, as on production.
+- `/orders?orderId=37` opens that order's drawer. `openOrder(id)` and `closeOrder()` in `#lib/orders/order-drawer.ts`
+  push and pop a shallow history entry, so Back closes it; one opened from a link closes in place.
+- `#lib/orders/status.ts` has the order types, `ORDER_STATUS`, `orderNextStep`, `orderTimeline` and `nextSteps`.
+  `#lib/checkout/governorates.ts` maps each governorate to its message.
+
+| Component                               | Props                                                                                             |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `forms/address-form.svelte`             | `id` (default `address-form`), `onSubmit(values)`, `onGovernorateChange(governorate)`, `class`    |
+| `forms/form-item.svelte`                | `id`, `label`, `error`, `description`, `class`; `children` gets the control's `id` and aria props |
+| `forms/location-field.svelte`           | `value`, `onChange(coordinates)`, `onAddressFound(result)`; the map loads on first open           |
+| `checkout/checkout-form.svelte`         | `initialAddresses`, `onSubmit(input)`, `onGovernorateChange(governorate)`                         |
+| `checkout/add-address-dialog.svelte`    | `open` (bindable), `pending`, `onSubmit(values)`                                                  |
+| `checkout/delete-address-dialog.svelte` | `address`, `open` (bindable), `onConfirm`                                                         |
+| `checkout/order-summary.svelte`         | `cart`, `governorate`, `isMobile`                                                                 |
+| `orders/order-cards.svelte`             | `isGuest`, `firstPage`                                                                            |
+| `orders/order-details.svelte`           | `order`, `whatsappNumber`, `headingLevel`, `class`                                                |
+| `orders/orders-drawer.svelte`           | `whatsappNumber`; reads `?orderId`                                                                |
+
+`AddressForm` validates with `createAddressInputSchema`, the schema the server checks, and shows each error translated.
+It renders a `<form id={id}>` with no button, so the submit button can sit anywhere, such as a dialog footer, with
+`form={id}`. `onSubmit` receives the parsed `CreateAddressInput` (the phone in E.164). A pin dropped on the map fills
+the empty fields from the reverse geocode and leaves typed ones alone.
+
+The admin's add-address dialog (`legacy/src/app/admin/_components/dialogs/add-address.tsx`, not yet ported) used the
+legacy form. Port it onto `AddressForm`: give it its own `id`, put the submit button in `FormDrawer`'s footer with
+`form={id}`, and call `admin.addresses` from `onSubmit`. Its copy comes from Paraglide, so on `/admin` it renders in
+English. It pulls in libphonenumber's metadata (about 30 KB gzipped) through the phone schema, as legacy did.
+
+First-load JavaScript is about 148 KB gzipped over `/returns` for `/checkout` (the address form with libphonenumber,
+zod, the tRPC client, the Select primitive) and about 102 KB for `/orders` (tRPC, the drawer). Production's
+`/checkout` is 675 KB in all; this one is 252 KB. The map (maplibre, about 290 KB) and the add-address and delete
+dialogs load when first opened.
