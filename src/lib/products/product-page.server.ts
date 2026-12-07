@@ -85,7 +85,8 @@ export async function loadProductDetails(
  */
 export function getProductPage(slug: string, locale: Locale) {
   return cached(
-    `product-page:${slug}:${locale}`,
+    // v2: entries cached before products had Arabic SEO fields carry the English override under /ar
+    `product-page:v2:${slug}:${locale}`,
     ["recent-products", "sitemap", "reviews", "categories-menu"],
     async () => {
       try {
