@@ -20,9 +20,11 @@
 
   const selection = getProductSelection();
 
-  // every variant's photo first, so the default variant opens the gallery, then the product's own; shared photos show once
+  // the opening variant's photo leads, so the server renders the gallery on it and nothing scrolls on load; then
+  // every other variant's photo and the product's own. Shared photos show once.
+  const openingPhoto = selection.variant?.thumbnailUrl ?? "";
   const photos = $derived([
-    ...new Set([...variantPhotos, ...media].filter(Boolean)),
+    ...new Set([openingPhoto, ...variantPhotos, ...media].filter(Boolean)),
   ]);
   const variantIndex = $derived(
     selection.variant?.thumbnailUrl
