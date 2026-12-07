@@ -6,6 +6,7 @@ import {
   integer,
   oneOf,
   parseQuery,
+  sortBy,
   string,
   writeQuery,
 } from "../src/lib/query-params.ts";
@@ -43,5 +44,14 @@ writeQuery(schema, query, { q: "", page: 2, brands: [1, 2], open: false });
 assert.equal(query.toString(), "keep=me&page=2&brands=1%2C2");
 writeQuery(schema, query, { page: null, brands: [] });
 assert.equal(query.toString(), "keep=me");
+
+const sort = sortBy(["name", "productCount"]);
+assert.deepEqual(sort.parse("name.desc"), { id: "name", desc: true });
+assert.equal(sort.parse("slug.asc"), null);
+assert.equal(sort.parse("name"), null);
+assert.equal(
+  sort.serialize({ id: "productCount", desc: false }),
+  "productCount.asc",
+);
 
 console.log("query-params: ok");

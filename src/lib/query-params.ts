@@ -58,6 +58,19 @@ export function arrayOf<T>(item: Parser<T, unknown>, separator = ",") {
   );
 }
 
+/** A sort on one of a fixed set of keys, as "name.asc" or "name.desc"; TanStack Table's sorting entry. */
+export function sortBy<const T extends string>(ids: readonly T[]) {
+  return parser<{ id: T; desc: boolean }>(
+    (raw) => {
+      const [id, direction] = raw.split(".");
+      if (!ids.includes(id as T)) return null;
+      if (direction !== "asc" && direction !== "desc") return null;
+      return { id: id as T, desc: direction === "desc" };
+    },
+    ({ id, desc }) => `${id}.${desc ? "desc" : "asc"}`,
+  );
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Schema = Record<string, Parser<any, any>>;
 

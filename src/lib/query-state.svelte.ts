@@ -34,11 +34,16 @@ export type SetOptions = {
   debounce?: number;
 };
 
+/** Some of the values; `null` returns one to its default. */
+export type QueryPatch<S extends Schema> = {
+  [K in keyof S]?: QueryValues<S>[K] | null;
+};
+
 export type QueryState<S extends Schema> = QueryValues<S> & {
-  /** Changes some values; `null` returns one to its default. Resolves once the URL is written. */
-  set: (patch: Partial<QueryValues<S>>, options?: SetOptions) => Promise<void>;
+  /** Changes some values. Resolves once the URL is written. */
+  set: (patch: QueryPatch<S>, options?: SetOptions) => Promise<void>;
   /** The current URL with a patch applied, for links. */
-  href: (patch: Partial<QueryValues<S>>) => string;
+  href: (patch: QueryPatch<S>) => string;
 };
 
 /**
