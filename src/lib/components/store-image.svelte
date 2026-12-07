@@ -4,9 +4,7 @@
    * needs Image Transformations enabled and the S3 bucket allowed as a source. Off, every image loads its original URL.
    * Vite's dev server has no `/cdn-cgi/image/`, so it is on only in a production build.
    */
-  // shortcut: off until Images > Transformations is enabled for the zone and the S3 bucket is an allowed source;
-  // set to import.meta.env.PROD then
-  export const IMAGE_TRANSFORMS = false;
+  export const IMAGE_TRANSFORMS = import.meta.env.PROD;
 </script>
 
 <script lang="ts">
