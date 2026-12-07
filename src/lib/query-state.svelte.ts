@@ -70,6 +70,8 @@ export function queryState<S extends Schema>(
   function withPatch(patch: Record<string, unknown>) {
     const next = new URL(url.href);
     writeQuery(schema, next.searchParams, patch);
+    // commas stay literal, as nuqs wrote them: "brands=simgot,kiwi-ears"
+    next.search = next.search.replaceAll("%2C", ",");
     return next;
   }
 
@@ -80,8 +82,14 @@ export function queryState<S extends Schema>(
     batch = null;
     const next = withPatch(sent);
     if (next.href !== url.href) {
-      // reset: false keeps scroll and focus, so a search box keeps its caret
-      await goto(next.href, { shallow, replace, reset: false });
+      // reset: false keeps scroll and focus, so a search box keeps its caret; a replaced entry keeps its state, so a
+      // sheet open over the page stays open
+      await goto(next.href, {
+        shallow,
+        replace,
+        reset: false,
+        state: replace ? page.state : undefined,
+      });
     }
     // later changes stay pending until their own write
     if (pending === sent) pending = {};

@@ -713,3 +713,27 @@ dialogs load when first opened.
   still loaded. Empty is `null` at the input (Svelte's number binding clears a half-typed "-" when it reads back
   `undefined`). A save validates every loaded row with `updateManyInventoryItemsInputSchema` and sends only the rows
   whose quantity changed.
+
+## Product list and categories
+
+`/products` and `/categories/[slug]` (and their `/ar` twins) share `src/lib/components/listing` and `src/lib/listing`.
+
+- `#lib/listing/filters.ts` holds the URL params, read the same way by the load and the controls. Names and formats are
+  legacy's nuqs ones: `title`, `categories`, `brands` (comma list), `minPrice`, `maxPrice`, `sortBy` on the store;
+  `brands`, the prices and one param per attribute on a category, `multi.<slug>` (list), `select.<slug>` or
+  `bool.<slug>`. `toProductsPageInput` and `toCategoryProductsInput` turn them into the procedure inputs. The category
+  page has no sort, and its price filters only once `maxPrice` is set, as in legacy.
+- `#lib/listing/listing.server.ts` loads pages, filter options and chips through `cached()` with legacy's tags. The load
+  renders the first page for the URL asked, filters included, so a filtered URL is the same HTML for every visitor.
+  JSON-LD always lists the unfiltered first page.
+- Every filter change is a navigation (`queryState(schema, { shallow: false, replace: true })`): the load reruns and the
+  history entry is replaced, as nuqs did. `queryState` keeps commas literal and a changed param in its place.
+- More products load on scroll: `product-list.svelte` watches the `LoadMore` sentinel and imports `#lib/trpc.ts` on the
+  first page turn, so the first load ships no tRPC client.
+- The phone filters drawer loads on the first press. It keeps a history entry (`closeOnBack("filters")`), and filter
+  changes made in it replace that entry, so Back closes it with the filters kept.
+- The sort control renders the select trigger as a plain button. The Bits Select behind it (about 30 KB with
+  floating-ui) loads on hover or focus and mounts open on the first press, in `products-sort-select.svelte`.
+- An unknown category is a 404. A category outside the sitemap gets `robots: noindex, follow`. The SEO copy under a
+  sitemap category comes from `CATEGORY_SEO_COPY` in `#lib/listing/category-seo.server.ts`, resolved to strings in the
+  load; its FAQ is native `<details name="category-faq">`.

@@ -99,12 +99,11 @@ export function writeQuery(
 ) {
   for (const [key, value] of Object.entries(patch)) {
     const { serialize, fallback } = schema[key]!;
-    searchParams.delete(key);
-    if (value === null || value === undefined) continue;
-    const raw = serialize(value);
-    // an empty array and the default both leave the param out
+    const raw =
+      value === null || value === undefined ? "" : serialize(value);
+    // an empty array and the default both leave the param out; set keeps a changed param in its place, as nuqs did
     if (raw === "" || (fallback !== null && raw === serialize(fallback)))
-      continue;
-    searchParams.set(key, raw);
+      searchParams.delete(key);
+    else searchParams.set(key, raw);
   }
 }
