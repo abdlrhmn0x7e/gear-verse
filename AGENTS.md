@@ -610,3 +610,19 @@ one file per legacy component: `hero`, `more-products`, `category-bento`, `why-u
   `Message` and `Bubble` primitives were used only here; their classes are inlined and they were not ported.
 - The page's own first-load JavaScript is about 23 KB gzipped over `/returns`: the page node (about 14 KB, a third of
   it the copy of both locales), `store-image` and the product card. Most of the rest is hydration of static markup.
+
+## Admin dashboard and inventory
+
+- `/admin` renders every panel on the server from one load that calls `app.admin.dashboard.queries.*`. The range is
+  `?range=today|7d|30d` (7d when absent) and the switch navigates (`queryState(dashboardQuery, { shallow: false })`),
+  so the load runs again and Back and Forward restore it. The page imports no tRPC client up front: the status button
+  and the review delete import it on click and call `invalidateAll()` after a write.
+- `#lib/admin/dashboard/format.ts` holds legacy's formatters and labels. Each names its locale and time zone, so the
+  Worker in UTC and a browser anywhere render the same text. Bucket keys come from the server on Cairo's clock and are
+  read back as UTC. The load passes `now`, so order ages match between server and browser.
+- The panels are in `src/lib/components/admin/dashboard`. Charts are plain markup: `bars.svelte` draws bars as divs,
+  and the chart's bars are buttons with a tooltip each.
+- `/admin/inventory` keeps typed stock in a `SvelteMap` by item id, so a search or the next page keeps edits to rows
+  still loaded. Empty is `null` at the input (Svelte's number binding clears a half-typed "-" when it reads back
+  `undefined`). A save validates every loaded row with `updateManyInventoryItemsInputSchema` and sends only the rows
+  whose quantity changed.
