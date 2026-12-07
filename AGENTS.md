@@ -1,8 +1,8 @@
 # Gear Verse
 
 A storefront and admin for gaming and audio gear, on SvelteKit 3 and Cloudflare Workers. It was ported from Next.js on
-the branch `feat/sveltekit-migration`, and https://gearverse-eg.com has run this branch since 2026-12-07. `main` still
-holds the Next.js app. `legacy/root` keeps the old Next.js config files for reference.
+the branch `feat/sveltekit-migration`, which https://gearverse-eg.com has run since 2026-12-07 and which was merged
+into `main` that day (PR #60). `legacy/root` keeps the old Next.js config files for reference.
 
 ## Read the docs before writing Svelte
 
