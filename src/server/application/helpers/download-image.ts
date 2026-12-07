@@ -1,13 +1,13 @@
-import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { AppError } from "#lib/errors/app-error.ts";
 import { MAX_UPLOAD_SIZE_BYTES } from "#lib/schemas/contracts/admin/s3.ts";
+import { publicFetch } from "#server/public-fetch.ts";
 
 const MAX_REDIRECTS = 3;
 
 /**
  * Downloads an image from a link a chat client handed the MCP server. The link is untrusted, so the fetch goes
- * through better-auth's metadata fetcher: HTTPS only, every DNS answer must be a public address and the connection is
- * pinned to it, and redirects are returned rather than followed, so each hop is checked the same way.
+ * through `publicFetch`: HTTPS only, public addresses only, and redirects are returned rather than followed, so each
+ * hop is checked the same way.
  */
 export async function downloadImage(url: string) {
   let response: Response;
@@ -15,7 +15,7 @@ export async function downloadImage(url: string) {
 
   for (let hop = 0; ; hop++) {
     try {
-      response = await fetchClientMetadataResource(current, {
+      response = await publicFetch(current, {
         // many image hosts (Wikimedia, CDNs) refuse requests without one
         headers: {
           accept: "image/*",

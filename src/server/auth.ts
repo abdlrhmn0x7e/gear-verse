@@ -14,10 +14,10 @@ import * as schema from "#server/db/schema/index.ts";
 import { admin, anonymous, jwt } from "better-auth/plugins";
 import { mcp } from "@better-auth/mcp";
 import { cimd } from "@better-auth/cimd";
-import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { sveltekitCookies } from "better-auth/svelte-kit";
 import { data } from "./data-access";
 import { invalidateCache } from "./actions/cache";
+import { publicFetch } from "./public-fetch";
 import { perRequest } from "./request";
 
 /** The MCP endpoint admins paste into ChatGPT or Claude; access tokens are issued for this audience only. */
@@ -150,7 +150,10 @@ function createAuth() {
           consentReferenceId: () => undefined,
         },
       }),
-      cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28" }),
+      cimd({
+        fetchClientMetadataResource: publicFetch,
+        metadataProfile: "mcp-2026-07-28",
+      }),
       // last, so cookies set by the other plugins' after hooks reach SvelteKit's cookies
       sveltekitCookies(getRequestEvent),
     ],
