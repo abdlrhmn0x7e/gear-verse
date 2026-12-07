@@ -80,8 +80,14 @@ export function queryState<S extends Schema>(
     batch = null;
     const next = withPatch(sent);
     if (next.href !== url.href) {
-      // reset: false keeps scroll and focus, so a search box keeps its caret
-      await goto(next.href, { shallow, replace, reset: false });
+      // reset: false keeps scroll and focus, so a search box keeps its caret; a replaced entry keeps its state, so a
+      // sheet open over the page stays open
+      await goto(next.href, {
+        shallow,
+        replace,
+        reset: false,
+        state: replace ? page.state : undefined,
+      });
     }
     // later changes stay pending until their own write
     if (pending === sent) pending = {};
