@@ -8,7 +8,7 @@
 	"common_imageError": "Failed to load image",
 	"common_trust_label": "Our promises",
 	"common_trust_delivery_title": "1–2 day delivery",
-	"common_trust_delivery_backorderTitle": "{days} day delivery",
+	"common_trust_delivery_backorderTitle": "Delivery within {days} days",
 	"common_trust_delivery_description": "To most areas in Egypt",
 	"common_trust_originals_title": "Originals only",
 	"common_trust_originals_panelTitle": "Verified products",

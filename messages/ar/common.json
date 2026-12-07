@@ -18,10 +18,10 @@
 				"daysPlural"
 			],
 			"match": {
-				"daysPlural=one": "توصيل في يوم",
-				"daysPlural=two": "توصيل في يومين",
-				"daysPlural=few": "توصيل في {days: icu:pound} أيام",
-				"daysPlural=*": "توصيل في {days: icu:pound} يوم"
+				"daysPlural=one": "توصيل خلال يوم",
+				"daysPlural=two": "توصيل خلال يومين",
+				"daysPlural=few": "توصيل خلال {days: icu:pound} أيام",
+				"daysPlural=*": "توصيل خلال {days: icu:pound} يوم"
 			}
 		}
 	],
