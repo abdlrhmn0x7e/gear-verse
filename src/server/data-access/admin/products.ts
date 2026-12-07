@@ -60,6 +60,15 @@ type UpdateInventoryItem = Omit<NewInventoryItem, "productId"> & {
   id: number;
 };
 type UpdateSeo = Partial<NewSeo>;
+
+// the form sends a cleared field as "", stored as null so the page's default applies
+const seoValues = (data: UpdateSeo) =>
+  Object.fromEntries(
+    Object.entries(data).map(([key, value]) => [
+      key,
+      value === "" ? null : value,
+    ]),
+  ) as UpdateSeo;
 type UpdateProduct = Partial<
   NewProduct & {
     media: number[];
@@ -420,6 +429,8 @@ export const _products = {
             pageTitle: seo.pageTitle,
             urlHandler: seo.urlHandler,
             metaDescription: seo.metaDescription,
+            pageTitleAr: seo.pageTitleAr,
+            metaDescriptionAr: seo.metaDescriptionAr,
           },
 
           inventory: {
@@ -702,12 +713,9 @@ export const _products = {
           );
         }
 
-        // create a SEO record for this product
-        if (newSeo?.pageTitle && newSeo.urlHandler && newSeo.metaDescription) {
-          await tx.insert(seo).values({
-            ...newSeo,
-            productId,
-          });
+        // create a SEO record when any of its fields has content
+        if (newSeo && Object.values(newSeo).some(Boolean)) {
+          await tx.insert(seo).values({ ...seoValues(newSeo), productId });
         }
 
         return product;
@@ -797,15 +805,9 @@ export const _products = {
             );
         }
 
-        // most products have no SEO row yet, so an edit creates it; the form
-        // sends a cleared field as "", stored as null so the page's default applies
+        // most products have no SEO row yet, so an edit creates it
         if (seoData && Object.keys(seoData).length > 0) {
-          const values = Object.fromEntries(
-            Object.entries(seoData).map(([key, value]) => [
-              key,
-              value === "" ? null : value,
-            ]),
-          );
+          const values = seoValues(seoData);
           await tx
             .insert(seo)
             .values({ ...values, productId })

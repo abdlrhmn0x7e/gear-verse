@@ -134,6 +134,8 @@ export function productFormValues(product: ProductDetails): ProductFormValues {
       pageTitle: product.seo?.pageTitle ?? "",
       urlHandler: product.seo?.urlHandler ?? "",
       metaDescription: product.seo?.metaDescription ?? "",
+      pageTitleAr: product.seo?.pageTitleAr ?? "",
+      metaDescriptionAr: product.seo?.metaDescriptionAr ?? "",
     },
 
     inventory: {

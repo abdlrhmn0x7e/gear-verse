@@ -27,8 +27,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
     getProductReviews(details.product.id),
   ]);
 
-  // the admin writes the SEO overrides in English, so Arabic pages always use the Arabic templates
-  const seo = locale === "en" ? metadata.seo : null;
+  const { seo } = metadata;
   const path = `/products/${metadata.slug}`;
 
   return {

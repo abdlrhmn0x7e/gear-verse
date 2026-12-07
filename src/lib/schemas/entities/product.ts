@@ -124,6 +124,8 @@ export const createProductInputSchema = productEntitySchema
             "URL handle must be empty or lowercase and contain only letters, numbers, and hyphens",
           ),
         metaDescription: z.string("Meta description is required"),
+        pageTitleAr: z.string("Arabic page title is required"),
+        metaDescriptionAr: z.string("Arabic meta description is required"),
       })
       .partial()
       .optional(),

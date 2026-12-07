@@ -78,7 +78,10 @@
     });
   }
 
-  const setSeo = (key: "pageTitle" | "urlHandler" | "metaDescription", value: string) =>
+  const setSeo = (
+    key: "pageTitle" | "urlHandler" | "metaDescription" | "pageTitleAr" | "metaDescriptionAr",
+    value: string,
+  ) =>
     (form.values.seo = { ...form.values.seo, [key]: value });
 </script>
 
@@ -403,6 +406,21 @@
           <Field.Error errors={[{ message: form.error("seo.pageTitle") }]} />
         </Field.Field>
 
+        <Field.Field class="gap-2" data-invalid={!!form.error("seo.pageTitleAr")}>
+          <Field.Label for="product-page-title-ar">Page title (Arabic)</Field.Label>
+          <Input
+            id="product-page-title-ar"
+            dir="rtl"
+            lang="ar"
+            aria-invalid={!!form.error("seo.pageTitleAr")}
+            bind:value={() => values.seo?.pageTitleAr ?? "", (v) => setSeo("pageTitleAr", v)}
+          />
+          <Field.Description>
+            Leave it empty to use the store's automatic Arabic title.
+          </Field.Description>
+          <Field.Error errors={[{ message: form.error("seo.pageTitleAr") }]} />
+        </Field.Field>
+
         <Field.Field class="gap-2" data-invalid={!!form.error("seo.urlHandler")}>
           <Field.Label for="product-url-handler">URL handler</Field.Label>
           <InputGroup.Root>
@@ -437,6 +455,22 @@
             }
           />
           <Field.Error errors={[{ message: form.error("seo.metaDescription") }]} />
+        </Field.Field>
+
+        <Field.Field class="gap-2" data-invalid={!!form.error("seo.metaDescriptionAr")}>
+          <Field.Label for="product-meta-description-ar">Meta description (Arabic)</Field.Label>
+          <Textarea
+            id="product-meta-description-ar"
+            dir="rtl"
+            lang="ar"
+            class="h-24"
+            aria-invalid={!!form.error("seo.metaDescriptionAr")}
+            bind:value={
+              () => values.seo?.metaDescriptionAr ?? "",
+              (v) => setSeo("metaDescriptionAr", v)
+            }
+          />
+          <Field.Error errors={[{ message: form.error("seo.metaDescriptionAr") }]} />
         </Field.Field>
       </Card.Content>
     </Card.Root>

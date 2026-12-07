@@ -43,6 +43,8 @@ const fieldPaths = [
   ["seo", "pageTitle"],
   ["seo", "urlHandler"],
   ["seo", "metaDescription"],
+  ["seo", "pageTitleAr"],
+  ["seo", "metaDescriptionAr"],
 ] as const;
 
 const at = (values: unknown, path: readonly string[]) =>

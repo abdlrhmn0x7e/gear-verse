@@ -15,6 +15,8 @@ export const seo = pgTable(
     pageTitle: text("page_title"),
     urlHandler: text("url_handler"),
     metaDescription: text("meta_description"),
+    pageTitleAr: text("page_title_ar"),
+    metaDescriptionAr: text("meta_description_ar"),
   },
   (table) => ({
     uniqueProductId: uniqueIndex("unique_product_id").on(table.productId),

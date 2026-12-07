@@ -792,5 +792,9 @@ free of Svelte where they can be, so a script can replay a save.
   which becomes 0.
 - New-product drafts use `Drafts` under `gear-verse-product-drafts`, autosaved 1.5 s after a change once the title,
   summary, media or options have content. The page opens empty, and the Drafts menu restores a draft.
+- Product SEO has an English and an Arabic page title and meta description (`seo.pageTitle`, `seo.metaDescription`,
+  `seo.pageTitleAr`, `seo.metaDescriptionAr`) and one URL handler for both languages. Each locale's product page reads
+  its own pair, and an empty field falls back to that locale's automatic title or description, with no fallback to
+  the other language.
 - `#lib/components/admin/inputs` holds `brands-combobox`, `categories-combobox`, `attributes-combobox` (bind `value`) and
   `price-input`.

@@ -321,8 +321,9 @@ export const _products = {
             )`,
           },
           seo: {
-            pageTitle: seo.pageTitle,
-            metaDescription: seo.metaDescription,
+            pageTitle: locale === "ar" ? seo.pageTitleAr : seo.pageTitle,
+            metaDescription:
+              locale === "ar" ? seo.metaDescriptionAr : seo.metaDescription,
           },
         })
         .from(products)
