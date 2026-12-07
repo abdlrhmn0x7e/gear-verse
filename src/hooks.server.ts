@@ -68,9 +68,17 @@ const handleAuthRateLimit: Handle = async ({ event, resolve }) => {
   return resolve(event);
 };
 
-/** The admin is for admins only; anyone else gets the storefront's 404. */
+const isAdminRoute = (routeId: string | null) =>
+  routeId === "/admin" || !!routeId?.startsWith("/admin/");
+
+/**
+ * The admin is for admins only; anyone else gets the storefront's 404. Matched on the route rather than the path, as
+ * reroute strips a locale: /ar/admin would reach the admin routes past a path test. The admin is English only, so a
+ * localized path is a 404 too.
+ */
 const handleAdminGuard: Handle = async ({ event, resolve }) => {
-  if (!/^\/admin(\/|$)/.test(event.url.pathname)) return resolve(event);
+  if (!isAdminRoute(event.route.id)) return resolve(event);
+  if (!/^\/admin(\/|$)/.test(event.url.pathname)) error(404);
 
   // loaded here only: the auth server pulls in the database and adapters, and every storefront page and link
   // preload also runs these hooks, so importing it up top would cost each cold start for nothing
@@ -92,7 +100,12 @@ const handleParaglide: Handle = ({ event, resolve }) =>
         transformPageChunk: ({ html }) =>
           html
             .replace("%paraglide.lang%", locale)
-            .replace("%paraglide.dir%", getTextDirection(locale)),
+            .replace("%paraglide.dir%", getTextDirection(locale))
+            // the admin's own palette, :root.admin in layout.css
+            .replace(
+              "%html.class%",
+              isAdminRoute(event.route.id) ? " admin" : "",
+            ),
       },
     ),
   );
