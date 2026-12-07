@@ -70,6 +70,8 @@ export function queryState<S extends Schema>(
   function withPatch(patch: Record<string, unknown>) {
     const next = new URL(url.href);
     writeQuery(schema, next.searchParams, patch);
+    // commas stay literal, as nuqs wrote them: "brands=simgot,kiwi-ears"
+    next.search = next.search.replaceAll("%2C", ",");
     return next;
   }
 
