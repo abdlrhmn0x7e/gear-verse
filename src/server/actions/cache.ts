@@ -1,19 +1,7 @@
-import { revalidateTag } from "next/cache";
-import "server-only";
+import { invalidateCache } from "../cache";
 
-/**
- * Server side only on purpose: this used to be a server action, which let
- * anyone clear any cache tag from the browser.
- *
- * Writes come in through tRPC, which runs in a route handler where
- * `updateTag` can't be used. `expire: 0` is the route handler equivalent:
- * the next request waits for fresh data instead of being served the stale
- * entry, so an admin sees their edit (and shoppers see the new stock and
- * price) right away.
- */
-export async function invalidateCache(key: string) {
-  revalidateTag(key, { expire: 0 });
-}
+// tRPC mutations, auth hooks and checkout call these once their write is done; the next read waits for fresh data
+export { invalidateCache };
 
 /**
  * Invalidates everything that shows the category tree: the menus and chips,

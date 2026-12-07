@@ -1,0 +1,13 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"errors_notFound_title": "الصفحة مش موجودة",
+	"errors_notFound_description": "الصفحة اللي بتدوّر عليها مش موجودة أو اتنقلت.",
+	"errors_notFound_browse": "اتفرّج على المتجر",
+	"errors_error_title": "حصلت مشكلة",
+	"errors_error_description": "الصفحة دي ماحمّلتش. جرّب تاني، أو كمّل تسوّق.",
+	"errors_error_retry": "جرّب تاني",
+	"errors_error_browse": "اتفرّج على المتجر",
+	"errors_global_title": "حصلت مشكلة!",
+	"errors_global_description": "حصل خطأ مش متوقع، وفريقنا وصله إشعار بيه.",
+	"errors_global_home": "ارجع للرئيسية"
+}

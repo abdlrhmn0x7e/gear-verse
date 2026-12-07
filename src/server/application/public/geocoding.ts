@@ -1,15 +1,18 @@
 import { Redis } from "@upstash/redis";
-import { env } from "~/env";
+import {
+  UPSTASH_REDIS_REST_TOKEN,
+  UPSTASH_REDIS_REST_URL,
+} from "$app/env/private";
 import {
   addressGovernoratesEnum,
   type AddressGovernoratesEnum,
-} from "~/lib/schemas/entities/address";
+} from "#lib/schemas/entities/address.ts";
 import type {
   ReverseGeocodeInput,
   ReverseGeocodeResult,
-} from "~/lib/schemas/contracts/public/geocoding";
-import { data } from "~/server/data-access";
-import type { NominatimAddress } from "~/server/data-access/public/nominatim";
+} from "#lib/schemas/contracts/public/geocoding.ts";
+import { data } from "#server/data-access/index.ts";
+import type { NominatimAddress } from "#server/data-access/public/nominatim.ts";
 
 /*
  * Nominatim's public instance allows at most one request per second for the
@@ -30,10 +33,10 @@ const EMPTY_CACHE_TTL_SECONDS = 60 * 60 * 24;
 const MEMORY_CACHE_LIMIT = 500;
 
 const redis =
-  env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
+  UPSTASH_REDIS_REST_URL && UPSTASH_REDIS_REST_TOKEN
     ? new Redis({
-        url: env.UPSTASH_REDIS_REST_URL,
-        token: env.UPSTASH_REDIS_REST_TOKEN,
+        url: UPSTASH_REDIS_REST_URL,
+        token: UPSTASH_REDIS_REST_TOKEN,
       })
     : null;
 

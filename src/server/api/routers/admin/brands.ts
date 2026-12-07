@@ -1,11 +1,11 @@
-import { createTRPCRouter, adminProcedure } from "~/server/api/init";
-import { brandsGetPageInputSchema } from "@schemas/contracts/admin/brands";
+import { createTRPCRouter, adminProcedure } from "#server/api/init.ts";
+import { brandsGetPageInputSchema } from "#lib/schemas/contracts/admin/brands.ts";
 import {
   createBrandInputSchema,
   updateBrandInputSchema,
-} from "~/lib/schemas/entities/brand";
+} from "#lib/schemas/entities/brand.ts";
 import { errorMap } from "../../error-map";
-import { tryCatch } from "~/lib/utils/try-catch";
+import { tryCatch } from "#lib/utils/try-catch.ts";
 import z from "zod";
 
 export const brandsRouter = createTRPCRouter({

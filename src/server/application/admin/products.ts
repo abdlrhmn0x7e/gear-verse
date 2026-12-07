@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
-import { AppError } from "~/lib/errors/app-error";
-import { data } from "~/server/data-access";
-import type { CreateProductInput, UpdateProductInput } from "@schemas/entities";
-import type { ProductsFilter, ProductsGetPageInput } from "@schemas/contracts";
-import { paginate } from "~/server/application/helpers/pagination";
-import { generateSlug } from "~/lib/utils/slugs";
-import { generateRandomId } from "~/lib/utils/generate-random-id";
-import { invalidateCache, invalidateProducts } from "~/server/actions/cache";
+import { AppError } from "#lib/errors/app-error.ts";
+import { data } from "#server/data-access/index.ts";
+import type { CreateProductInput, UpdateProductInput } from "#lib/schemas/entities/index.ts";
+import type { ProductsFilter, ProductsGetPageInput } from "#lib/schemas/contracts/index.ts";
+import { paginate } from "#server/application/helpers/pagination.ts";
+import { generateSlug } from "#lib/utils/slugs.ts";
+import { generateRandomId } from "#lib/utils/generate-random-id.ts";
+import { invalidateCache, invalidateProducts } from "#server/actions/cache.ts";
 import { arReviewedAfterSave } from "../helpers/arabic-review";
 
 const productCopy = {

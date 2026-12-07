@@ -3,8 +3,8 @@
  * `bun scripts/catalog-ar/review-rules-check.ts`.
  */
 import assert from "node:assert/strict";
-import { arabicStatus, hasContent } from "~/lib/arabic";
-import { arReviewedAfterSave } from "~/server/application/helpers/arabic-review";
+import { arabicStatus, hasContent } from "#lib/arabic.ts";
+import { arReviewedAfterSave } from "#server/application/helpers/arabic-review.ts";
 
 assert.equal(arabicStatus([null, null], true), "missing");
 assert.equal(arabicStatus([false], false), "missing");

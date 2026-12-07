@@ -2,23 +2,19 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
-import * as Sentry from "@sentry/nextjs";
+import { dev } from "$app/env";
+import { getRequestEvent } from "$app/server";
 
 import { getSession } from "../auth";
 import { app } from "../application";
 import { ratelimit } from "../ratelimit";
-import { cache } from "react";
-import { headers } from "next/headers";
-import { connection } from "next/server";
 
 /**
  * Get client IP address from request headers.
  * Checks common headers set by proxies/load balancers.
  */
-async function getClientIp(): Promise<string> {
-  // the limiter reads Date.now(), so wait for the request rather than a prefetch prerender (see getSession)
-  await connection();
-  const headersList = await headers();
+function getClientIp(): string {
+  const headersList = getRequestEvent().request.headers;
   return (
     // Cloudflare sets cf-connecting-ip and sends no x-forwarded-for to the Worker
     headersList.get("cf-connecting-ip") ??
@@ -28,18 +24,21 @@ async function getClientIp(): Promise<string> {
   );
 }
 
-export const createTRPCContext = cache(async () => {
-  /**
-   * @see: https://trpc.io/docs/server/context
-   */
-
+/**
+ * Built once per request by the fetch adapter in src/routes/api/trpc.
+ * @see: https://trpc.io/docs/server/context
+ */
+export function createTRPCContext() {
   return {
     app,
   };
-});
+}
 
 const t = initTRPC.context<typeof createTRPCContext>().create({
   transformer: superjson,
+  // tRPC's own default reads NODE_ENV, which a Worker without that variable leaves unset, and then every error
+  // response carries the server's stack trace
+  isDev: dev,
   errorFormatter({ shape, error }) {
     return {
       ...shape,
@@ -116,12 +115,6 @@ const adminMiddleware = t.middleware(async ({ next, ctx }) => {
   return next({ ctx: { ...ctx, user } });
 });
 
-const sentryMiddleware = t.middleware(
-  Sentry.trpcMiddleware({
-    attachRpcInput: true,
-  }),
-);
-
 /**
  * Rate limit middleware for public/anonymous requests.
  * Uses IP address as identifier. 30 requests per minute.
@@ -131,7 +124,7 @@ const publicRateLimitMiddleware = t.middleware(async ({ next }) => {
     return next();
   }
 
-  const ip = await getClientIp();
+  const ip = getClientIp();
   const { success, reset } = await ratelimit.public.limit(ip);
 
   if (!success) {
@@ -154,7 +147,7 @@ const protectedRateLimitMiddleware = t.middleware(async ({ next, ctx }) => {
   }
 
   const typedCtx = ctx as { user?: { id: number } };
-  const identifier = typedCtx.user?.id?.toString() ?? (await getClientIp());
+  const identifier = typedCtx.user?.id?.toString() ?? getClientIp();
   const { success, reset } = await ratelimit.protected.limit(identifier);
 
   if (!success) {
@@ -177,7 +170,7 @@ const adminRateLimitMiddleware = t.middleware(async ({ next, ctx }) => {
   }
 
   const typedCtx = ctx as { user?: { id: number } };
-  const identifier = typedCtx.user?.id?.toString() ?? (await getClientIp());
+  const identifier = typedCtx.user?.id?.toString() ?? getClientIp();
   const { success, reset } = await ratelimit.admin.limit(identifier);
 
   if (!success) {
@@ -190,14 +183,10 @@ const adminRateLimitMiddleware = t.middleware(async ({ next, ctx }) => {
   return next({ ctx });
 });
 
-export const publicProcedure = t.procedure
-  .use(sentryMiddleware)
-  .use(publicRateLimitMiddleware);
+export const publicProcedure = t.procedure.use(publicRateLimitMiddleware);
 export const protectedProcedure = t.procedure
-  .use(sentryMiddleware)
   .use(authMiddleware)
   .use(protectedRateLimitMiddleware);
 export const adminProcedure = t.procedure
-  .use(sentryMiddleware)
   .use(adminMiddleware)
   .use(adminRateLimitMiddleware);

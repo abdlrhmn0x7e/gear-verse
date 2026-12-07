@@ -1,4 +1,4 @@
-import { createTRPCRouter } from "~/server/api/init";
+import { createTRPCRouter } from "#server/api/init.ts";
 import { userProductsRouter } from "./products";
 import { userBrandsRouter } from "./brands";
 import { userCategoriesRouter } from "./categories";

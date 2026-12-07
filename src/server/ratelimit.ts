@@ -1,7 +1,10 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
-import { env } from "~/env";
+import {
+  UPSTASH_REDIS_REST_TOKEN,
+  UPSTASH_REDIS_REST_URL,
+} from "$app/env/private";
 
 /**
  * Rate limiter instance using Upstash Redis with sliding window algorithm.
@@ -9,8 +12,8 @@ import { env } from "~/env";
  */
 function createRatelimit() {
   const redis = new Redis({
-    url: env.UPSTASH_REDIS_REST_URL,
-    token: env.UPSTASH_REDIS_REST_TOKEN,
+    url: UPSTASH_REDIS_REST_URL,
+    token: UPSTASH_REDIS_REST_TOKEN,
   });
 
   return {
@@ -52,4 +55,5 @@ function createRatelimit() {
   };
 }
 
-export const ratelimit = createRatelimit();
+export const ratelimit =
+  UPSTASH_REDIS_REST_URL && UPSTASH_REDIS_REST_TOKEN ? createRatelimit() : null;

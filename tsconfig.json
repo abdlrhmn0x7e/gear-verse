@@ -1,46 +1,11 @@
 {
+  "extends": "$app/tsconfig",
   "compilerOptions": {
-    /* Base Options: */
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "target": "es2022",
-    "allowJs": true,
-    "resolveJsonModule": true,
-    "moduleDetection": "force",
-    "isolatedModules": true,
-    "verbatimModuleSyntax": true,
-    /* Strictness */
     "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "checkJs": true,
-    /* Bundled projects */
-    "lib": ["dom", "dom.iterable", "ES2022"],
-    "noEmit": true,
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "jsx": "react-jsx",
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
-    "incremental": true,
-    "noErrorTruncation": true,
-    /* Path Aliases */
-    "paths": {
-      "~/*": ["./src/*"],
-      "@schemas/*": ["./src/lib/schemas/*"],
-      "@admin/*": ["./src/app/admin/*"]
-    }
+    // the only JavaScript in the project is generated (Paraglide) and ships its own declarations
+    "checkJs": false,
+    "types": ["$app/types", "./worker-configuration.d.ts", "node"]
   },
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    "**/*.cjs",
-    "**/*.js",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
-  ],
-  "exclude": ["node_modules"]
+  "include": ["src", "scripts", "vite.config.ts", "eslint.config.js", "prettier.config.js", "drizzle.config.ts"],
+  "exclude": ["legacy"]
 }

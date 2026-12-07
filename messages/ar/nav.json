@@ -1,0 +1,52 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"nav_store": "المتجر",
+	"nav_categories": "الأقسام",
+	"nav_guides": "دلائل الشراء",
+	"nav_faq": "أسئلة شائعة",
+	"nav_searchProducts": "دوّر على منتج",
+	"nav_cart": "السلة",
+	"nav_cartWithCount": [
+		{
+			"declarations": [
+				"input count",
+				"local countPluralExact = count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPluralExact",
+				"countPlural"
+			],
+			"match": {
+				"countPluralExact=0, countPlural=*": "السلة، فاضية",
+				"countPluralExact=*, countPlural=one": "السلة، منتج واحد",
+				"countPluralExact=*, countPlural=two": "السلة، منتجين",
+				"countPluralExact=*, countPlural=few": "السلة، {count: icu:pound} منتجات",
+				"countPluralExact=*, countPlural=*": "السلة، {count: icu:pound} منتج"
+			}
+		}
+	],
+	"nav_shopEverything": "شوف كل المنتجات",
+	"nav_admin": "لوحة التحكم",
+	"nav_openMenu": "افتح القائمة",
+	"nav_closeMenu": "اقفل القائمة",
+	"nav_siteNavigation": "تصفّح الموقع",
+	"nav_menu": "القائمة",
+	"nav_shop": "تسوّق",
+	"nav_allProducts": "كل المنتجات",
+	"nav_shopByCategory": "تسوّق حسب القسم",
+	"nav_requestItem": "اطلب منتج",
+	"nav_appearance": "الشكل",
+	"nav_language": "اللغة",
+	"nav_contact": "كلّمنا",
+	"nav_whatsapp": "واتساب",
+	"nav_myOrders": "طلباتي",
+	"nav_signInPrompt": "سجّل دخولك عشان تشوف طلباتك من أي جهاز.",
+	"nav_signIn": "سجّل دخول",
+	"nav_signOut": "اخرج من حسابك",
+	"nav_theme_label": "المظهر",
+	"nav_theme_toggle": "بدّل الوضع الغامق",
+	"nav_theme_light": "فاتح",
+	"nav_theme_dark": "غامق",
+	"nav_theme_system": "زي الجهاز"
+}

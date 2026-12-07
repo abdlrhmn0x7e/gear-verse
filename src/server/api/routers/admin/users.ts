@@ -1,5 +1,5 @@
-import { headers } from "next/headers";
-import { tryCatch } from "~/lib/utils/try-catch";
+import { getRequestEvent } from "$app/server";
+import { tryCatch } from "#lib/utils/try-catch.ts";
 import { adminProcedure, createTRPCRouter } from "../../init";
 import {
   banUserInputSchema,
@@ -8,9 +8,9 @@ import {
   userIdInputSchema,
   usersGetManagePageInputSchema,
   usersGetPageInputSchema,
-} from "~/lib/schemas/contracts/admin/users";
+} from "#lib/schemas/contracts/admin/users.ts";
 import { errorMap } from "../../error-map";
-import { createUserInputSchema } from "~/lib/schemas/entities/users";
+import { createUserInputSchema } from "#lib/schemas/entities/users.ts";
 
 export const usersRouter = createTRPCRouter({
   queries: {
@@ -92,7 +92,7 @@ export const usersRouter = createTRPCRouter({
         const { data, error } = await tryCatch(
           ctx.app.admin.users.mutations.setRole(input, {
             id: ctx.user.id,
-            headers: await headers(),
+            headers: getRequestEvent().request.headers,
           }),
         );
         if (error) {
@@ -107,7 +107,7 @@ export const usersRouter = createTRPCRouter({
         const { data, error } = await tryCatch(
           ctx.app.admin.users.mutations.ban(input, {
             id: ctx.user.id,
-            headers: await headers(),
+            headers: getRequestEvent().request.headers,
           }),
         );
         if (error) {
@@ -122,7 +122,7 @@ export const usersRouter = createTRPCRouter({
         const { data, error } = await tryCatch(
           ctx.app.admin.users.mutations.unban(input, {
             id: ctx.user.id,
-            headers: await headers(),
+            headers: getRequestEvent().request.headers,
           }),
         );
         if (error) {

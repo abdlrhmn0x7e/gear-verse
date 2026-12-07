@@ -1,0 +1,1103 @@
+/* first, so the ui-sdk layer (drawer, toast) sits under every other style */
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../lib/styles/shadcn.css";
+@import "../lib/styles/typeset.css";
+@plugin "@tailwindcss/typography";
+
+/* legacy/ is the React reference, not part of the app; scanning it would ship its classes */
+@source not "../../legacy";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Self-hosted copies of what next/font/google served: the same families, variable weight axes and unicode ranges, and
+   the same metric-matched Arial fallbacks, so text lays out identically before and after the web fonts swap in. Only
+   the subsets the site draws ship: Latin and Latin Extended for Geist and JetBrains Mono, Arabic for Noto Kufi Arabic.
+   +layout.svelte preloads Geist's Latin file, and Noto Kufi Arabic's on /ar. */
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../lib/fonts/geist-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../lib/fonts/geist-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial");
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+  size-adjust: 104.76%;
+}
+
+@font-face {
+  font-family: "Noto Kufi Arabic";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../lib/fonts/noto-kufi-arabic-arabic-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4,
+    U+10EFC-10EFF, U+1EE00-1EEFF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("../lib/fonts/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("../lib/fonts/jetbrains-mono-latin-ext-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Arial");
+  ascent-override: 75.79%;
+  descent-override: 22.29%;
+  line-gap-override: 0%;
+  size-adjust: 134.59%;
+}
+
+/* The product description's prose colours, which the Next.js app set as typography's "pink" theme in tailwind.config.js */
+@utility prose-pink {
+  --tw-prose-body: var(--muted-foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-lead: var(--foreground);
+  --tw-prose-links: var(--foreground);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--foreground);
+  --tw-prose-bullets: var(--foreground);
+  --tw-prose-hr: var(--foreground);
+  --tw-prose-quotes: var(--foreground);
+  --tw-prose-quote-borders: var(--foreground);
+  --tw-prose-captions: var(--foreground);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-pre-code: var(--foreground);
+  --tw-prose-pre-bg: var(--foreground);
+  --tw-prose-th-borders: var(--foreground);
+  --tw-prose-td-borders: var(--foreground);
+  --tw-prose-invert-body: var(--foreground);
+  --tw-prose-invert-headings: var(--foreground);
+  --tw-prose-invert-lead: var(--foreground);
+  --tw-prose-invert-links: var(--foreground);
+  --tw-prose-invert-bold: var(--foreground);
+  --tw-prose-invert-counters: var(--foreground);
+  --tw-prose-invert-bullets: var(--foreground);
+  --tw-prose-invert-hr: var(--foreground);
+  --tw-prose-invert-quotes: var(--foreground);
+  --tw-prose-invert-quote-borders: var(--foreground);
+  --tw-prose-invert-captions: var(--foreground);
+  --tw-prose-invert-code: var(--foreground);
+  --tw-prose-invert-pre-code: var(--foreground);
+  --tw-prose-invert-pre-bg: var(--foreground);
+  --tw-prose-invert-th-borders: var(--foreground);
+  --tw-prose-invert-td-borders: var(--foreground);
+}
+
+:root {
+  /* Geist first, then Noto Kufi Arabic for the Arabic glyphs Geist lacks, then Geist's metric-matched fallback. Arial,
+     the fallback's local face, has Arabic glyphs, so it may not come before Noto Kufi Arabic. */
+  --font-sans: Geist, "Noto Kufi Arabic", "Geist Fallback";
+  --font-jetbrains-mono: "JetBrains Mono", "JetBrains Mono Fallback";
+
+  --plum-50: oklch(0.975 0.012 325);
+  --plum-100: oklch(0.95 0.028 325);
+  --plum-200: oklch(0.9 0.06 325);
+  --plum-250: oklch(0.86 0.09 325);
+  --plum-300: oklch(0.83 0.1 325);
+  --plum-400: oklch(0.73 0.15 325);
+  --plum-500: oklch(0.62 0.19 325);
+  --plum-600: oklch(0.53 0.19 325);
+  --plum-700: oklch(0.45 0.165 325);
+  --plum-800: oklch(0.38 0.14 325);
+  --plum-900: oklch(0.3257 0.1161 325);
+  --plum-925: oklch(0.32 0.09 325);
+  --plum-950: oklch(0.24 0.08 325);
+  /* the dark logo's lavender: the plum hue at low chroma, for the dark theme's primary and wordmark */
+  --lavender-200: oklch(0.89 0.04 325);
+  --lavender-300: oklch(0.84 0.045 325);
+
+  /* light grays lean faintly cool like Apple's (#f5f5f7) so plum is only the brand colour; the dark theme re-declares
+     the ramp with its aubergine tint. The in-between steps (75, 250, 350, 750, 850) exist for the dark theme */
+  --neutral-50: oklch(0.99 0.0012 286);
+  --neutral-75: oklch(0.97 0.0024 286);
+  --neutral-100: oklch(0.955 0.002 286);
+  --neutral-200: oklch(0.925 0.0028 286);
+  --neutral-250: oklch(0.88 0.004 286);
+  --neutral-300: oklch(0.87 0.0036 286);
+  --neutral-350: oklch(0.74 0.006 286);
+  --neutral-400: oklch(0.71 0.0052 286);
+  /* 0.51 so muted text keeps 4.63:1 on a highlighted (accent) row as well as 5.62:1 on the page */
+  --neutral-500: oklch(0.51 0.006 286);
+  --neutral-600: oklch(0.45 0.006 286);
+  --neutral-700: oklch(0.37 0.0056 286);
+  --neutral-750: oklch(0.34 0.006 286);
+  --neutral-800: oklch(0.29 0.006 286);
+  --neutral-850: oklch(0.25 0.006 286);
+  --neutral-900: oklch(0.205 0.0056 286);
+  --neutral-950: oklch(0.145 0.0032 286);
+
+  /* pure white so cards (#f0f0f1) stand off it at 1.14:1; at #fcfcfc against #f3f3f5 (1.08:1) people could not tell
+     where sections ended */
+  --background: oklch(1 0 0);
+  --foreground: var(--neutral-950);
+  --card: var(--neutral-100);
+  --card-foreground: var(--foreground);
+  /* menus, dialogs and drawers are white and lifted by their shadow; what they hold steps down to the card gray */
+  --popover: var(--raised);
+  --popover-foreground: var(--foreground);
+  /* the logo colour: white on plum-900 measures 13.13:1 (12.74:1 against the page); hover goes darker, 16.90:1 */
+  --primary: var(--plum-900);
+  --primary-foreground: oklch(1 0 0);
+  --primary-hover: var(--plum-950);
+  /* navigation and toggle state (active category, pressed filter, chosen variant): neutral, so plum stays the action colour */
+  --selected: var(--neutral-950);
+  --selected-foreground: var(--neutral-50);
+  --secondary: var(--neutral-100);
+  --secondary-foreground: var(--neutral-900);
+  --muted: var(--neutral-100);
+  --muted-foreground: var(--neutral-500);
+  /* hovered and highlighted rows: one step darker than the popover/card surface (1.13:1) */
+  --accent: var(--neutral-200);
+  --accent-foreground: var(--foreground);
+  /* dark enough to stay text on the card and drawer surface (4.78:1) as well as a fill under a white label (5.29:1) */
+  --destructive: oklch(0.55 0.235 27.325);
+  --destructive-foreground: oklch(1 0 0);
+  --border: var(--neutral-200);
+  /* the edge and inner dividers of floating layers: a see-through dark hairline, which reads darker than the gray
+     popover fill where a solid --border would read paler */
+  --floating-border: oklch(0 0 0 / 8%);
+  /* --input is the field BORDER (shadcn's meaning). --input-background fills fields and the boxes nested in a panel
+     (tables, option groups): the card gray on the page and in floating layers, --raised inside a card (rules below) */
+  --input: var(--neutral-200);
+  --input-background: var(--card);
+  --floating-field: var(--card);
+  --ring: var(--neutral-400);
+  /* a card placed on a popover or drawer: the card gray on the white layer (a lighter step in dark) */
+  --tile: var(--neutral-100);
+  --tile-hover: var(--neutral-200);
+  /* a field, nested box or icon tile lifted off a card panel: plain white, as on Apple's gray cards */
+  --raised: oklch(1 0 0);
+  /* grey tiles holding the full-colour payment marks and their labels; the label keeps 4.5:1 (5.99:1) on the tile */
+  --logo-tile: var(--neutral-200);
+  --logo-tile-foreground: var(--neutral-600);
+  /* --ring is 2.5:1 on the light page, too faint for a keyboard focus indicator */
+  --focus: var(--neutral-950);
+
+  --brand-subtle: var(--plum-100);
+  --brand-text: var(--plum-700);
+  --brand-solid: var(--plum-900);
+  --brand-solid-foreground: var(--plum-50);
+  /* selected text takes its own colour too, so it reads on the plum panel as well as the page: 12.27:1; the highlight
+     stands 9.53:1 off the plum-900 primary button and panel */
+  --selection: var(--plum-200);
+  --selection-foreground: var(--plum-950);
+  /* the wordmark's own purple (#501854); 12.74:1 on the page, 11.84:1 on the footer card */
+  --brand-logo: var(--plum-900);
+
+  /* a light well in both themes: multiply makes white-backed photos vanish on a dark tile */
+  --image-well: var(--neutral-100);
+  --image-outline: oklch(0 0 0 / 0.1);
+  /* filled rating stars: the yellow alone is 1.66:1 on white, so a deeper amber edge carries the shape (3.80:1 on the
+     page, 3.34:1 on a card) */
+  --rating: oklch(0.84 0.16 84);
+  --rating-edge: oklch(0.62 0.14 62);
+
+  /* the footer's contrast tile, the page's dark end after the plum brand panel mid-page: deep plum on the light page.
+     Its content renders with the dark tokens (.dark.contrast-tile below): text 15.72:1, muted text 7.41:1, muted on its
+     cards 6.43:1 */
+  --contrast-tile: oklch(0.23 0.045 325);
+  --contrast-tile-card: oklch(0.28 0.05 325);
+
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  /* the dashboard's revenue bars: plum-700 measures 7.36:1 on the card; hovered, plum-900 11.84:1 */
+  --chart-bar: var(--plum-700);
+  --chart-bar-hover: var(--plum-900);
+
+  /* the admin's navigation sits on the page colour behind a hairline, in either theme */
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--muted-foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  --font-serif: Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
+  --radius: 0.875rem;
+  --shadow-2xs: 0px 2px 12px 0px oklch(0.37 0.006 286 / 0.04);
+  --shadow-xs: 0px 2px 12px 0px oklch(0.37 0.006 286 / 0.04);
+  --shadow-sm:
+    0px 2px 12px 0px oklch(0.37 0.006 286 / 0.08),
+    0px 1px 2px -1px oklch(0.37 0.006 286 / 0.08);
+  --shadow:
+    0px 2px 12px 0px oklch(0.37 0.006 286 / 0.08),
+    0px 1px 2px -1px oklch(0.37 0.006 286 / 0.08);
+  --shadow-md:
+    0px 2px 12px 0px oklch(0.37 0.006 286 / 0.08),
+    0px 2px 4px -1px oklch(0.37 0.006 286 / 0.08);
+  --shadow-lg:
+    0px 8px 24px -4px oklch(0.37 0.006 286 / 0.1),
+    0px 4px 6px -1px oklch(0.37 0.006 286 / 0.06);
+  --shadow-xl:
+    0px 16px 40px -8px oklch(0.37 0.006 286 / 0.14),
+    0px 8px 10px -1px oklch(0.37 0.006 286 / 0.06);
+  --shadow-2xl: 0px 24px 64px -12px oklch(0.37 0.006 286 / 0.24);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+}
+
+.dark {
+  /* the dark theme keeps the plum-tinted ramp: a soft aubergine rather than a cold charcoal */
+  --neutral-50: oklch(0.99 0.003 325);
+  --neutral-75: oklch(0.97 0.006 325);
+  --neutral-100: oklch(0.965 0.005 325);
+  --neutral-200: oklch(0.925 0.007 325);
+  --neutral-250: oklch(0.88 0.01 325);
+  --neutral-300: oklch(0.87 0.009 325);
+  --neutral-350: oklch(0.74 0.015 325);
+  --neutral-400: oklch(0.71 0.013 325);
+  /* 0.51 so muted text keeps 4.63:1 on a highlighted (accent) row as well as 5.62:1 on the page */
+  --neutral-500: oklch(0.51 0.015 325);
+  --neutral-600: oklch(0.45 0.015 325);
+  --neutral-700: oklch(0.37 0.014 325);
+  --neutral-750: oklch(0.34 0.02 325);
+  --neutral-800: oklch(0.29 0.02 325);
+  --neutral-850: oklch(0.25 0.018 325);
+  --neutral-900: oklch(0.205 0.014 325);
+  --neutral-950: oklch(0.145 0.008 325);
+
+  /* a soft charcoal rather than near-black: surfaces step up by lightness, text stays at 7:1 or better */
+  --background: var(--neutral-900);
+  --foreground: var(--neutral-75);
+  --card: var(--neutral-850);
+  --popover: var(--neutral-850);
+  /* the dark logo's lavender with a plum-950 label: 10.17:1 (10.82:1 against the page); hover goes lighter, 11.98:1 */
+  --primary: var(--lavender-300);
+  --primary-foreground: var(--plum-950);
+  --primary-hover: var(--lavender-200);
+  --selected: var(--neutral-75);
+  --selected-foreground: var(--neutral-900);
+  --secondary: var(--neutral-800);
+  --secondary-foreground: var(--neutral-75);
+  --muted: var(--neutral-800);
+  --muted-foreground: var(--neutral-350);
+  --accent: var(--neutral-800);
+  --destructive: oklch(0.704 0.191 22.216);
+  /* white on this red measures 2.89:1, so destructive fills take dark text */
+  --destructive-foreground: var(--neutral-950);
+  --border: var(--neutral-750);
+  --floating-border: oklch(1 0 0 / 8%);
+  --input: var(--neutral-750);
+  --ring: var(--neutral-500);
+  --focus: var(--neutral-75);
+  --tile: var(--neutral-800);
+  --tile-hover: var(--neutral-750);
+  --raised: var(--neutral-800);
+  /* the dark layer is already a step above the page, so its fields step up again rather than down */
+  --floating-field: var(--raised);
+  /* payment marks are full colour and InstaPay's purple measures 1.28:1 on a dark tile, so the tiles stay light like the
+     image well: 7.74:1 for that purple, 3.03:1 and up for the reds, 7.29:1 for the label */
+  --logo-tile: var(--neutral-250);
+  --logo-tile-foreground: var(--neutral-700);
+
+  --brand-subtle: var(--plum-925);
+  --brand-text: var(--plum-250);
+  --brand-solid: var(--plum-900);
+  --brand-solid-foreground: var(--plum-50);
+  /* plum-50 on plum-700 is 7.56:1; plum-700 rather than 800 so the highlight still shows on the plum-900 panel (1.61:1 vs 1.22:1)
+     and stands 4.91:1 off the lavender primary button */
+  --selection: var(--plum-700);
+  --selection-foreground: var(--plum-50);
+  /* lavender at the brand hue; 10.82:1 on the page, 9.69:1 on the footer card */
+  --brand-logo: var(--lavender-300);
+  /* the yellow alone reads on every dark surface and the plum tiles (7.59:1 to 10.85:1) */
+  --rating-edge: var(--rating);
+
+  /* plum-400 measures 6.29:1 on the card; hovered, plum-300 9.17:1 */
+  --chart-bar: var(--plum-400);
+  --chart-bar-hover: var(--plum-300);
+
+  /* photos ship on white, so the well stays light, only dimmer than the light theme's */
+  --image-well: var(--neutral-250);
+  --image-outline: oklch(1 0 0 / 0.1);
+
+  --shadow-2xs: 0px 4px 16px 0px oklch(0 0 0 / 0.17);
+  --shadow-xs: 0px 4px 16px 0px oklch(0 0 0 / 0.17);
+  --shadow-sm:
+    0px 4px 16px 0px oklch(0 0 0 / 0.35), 0px 1px 2px -1px oklch(0 0 0 / 0.35);
+  --shadow:
+    0px 4px 16px 0px oklch(0 0 0 / 0.35), 0px 1px 2px -1px oklch(0 0 0 / 0.35);
+  --shadow-md:
+    0px 4px 16px 0px oklch(0 0 0 / 0.35), 0px 2px 4px -1px oklch(0 0 0 / 0.35);
+  --shadow-lg:
+    0px 8px 24px -4px oklch(0 0 0 / 0.5), 0px 4px 6px -1px oklch(0 0 0 / 0.35);
+  --shadow-xl:
+    0px 16px 40px -8px oklch(0 0 0 / 0.6), 0px 8px 10px -1px oklch(0 0 0 / 0.35);
+  --shadow-2xl: 0px 24px 64px -12px oklch(0 0 0 / 0.8);
+}
+
+/* On the dark page a darker tile barely shows (1.08:1), so the tile turns deep plum instead and the hue carries the
+   contrast: text 14.13:1, muted text 6.67:1, muted on its cards 5.43:1. Set on :root rather than .dark, which the tile
+   itself also carries. */
+:root.dark {
+  --contrast-tile: oklch(0.27 0.06 325);
+  --contrast-tile-card: oklch(0.33 0.065 325);
+}
+
+.dark.contrast-tile {
+  --card: var(--contrast-tile-card);
+  background-color: var(--contrast-tile);
+  color: var(--foreground);
+}
+
+/* Panels are the card gray, so a field or nested box inside one steps up to --raised (white in light, a lighter step
+   in dark) rather than sitting flat on its own colour. Keyed to the card colour as well as the component, so a plain
+   div painted bg-card (the checkout's inline address form) gets it too. Floating layers set their own in
+   surface-floating. */
+.bg-card,
+[data-slot="card"] {
+  --input-background: var(--raised);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-selected: var(--selected);
+  --color-selected-foreground: var(--selected-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-ring: var(--ring);
+  --color-tile: var(--tile);
+  --color-tile-hover: var(--tile-hover);
+  --color-raised: var(--raised);
+  --color-contrast-tile: var(--contrast-tile);
+  --color-rating: var(--rating);
+  --color-rating-edge: var(--rating-edge);
+  --color-logo-tile: var(--logo-tile);
+  --color-logo-tile-foreground: var(--logo-tile-foreground);
+  --color-focus: var(--focus);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-brand-text: var(--brand-text);
+  --color-brand-solid: var(--brand-solid);
+  --color-brand-solid-foreground: var(--brand-solid-foreground);
+  --color-brand-logo: var(--brand-logo);
+  --color-image-outline: var(--image-outline);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-bar: var(--chart-bar);
+  --color-chart-bar-hover: var(--chart-bar-hover);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+  --font-heading: var(--font-sans);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Status colours for the vendored ReUI badge (src/components/reui/badge.tsx). Its solid
+   variants put white text on the fill in both themes, so each fill is dark enough for
+   that: white measures 4.97:1 on success, 5.19:1 on warning, 5.56:1 on info. The
+   foregrounds are the text colours: on the light tint and the page 5.9:1 or better, and
+   on the dark outline badge 9.3:1 or better. The dark tinted variants take the
+   foregrounds too: a fill that carries white text measures about 3:1 as text. */
+:root {
+  --success: oklch(0.53 0.13 150);
+  --success-foreground: oklch(0.44 0.11 150);
+  --warning: oklch(0.54 0.115 70);
+  --warning-foreground: oklch(0.47 0.1 70);
+  --info: oklch(0.52 0.15 255);
+  --info-foreground: oklch(0.46 0.14 255);
+}
+
+.dark {
+  --success-foreground: oklch(0.82 0.13 150);
+  --warning-foreground: oklch(0.85 0.13 80);
+  --info-foreground: oklch(0.82 0.09 255);
+}
+
+/* The admin's own palette, after sales-crm-kargulstudio, following the storefront's saved theme. The admin's root
+   layout sets .admin on <html> next to next-themes' theme class, so portalled layers (menus, drawers, toasts) take it
+   from :root; :root.admin outranks :root and .dark. Leaving the admin crosses root layouts, a full page load, so the
+   class never reaches the storefront. */
+:root.admin {
+  /* controls carry no border: a ring edges them, a hairline in light and a dark ring with an inset highlight in dark */
+  --control-border: transparent;
+  --control-fill: var(--background);
+  --control-shadow: 0 0 0 1px var(--input);
+
+  /* the reference's one curve, so every duration-150 ease-out transition in the admin moves alike */
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* In light the admin takes the storefront's light palette as is; in dark, the storefront's surfaces with the reference's
+   plum-600 primary and raised controls */
+:root.admin.dark {
+  /* the storefront's dark surfaces (.dark's aubergine ramp), laid out the reference's way: the sidebar sits on the
+     page colour behind a hairline, controls and cards one step up */
+  --background: var(--neutral-900);
+  --foreground: var(--neutral-75);
+  --card: var(--neutral-850);
+  --popover: var(--neutral-900);
+  /* white on plum-600 measures 5.3:1; hover lifts it a touch, as the reference's primary does (4.8:1) */
+  --primary: var(--plum-600);
+  --primary-foreground: oklch(1 0 0);
+  --primary-hover: oklch(0.56 0.19 325);
+  --secondary: var(--neutral-850);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--neutral-800);
+  --muted-foreground: var(--neutral-400);
+  --accent: var(--neutral-800);
+  --destructive: #f97373;
+  --border: var(--neutral-800);
+  /* menus and drawers sit on the page's own colour, edged by the strong line and a deep shadow */
+  --floating-border: var(--neutral-750);
+  --input: var(--neutral-750);
+  --input-background: var(--neutral-850);
+  --floating-field: var(--neutral-850);
+  --ring: var(--neutral-500);
+  --focus: var(--neutral-300);
+  --tile: var(--neutral-850);
+  --tile-hover: var(--neutral-800);
+  --raised: var(--neutral-800);
+
+  --control-fill: var(--neutral-850);
+  --control-fill-hover: var(--neutral-800);
+  --control-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  --solid-shadow:
+    0 4px 4px rgb(42 42 42 / 0.32), 0 0 0 1px #0e0e0e,
+    inset 0 4px 6px rgb(255 255 255 / 0.2),
+    inset 0 0 0 1px rgb(255 255 255 / 0.15), inset 0 -8px 14px rgb(0 0 0 / 0.15);
+
+  --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.5), 0 0 0 1px #0e0e0e;
+  --shadow-xl: 0 16px 40px rgb(0 0 0 / 0.5), 0 0 0 1px #0e0e0e;
+  --shadow-2xl: 0 24px 64px rgb(0 0 0 / 0.6), 0 0 0 1px #0e0e0e;
+}
+
+@theme inline {
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+}
+
+@theme {
+  --text-display: 4.5rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 500;
+  --text-display-sm: 2.5rem;
+  --text-display-sm--line-height: 1.05;
+  --text-display-sm--letter-spacing: -0.03em;
+  --text-display-sm--font-weight: 500;
+  --text-headline: 2.5rem;
+  --text-headline--line-height: 1.1;
+  --text-headline--letter-spacing: -0.025em;
+  --text-headline--font-weight: 500;
+  --text-headline-sm: 2rem;
+  --text-headline-sm--line-height: 1.1;
+  --text-headline-sm--letter-spacing: -0.025em;
+  --text-headline-sm--font-weight: 500;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.015em;
+  --text-title--font-weight: 500;
+  --text-body-lg: 1.0625rem;
+  --text-body-lg--line-height: 1.55;
+}
+
+/* Arabic: any letter-spacing pulls joined letters apart, and the dots and descenders need taller lines than the
+   display and headline sizes give Latin */
+:lang(ar) {
+  --text-display--letter-spacing: 0em;
+  --text-display-sm--letter-spacing: 0em;
+  --text-headline--letter-spacing: 0em;
+  --text-headline-sm--letter-spacing: 0em;
+  --text-title--letter-spacing: 0em;
+  --tracking-tighter: 0em;
+  --tracking-tight: 0em;
+  --tracking-wide: 0em;
+  --tracking-wider: 0em;
+  --tracking-widest: 0em;
+  --text-display--line-height: 1.3;
+  --text-display-sm--line-height: 1.3;
+  --text-headline--line-height: 1.3;
+  --text-headline-sm--line-height: 1.3;
+}
+
+@theme {
+  --animate-search-dialog-in: scale-search-in 0.2s ease-out forwards;
+  --animate-search-dialog-out: scale-search-out 0.1s ease-out forwards;
+
+  --animate-search-button-in: scale-button-in 0.2s ease-in-out forwards;
+  --animate-search-button-out: scale-button-out 0.2s ease-in-out forwards;
+
+  --animate-search-icon-in: animate-search-icon-in 0.1s ease-in-out forwards;
+  --animate-search-icon-out: animate-search-icon-out 0.1s ease-in-out forwards;
+
+  --animate-item-in: item-in 0.2s ease-in-out forwards;
+  --animate-item-out: item-out 0.2s ease-in-out forwards;
+
+  @keyframes item-in {
+    from {
+      opacity: 0;
+      blur: 10px;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      blur: 0;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes item-out {
+    from {
+      opacity: 1;
+      blur: 0;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      blur: 10px;
+      transform: translateY(10px);
+    }
+  }
+
+  @keyframes scale-button-in {
+    from {
+      transform: scale(1, 1);
+    }
+    to {
+      transform: scale(1.1, 1.1);
+    }
+  }
+
+  @keyframes animate-search-icon-in {
+    from {
+      transform: translateX(8px);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes animate-search-icon-out {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(8px);
+    }
+  }
+
+  @keyframes scale-button-out {
+    from {
+      transform: scale(1.1, 1.1);
+    }
+    to {
+      transform: scale(1, 1);
+    }
+  }
+
+  @keyframes scale-search-in {
+    from {
+      transform: scale(0.6, 0.15);
+    }
+    to {
+      transform: scale(1, 1);
+    }
+  }
+
+  @keyframes scale-search-out {
+    from {
+      transform: scale(1, 1);
+    }
+    to {
+      transform: scale(0.6, 0.15);
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-focus;
+    /* thin, quiet scrollbars everywhere: a classic track reads as a stray strip against the rounded cards and drawers */
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(
+        in oklch,
+        var(--muted-foreground) 30%,
+        transparent
+      )
+      transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply overscroll-y-none font-sans;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background-color: var(--selection);
+    color: var(--selection-foreground);
+  }
+}
+
+/* Outlined controls and floating surfaces: a hairline border on a flat fill. Shadows only mark elevation, so controls
+   have none; floating layers (menus, popovers, dialogs) add surface-floating for the popover fill and set --surface-shadow
+   instead of shadow-*, since two utilities writing box-shadow have no guaranteed order.
+   Interactive states only apply to buttons and links, so popovers and dialogs stay static.
+   Text fields add surface-field, which swaps the fill through --surface-fill for the same reason. */
+/* Set on a floating layer for its own edge and elevation only; a field or button inside it keeps the control
+   border and stays flat. */
+@property --surface-border {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --surface-shadow {
+  syntax: "*";
+  inherits: false;
+}
+
+@utility surface-control {
+  position: relative;
+  border: 1px solid var(--surface-border, var(--control-border, var(--input)));
+  background-color: var(--surface-fill, var(--background));
+  background-clip: padding-box;
+  /* --control-* are only set in the admin (:root.admin); the storefront's controls stay flat */
+  box-shadow: var(--surface-shadow, var(--control-shadow, none));
+
+  /* A tap leaves :hover on the element until the next tap elsewhere, so hover only paints with a real pointer */
+  &:where(button, a):not(:disabled, [aria-disabled="true"]) {
+    --surface-control-hover: var(
+      --surface-fill-hover,
+      color-mix(in oklab, var(--accent) 50%, var(--background))
+    );
+
+    &[aria-expanded="true"] {
+      background-color: var(--surface-control-hover);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: var(--surface-control-hover);
+      }
+    }
+  }
+
+  @variant dark {
+    background-color: var(
+      --surface-fill,
+      var(
+        --control-fill,
+        color-mix(in oklab, var(--input) 32%, var(--background))
+      )
+    );
+
+    &:where(button, a):not(:disabled, [aria-disabled="true"]) {
+      --surface-control-hover: var(
+        --surface-fill-hover,
+        var(
+          --control-fill-hover,
+          color-mix(in oklab, var(--input) 64%, var(--background))
+        )
+      );
+    }
+  }
+}
+
+/* swipe rows (testimonials, category chips, thumbnails) scroll by touch and snap, so they hide the bar */
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Menus, popovers, dialogs and drawers take the popover fill, edged with the floating hairline and lifted by
+   --surface-shadow, and the fields inside them step down to --floating-field. --border is swapped inside the layer too, so its dividers (under a search field, between
+   sections) are the same hairline rather than a solid line paler than the fill. Layers drawn with a ring instead of
+   surface-control add this for the dividers and set ring-(--floating-border) for the edge. */
+@utility surface-floating {
+  --surface-fill: var(--popover);
+  --input-background: var(--floating-field);
+  --surface-border: var(--floating-border);
+  --border: var(--floating-border);
+}
+
+/* Text fields, search and select triggers take --input-background, which steps off whatever they sit on.
+   Text fields match :focus-visible on a mouse click too, so their focus is a plum edge with a soft halo rather than
+   the 2px keyboard outline; the halo goes through --surface-shadow so an aria-invalid ring still overrides it. */
+@utility surface-field {
+  --surface-fill: var(--input-background);
+  --surface-fill-hover: color-mix(
+    in oklab,
+    var(--accent) 50%,
+    var(--input-background)
+  );
+
+  &:is(
+    :focus-visible,
+    :has(:is(input, textarea, [contenteditable="true"]):focus-visible)
+  ) {
+    outline: none;
+    --surface-border: var(--primary);
+    --surface-shadow: 0 0 0 3px
+      color-mix(in oklab, var(--primary) 16%, transparent);
+  }
+}
+
+/* Filled primary action: the flat logo colour in both themes. No inset highlight either: the colour alone carries the emphasis. */
+@utility surface-solid {
+  border: 1px solid var(--primary);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  /* the admin's raised primary; unset, so flat, on the storefront */
+  box-shadow: var(--solid-shadow, none);
+
+  &:where(button, a):not(:disabled, [aria-disabled="true"]) {
+    &:active {
+      border-color: var(--primary-hover);
+      background-color: var(--primary-hover);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: var(--primary-hover);
+        background-color: var(--primary-hover);
+      }
+    }
+  }
+}
+
+/* The admin's header and toolbar controls at the reference's size: 30px tall, 12px labels, 9px padding, 14px icons. */
+/* Buttons are found by their variant and size attributes, which survive a trigger's own data-slot. */
+@utility admin-controls {
+  & [data-variant][data-size]:not([data-size^="icon"]) {
+    height: 30px;
+    gap: 6px;
+    padding-inline: 9px;
+    font-size: 0.75rem;
+    /* the reference's 12px/12px, so the label centres on its icon rather than riding above it */
+    line-height: 1;
+  }
+
+  & [data-variant][data-size^="icon"] {
+    width: 30px;
+    height: 30px;
+  }
+
+  & [data-variant][data-size] svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* a segmented switch (Today / 7 days / 30 days) at the buttons' height and fill, its segments at their label size */
+  & [data-slot="tabs-list"] {
+    height: 30px;
+    padding: 2px;
+    background-color: var(--control-fill);
+    box-shadow: var(--control-shadow);
+  }
+
+  & [data-slot="tabs-trigger"] {
+    height: 100%;
+    padding-block: 0;
+    padding-inline: 9px;
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  /* the filter builder's chips as one segmented pill: quiet label, hairline dividers, the value in full weight */
+  & [data-slot="filter-chip"][role="group"] {
+    height: 30px;
+    border-radius: 9999px;
+    background-color: var(--control-fill);
+    box-shadow: var(--control-shadow);
+    font-size: 0.75rem;
+
+    & > * {
+      height: auto;
+      border: 0;
+      border-radius: 0;
+      background-color: transparent;
+      padding-inline: 9px;
+      font-size: inherit;
+    }
+
+    & > * + * {
+      border-inline-start: 1px solid rgb(255 255 255 / 0.08);
+    }
+
+    & > :first-child {
+      color: var(--muted-foreground);
+      font-weight: 400;
+    }
+
+    & > :last-child {
+      width: 30px;
+      padding-inline: 0;
+      border-radius: 0 9999px 9999px 0;
+    }
+  }
+
+  & [data-slot="input-group"] {
+    height: 30px;
+    font-size: 0.75rem;
+
+    & input {
+      font-size: inherit;
+    }
+
+    & svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+}
+
+/* Filled selection state for chips and option pickers, flat like the primary. */
+@utility surface-selected {
+  border: 1px solid var(--selected);
+  background-color: var(--selected);
+  color: var(--selected-foreground);
+
+  &:where(button, a):not(:disabled, [aria-disabled="true"]) {
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: color-mix(in oklab, var(--selected) 90%, transparent);
+      }
+    }
+  }
+}
+
+/* Product photos ship on white. Multiply melts the white into the light tile; dark mode keeps a light well instead.
+   The blend sits on the well's direct child that holds the image, not on the img: a scaled hover wrapper is its own
+   isolated group, so an img blending inside it would multiply against nothing and show its white box. */
+@utility image-well {
+  background-color: var(--image-well);
+
+  & > img,
+  & > :has(img) {
+    mix-blend-mode: multiply;
+  }
+
+  /* the skeleton and the photo share one cell, so the loading photo stays in view for lazy loading */
+  &:has(> img),
+  & :has(> img) {
+    display: grid;
+    grid-template-rows: 100%;
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+  }
+
+  & img {
+    object-fit: cover;
+    /* lifts off-white backdrops (#f8f8f8 and up) to pure white so the multiply removes them; it only clips the top 3% of
+       highlights. shortcut: a backdrop darker than ~#f0 still shows, cut it out before upload */
+    filter: brightness(1.03);
+  }
+}
+
+html {
+  @apply motion-safe:scroll-smooth;
+}
+
+/* Lenis eases every frame itself; the browser's own smoothing on top would chase each step */
+html.lenis {
+  scroll-behavior: auto;
+}
+
+html body[data-scroll-locked] {
+  overflow: visible !important;
+  margin-right: 0 !important;
+}
+
+[id] {
+  scroll-margin-top: 100px;
+}
+
+.scroll-shadow:not([data-shadow="false"]) {
+  --shadow-height: 10px;
+
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--shadow-height),
+    #000 calc(100% - var(--shadow-height)),
+    transparent 100%
+  );
+}
+
+/* outline-none sets --tw-outline-style to none and focus-visible:outline-{n} draws with that variable, so the pair (the
+   shared button, the nav links, the cards) drew no keyboard focus ring at all; focus brings the style back */
+@layer utilities {
+  .outline-none:focus-visible {
+    --tw-outline-style: solid;
+  }
+}
+
+/* typeset tuned to the site: headings at the site's 500 weight and tracking, and link focus on the high-contrast --focus
+   colour rather than --ring (2.5:1 on the light page) */
+@layer components {
+  .typeset {
+    --typeset-leading: 1.7;
+  }
+  .typeset :where(h1, h2, h3, h4) {
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  .typeset :where(h1, h2, h3, h4):lang(ar) {
+    letter-spacing: 0;
+  }
+  .typeset a:focus-visible {
+    outline-color: var(--focus);
+  }
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  /* Revert text color */
+  -webkit-text-fill-color: var(--color-foreground) !important;
+  color: var(--color-foreground) !important;
+  caret-color: var(--color-foreground) !important;
+
+  /* Revert background color */
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* The admin's menus and pickers at the reference's density: 10px corners, 6px rows, 12px text. Unlayered, so it
+   outranks the components' own rounding and padding, and :root.admin keeps it out of the storefront. */
+:root.admin
+  :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="context-menu-sub-content"],
+    [data-slot="select-content"],
+    [data-slot="combobox-content"]
+  ) {
+  border-radius: calc(var(--radius) + 2px);
+  padding: 4px;
+}
+
+:root.admin
+  :is(
+    [data-slot^="dropdown-menu-"]:is(
+      [data-slot$="-item"],
+      [data-slot$="-sub-trigger"]
+    ),
+    [data-slot^="context-menu-"]:is(
+      [data-slot$="-item"],
+      [data-slot$="-sub-trigger"]
+    ),
+    [data-slot="select-item"],
+    [data-slot="combobox-item"],
+    [data-slot="command-item"]
+  ) {
+  border-radius: calc(var(--radius) - 2px);
+  padding-block: 6px;
+  font-size: 0.75rem;
+}

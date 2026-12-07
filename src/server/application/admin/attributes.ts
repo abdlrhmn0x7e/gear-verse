@@ -1,13 +1,13 @@
-import { AppError } from "~/lib/errors/app-error";
+import { AppError } from "#lib/errors/app-error.ts";
 import type {
   ConnectCategoryAttributeInput,
   CreateAttributeInput,
   UpdateAttributeInput,
-} from "~/lib/schemas/entities/attribute";
-import { generateSlug } from "~/lib/utils/slugs";
-import { tryCatch } from "~/lib/utils/try-catch";
-import { invalidateAttributes } from "~/server/actions/cache";
-import { data } from "~/server/data-access";
+} from "#lib/schemas/entities/attribute.ts";
+import { generateSlug } from "#lib/utils/slugs.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
+import { invalidateAttributes } from "#server/actions/cache.ts";
+import { data } from "#server/data-access/index.ts";
 
 export const _attributes = {
   queries: {

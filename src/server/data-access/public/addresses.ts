@@ -1,5 +1,5 @@
-import { db } from "~/server/db";
-import { addresses } from "~/server/db/schema";
+import { db } from "#server/db/index.ts";
+import { addresses } from "#server/db/schema/index.ts";
 import { and, eq, isNull } from "drizzle-orm";
 
 type NewAddress = typeof addresses.$inferInsert;

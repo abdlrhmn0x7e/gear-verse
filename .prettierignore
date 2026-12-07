@@ -1,0 +1,6 @@
+legacy
+bun.lock
+src/lib/paraglide
+worker-configuration.d.ts
+drizzle
+static

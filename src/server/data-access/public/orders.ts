@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull, lt, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { db } from "~/server/db";
+import { db } from "#server/db/index.ts";
 import {
   addresses,
   cartItems,
@@ -13,7 +13,7 @@ import {
   productOptionValues,
   products,
   media,
-} from "~/server/db/schema";
+} from "#server/db/schema/index.ts";
 import { orderedOptionValues } from "../common/cte";
 import type { Pagination } from "../common/types";
 import {

@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import { db } from "~/server/db";
+import { db } from "#server/db/index.ts";
 import {
   addresses,
   brands,
@@ -16,9 +16,9 @@ import {
   orders,
   products,
   users,
-} from "~/server/db/schema";
-import { _orders as adminOrders } from "~/server/data-access/admin/orders";
-import { _orders as publicOrders } from "~/server/data-access/public/orders";
+} from "#server/db/schema/index.ts";
+import { _orders as adminOrders } from "#server/data-access/admin/orders.ts";
+import { _orders as publicOrders } from "#server/data-access/public/orders.ts";
 
 const tag = `backorder-check-${Date.now()}`;
 

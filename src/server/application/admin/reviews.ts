@@ -1,7 +1,7 @@
-import { data } from "~/server/data-access";
-import { tryCatch } from "~/lib/utils/try-catch";
-import { AppError } from "~/lib/errors/app-error";
-import { invalidateCache } from "~/server/actions/cache";
+import { data } from "#server/data-access/index.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
+import { AppError } from "#lib/errors/app-error.ts";
+import { invalidateCache } from "#server/actions/cache.ts";
 
 export const _reviews = {
   queries: {

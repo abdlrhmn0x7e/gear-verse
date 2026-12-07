@@ -2,12 +2,12 @@ import z from "zod";
 import {
   categoriesFindAllInputSchema,
   categoryProductsInputSchema,
-} from "~/lib/schemas/contracts/public/categories";
-import { tryCatch } from "~/lib/utils/try-catch";
-import { createTRPCRouter, publicProcedure } from "~/server/api/init";
+} from "#lib/schemas/contracts/public/categories.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
+import { createTRPCRouter, publicProcedure } from "#server/api/init.ts";
 import { errorMap } from "../../error-map";
-import { localeSchema } from "~/lib/schemas/contracts/public/products";
-import { routing } from "~/i18n/routing";
+import { localeSchema } from "#lib/schemas/contracts/public/products.ts";
+import { routing } from "#lib/i18n/routing.ts";
 
 export const userCategoriesRouter = createTRPCRouter({
   queries: {

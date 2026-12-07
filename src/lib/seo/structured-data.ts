@@ -1,13 +1,17 @@
-import type { Locale } from "~/i18n/routing";
-import type { StoreSettings } from "~/lib/schemas/entities/store-settings";
-import { SHIPPING_RATES } from "~/lib/shipping-rates";
-import { localizedPath } from "./metadata";
-import { joinSummary } from "./product";
-import { absoluteUrl, SITE_NAME, SITE_URL } from "./site";
+import type { Locale } from "#lib/i18n/routing.ts";
+import type { StoreSettings } from "#lib/schemas/entities/store-settings.ts";
+import { SHIPPING_RATES } from "#lib/shipping-rates.ts";
+import { localizedPath, SITE_NAME } from "./metadata.ts";
+import { joinSummary } from "./product.ts";
+
+/** `origin` is the site's origin, e.g. "https://gearverse-eg.com". */
+function absoluteUrl(path: string, origin: string) {
+  return new URL(path, `${origin}/`).toString();
+}
 
 // one store in every locale, so the ids never take a locale prefix
-const ORGANIZATION_ID = `${SITE_URL}/#organization`;
-const WEBSITE_ID = `${SITE_URL}/#website`;
+const organizationId = (origin: string) => `${origin}/#organization`;
+const websiteId = (origin: string) => `${origin}/#website`;
 
 /**
  * The store's public profiles, from the admin store settings. The Discord
@@ -30,7 +34,7 @@ export function getSameAs(settings: StoreSettings) {
  * /returns, which `merchantReturnLink` points to. We collect the product at
  * no charge, so it goes back by courier for free.
  */
-function returnPolicy(locale: Locale) {
+function returnPolicy(locale: Locale, origin: string) {
   return {
     "@type": "MerchantReturnPolicy",
     applicableCountry: "EG",
@@ -40,7 +44,7 @@ function returnPolicy(locale: Locale) {
     returnMethod: "https://schema.org/ReturnByMail",
     returnFees: "https://schema.org/FreeReturn",
     refundType: "https://schema.org/FullRefund",
-    merchantReturnLink: absoluteUrl(localizedPath("/returns", locale)),
+    merchantReturnLink: absoluteUrl(localizedPath("/returns", locale), origin),
   };
 }
 
@@ -79,30 +83,34 @@ const SHIPPING_DETAILS = {
 };
 
 /** The store and the site, rendered once by the root layout. */
-export function siteJsonLd(settings: StoreSettings, locale: Locale) {
+export function siteJsonLd(
+  settings: StoreSettings,
+  locale: Locale,
+  origin: string,
+) {
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "OnlineStore",
-        "@id": ORGANIZATION_ID,
+        "@id": organizationId(origin),
         name: SITE_NAME,
-        url: absoluteUrl("/"),
-        logo: absoluteUrl("/icon.png"),
+        url: absoluteUrl("/", origin),
+        logo: absoluteUrl("/icon.png", origin),
         sameAs: getSameAs(settings),
         areaServed: { "@type": "Country", name: "Egypt" },
         currenciesAccepted: "EGP",
         paymentAccepted:
           "Cash on delivery, InstaPay, Vodafone Cash, Orange Cash, e& cash",
-        hasMerchantReturnPolicy: returnPolicy(locale),
+        hasMerchantReturnPolicy: returnPolicy(locale, origin),
       },
       {
         "@type": "WebSite",
-        "@id": WEBSITE_ID,
+        "@id": websiteId(origin),
         name: SITE_NAME,
-        url: absoluteUrl("/"),
+        url: absoluteUrl("/", origin),
         inLanguage: `${locale}-EG`,
-        publisher: { "@id": ORGANIZATION_ID },
+        publisher: { "@id": organizationId(origin) },
       },
     ],
   };
@@ -111,7 +119,11 @@ export function siteJsonLd(settings: StoreSettings, locale: Locale) {
 type BreadcrumbItem = { name: string; path: string };
 
 /** `path`s are unprefixed; each item links to its page in `locale`. */
-export function breadcrumbJsonLd(items: BreadcrumbItem[], locale: Locale) {
+export function breadcrumbJsonLd(
+  items: BreadcrumbItem[],
+  locale: Locale,
+  origin: string,
+) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -119,7 +131,7 @@ export function breadcrumbJsonLd(items: BreadcrumbItem[], locale: Locale) {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: absoluteUrl(localizedPath(item.path, locale)),
+      item: absoluteUrl(localizedPath(item.path, locale), origin),
     })),
   };
 }
@@ -131,14 +143,16 @@ export function collectionPageJsonLd({
   path,
   products,
   locale,
+  origin,
 }: {
   name: string;
   description: string;
   path: string;
   products: { slug: string; title: string }[];
   locale: Locale;
+  origin: string;
 }) {
-  const url = absoluteUrl(localizedPath(path, locale));
+  const url = absoluteUrl(localizedPath(path, locale), origin);
 
   return {
     "@context": "https://schema.org",
@@ -148,7 +162,7 @@ export function collectionPageJsonLd({
     description,
     url,
     inLanguage: `${locale}-EG`,
-    isPartOf: { "@id": WEBSITE_ID },
+    isPartOf: { "@id": websiteId(origin) },
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: products.length,
@@ -156,7 +170,10 @@ export function collectionPageJsonLd({
         "@type": "ListItem",
         position: index + 1,
         name: product.title,
-        url: absoluteUrl(localizedPath(`/products/${product.slug}`, locale)),
+        url: absoluteUrl(
+          localizedPath(`/products/${product.slug}`, locale),
+          origin,
+        ),
       })),
     },
   };
@@ -170,6 +187,7 @@ export function articleJsonLd({
   datePublished,
   dateModified,
   locale,
+  origin,
 }: {
   title: string;
   description: string;
@@ -177,8 +195,9 @@ export function articleJsonLd({
   datePublished: string;
   dateModified: string;
   locale: Locale;
+  origin: string;
 }) {
-  const url = absoluteUrl(localizedPath(path, locale));
+  const url = absoluteUrl(localizedPath(path, locale), origin);
 
   return {
     "@context": "https://schema.org",
@@ -190,9 +209,9 @@ export function articleJsonLd({
     inLanguage: `${locale}-EG`,
     datePublished,
     dateModified,
-    image: absoluteUrl("/opengraph-image.png"),
-    author: { "@id": ORGANIZATION_ID },
-    publisher: { "@id": ORGANIZATION_ID },
+    image: absoluteUrl("/opengraph-image.png", origin),
+    author: { "@id": organizationId(origin) },
+    publisher: { "@id": organizationId(origin) },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
   };
 }
@@ -221,6 +240,7 @@ export function productJsonLd({
   product,
   categoryPath,
   locale,
+  origin,
 }: {
   product: {
     slug: string;
@@ -238,8 +258,12 @@ export function productJsonLd({
   };
   categoryPath: { name: string }[];
   locale: Locale;
+  origin: string;
 }) {
-  const url = absoluteUrl(localizedPath(`/products/${product.slug}`, locale));
+  const url = absoluteUrl(
+    localizedPath(`/products/${product.slug}`, locale),
+    origin,
+  );
   const images = [...new Set([product.thumbnailUrl, ...product.media])].filter(
     Boolean,
   );
@@ -281,9 +305,9 @@ export function productJsonLd({
           ? "https://schema.org/BackOrder"
           : "https://schema.org/OutOfStock",
       itemCondition: ITEM_CONDITIONS[product.condition],
-      seller: { "@id": ORGANIZATION_ID },
+      seller: { "@id": organizationId(origin) },
       shippingDetails: SHIPPING_DETAILS,
-      hasMerchantReturnPolicy: returnPolicy(locale),
+      hasMerchantReturnPolicy: returnPolicy(locale, origin),
     },
     // product reviews only: the store testimonials are not about this product
     ...(product.reviews.count > 0 &&

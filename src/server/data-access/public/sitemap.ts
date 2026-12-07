@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
-import { db } from "~/server/db";
-import { products } from "~/server/db/schema";
+import { db } from "#server/db/index.ts";
+import { products } from "#server/db/schema/index.ts";
 import { _categories } from "./categories";
 
 export const _sitemap = {

@@ -1,6 +1,6 @@
 import { _admin } from "./admin";
 import { _public } from "./public";
-import { db, type Tx } from "~/server/db";
+import { db, type Tx } from "#server/db/index.ts";
 
 export const data = {
   public: _public,

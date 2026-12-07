@@ -1,15 +1,14 @@
-import { cacheTag } from "next/cache";
-import { getLocale } from "next-intl/server";
-import type { CategoryTree } from "~/lib/schemas/entities/category";
-import { app } from "~/server/application";
+import { getLocale } from "#lib/paraglide/runtime.js";
+import type { CategoryTree } from "#lib/schemas/entities/category.ts";
+import { app } from "#server/application/index.ts";
+import { cached } from "#server/cache.ts";
 
-export async function getCategoryTree() {
-  "use cache";
-
-  cacheTag("categories-menu");
-
-  // the admin has no [locale] segment, so it reads English
-  return app.public.categories.queries.findAll(undefined, await getLocale());
+export function getCategoryTree() {
+  // the admin has no /ar URLs, so it reads English
+  const locale = getLocale();
+  return cached(`category-tree:${locale}`, ["categories-menu"], () =>
+    app.public.categories.queries.findAll(undefined, locale),
+  );
 }
 
 /** Root-to-node path of the first category matching `match`, or an empty array. */

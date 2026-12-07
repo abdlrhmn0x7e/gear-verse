@@ -1,4 +1,6 @@
-import { useLocale, useTranslations } from "next-intl";
+import type { Locale } from "#lib/i18n/routing.ts";
+import { m } from "#lib/paraglide/messages.js";
+import { getLocale } from "#lib/paraglide/runtime.js";
 
 type ClientError = {
   message: string;
@@ -14,48 +16,59 @@ function getCustomerErrorMessage(error: ClientError, fallback: string) {
 
 /**
  * The server writes its customer messages in English (carts data access, the checkout router). Each one it can send
- * from the cart and checkout matches a key in cart.serverErrors, so a change to the wording there must change the
+ * from the cart and checkout matches a cart_serverErrors_* message, so a change to the wording there must change the
  * pattern here too; until it does, Arabic shows the fallback.
  */
 const SERVER_ERRORS = [
-  [/^This product is no longer available$/, "productUnavailable"],
-  [/^This product is out of stock$/, "productOutOfStock"],
+  [
+    /^This product is no longer available$/,
+    m.cart_serverErrors_productUnavailable,
+  ],
+  [/^This product is out of stock$/, m.cart_serverErrors_productOutOfStock],
   [
     /^Only (?<stock>\d+) left in stock, and your cart already has them all$/,
-    "cartHasAll",
+    m.cart_serverErrors_cartHasAll,
   ],
-  [/^Please choose one of your saved addresses$/, "chooseSavedAddress"],
-  [/^Cart is empty$/, "cartEmpty"],
+  [
+    /^Please choose one of your saved addresses$/,
+    m.cart_serverErrors_chooseSavedAddress,
+  ],
+  [/^Cart is empty$/, m.cart_serverErrors_cartEmpty],
   [
     /^(?<title>.+) is no longer available, please remove it from your cart$/,
-    "itemUnavailable",
+    m.cart_serverErrors_itemUnavailable,
   ],
   [
     /^Insufficient stock for (?<title>.+): only (?<stock>\d+) left$/,
-    "itemShort",
+    m.cart_serverErrors_itemShort,
   ],
-  [/^Insufficient stock for (?<title>.+): it is out of stock$/, "itemOut"],
+  [
+    /^Insufficient stock for (?<title>.+): it is out of stock$/,
+    m.cart_serverErrors_itemOut,
+  ],
 ] as const;
 
 /** getCustomerErrorMessage in the visitor's language: English passes through, other locales translate what they know */
-export function useCustomerErrorMessage() {
-  const locale = useLocale();
-  const t = useTranslations("cart.serverErrors");
+export function customerErrorMessage(
+  error: ClientError,
+  fallback: string,
+  locale: Locale = getLocale(),
+) {
+  const message = getCustomerErrorMessage(error, fallback);
+  if (locale === "en" || message === fallback) return message;
 
-  return (error: ClientError, fallback: string) => {
-    const message = getCustomerErrorMessage(error, fallback);
-    if (locale === "en" || message === fallback) return message;
-
-    for (const [pattern, key] of SERVER_ERRORS) {
-      const match = pattern.exec(message);
-      if (!match) continue;
-      const { groups } = match;
-      return t(key, {
+  for (const [pattern, translate] of SERVER_ERRORS) {
+    const match = pattern.exec(message);
+    if (!match) continue;
+    const { groups } = match;
+    return translate(
+      {
         stock: groups?.stock ?? "",
         // a toast is plain text, so the isolate marks keep a Latin product name from flipping the Arabic around it
-        title: `⁨${groups?.title ?? ""}⁩`,
-      });
-    }
-    return fallback;
-  };
+        title: `\u2068${groups?.title ?? ""}\u2069`,
+      },
+      { locale },
+    );
+  }
+  return fallback;
 }

@@ -1,5 +1,7 @@
-import { getLocale, getTranslations } from "next-intl/server";
-import { formatCurrency } from "~/lib/utils/format-currency";
+import type { Locale } from "#lib/i18n/routing.ts";
+import { m } from "#lib/paraglide/messages.js";
+import { getLocale } from "#lib/paraglide/runtime.js";
+import { formatCurrency } from "#lib/utils/format-currency.ts";
 
 const DESCRIPTION_LENGTH = 160;
 const TITLE_LENGTH = 60;
@@ -11,12 +13,11 @@ const TITLE_LENGTH = 60;
  * mid-name. Names stay in Latin script: Egyptians search with the English
  * product name plus Arabic words.
  */
-export async function productPageTitle(title: string) {
-  const t = await getTranslations("products.metadata");
+export function productPageTitle(title: string, locale: Locale = getLocale()) {
   const name = title.replace(/\s+/g, " ").trim();
   const candidates = [
-    t("productTitle", { title: name }),
-    t("productTitleShort", { title: name }),
+    m.products_metadata_productTitle({ title: name }, { locale }),
+    m.products_metadata_productTitleShort({ title: name }, { locale }),
   ];
   return candidates.find((c) => c.length <= TITLE_LENGTH) ?? name;
 }
@@ -35,26 +36,24 @@ export function joinSummary(summary: string) {
  * delivery across Egypt." (or its Arabic twin), dropping summary features from
  * the end until it fits in about 160 characters.
  */
-export async function productMetaDescription({
+export function productMetaDescription({
   title,
   brand,
   price,
   summary,
+  locale = getLocale(),
 }: {
   title: string;
   brand: string | null;
   price: number;
   summary: string;
+  locale?: Locale;
 }) {
-  const [t, locale] = await Promise.all([
-    getTranslations("products.metadata"),
-    getLocale(),
-  ]);
   const values = { title, price: formatCurrency(price, locale) };
   const lead = brand
-    ? t("productDescription", { ...values, brand })
-    : t("productDescriptionNoBrand", values);
-  const close = t("productDescriptionClose");
+    ? m.products_metadata_productDescription({ ...values, brand }, { locale })
+    : m.products_metadata_productDescriptionNoBrand(values, { locale });
+  const close = m.products_metadata_productDescriptionClose({}, { locale });
 
   const features = joinSummary(summary).split(", ").filter(Boolean);
   while (features.length > 0) {

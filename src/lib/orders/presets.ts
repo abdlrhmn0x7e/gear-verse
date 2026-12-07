@@ -1,4 +1,4 @@
-import type { OrdersFilter } from "~/lib/schemas/contracts/admin/orders";
+import type { OrdersFilter } from "#lib/schemas/contracts/admin/orders.ts";
 
 export type OrderPresetFilters = {
   status: OrdersFilter["status"] | null;

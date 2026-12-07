@@ -1,14 +1,14 @@
 import { paginate } from "../helpers/pagination";
-import { data } from "~/server/data-access";
-import type { MediaGetPageInput } from "~/lib/schemas/contracts/admin/media";
+import { data } from "#server/data-access/index.ts";
+import type { MediaGetPageInput } from "#lib/schemas/contracts/admin/media.ts";
 import {
   createMediaInputSchema,
   type CreateMediaInput,
-} from "~/lib/schemas/entities";
+} from "#lib/schemas/entities/index.ts";
 import z from "zod";
-import { allowedMimeTypesEnum } from "~/lib/schemas/contracts/admin/allowed-mime-types";
-import { AppError } from "~/lib/errors/app-error";
-import { s3IsPublicUrl, s3PutObject } from "~/lib/s3";
+import { allowedMimeTypesEnum } from "#lib/schemas/contracts/admin/allowed-mime-types.ts";
+import { AppError } from "#lib/errors/app-error.ts";
+import { s3IsPublicUrl, s3PutObject } from "#lib/s3.ts";
 import cuid from "cuid";
 import { downloadImage } from "../helpers/download-image";
 

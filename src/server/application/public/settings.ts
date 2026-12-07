@@ -1,10 +1,10 @@
 import {
   defaultStoreSettings,
   type StoreSettings,
-} from "~/lib/schemas/entities/store-settings";
-import { tryCatch } from "~/lib/utils/try-catch";
-import { data } from "~/server/data-access";
-import { isUndefinedTable } from "~/server/data-access/common/errors";
+} from "#lib/schemas/entities/store-settings.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
+import { data } from "#server/data-access/index.ts";
+import { isUndefinedTable } from "#server/data-access/common/errors.ts";
 
 export const _settings = {
   queries: {

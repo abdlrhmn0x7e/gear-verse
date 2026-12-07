@@ -1,4 +1,4 @@
-import type { JSONContent } from "@tiptap/react";
+import type { JSONContent } from "@tiptap/core";
 
 export const arabicStatuses = ["missing", "draft", "reviewed"] as const;
 export type ArabicStatus = (typeof arabicStatuses)[number];

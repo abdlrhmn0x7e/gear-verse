@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { db } from "~/server/db";
+import { db } from "#server/db/index.ts";
 
 /** The ids of a category and of every category nested under it. */
 export async function getCategoryIdsBySlug(categorySlug: string) {

@@ -1,7 +1,7 @@
-import { data } from "~/server/data-access";
-import { AppError } from "~/lib/errors/app-error";
-import { tryCatch } from "~/lib/utils/try-catch";
-import type { OrdersGetPageInput } from "~/lib/schemas/contracts/public/orders";
+import { data } from "#server/data-access/index.ts";
+import { AppError } from "#lib/errors/app-error.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
+import type { OrdersGetPageInput } from "#lib/schemas/contracts/public/orders.ts";
 import { paginate } from "../helpers/pagination";
 
 export const _orders = {

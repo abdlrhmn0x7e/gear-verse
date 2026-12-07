@@ -1,0 +1,166 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"products_metadata_storeTitle": "Buy IEMs & Imported Gaming Gear in Egypt",
+	"products_metadata_storeDescription": "Shop hand-picked in-ear monitors (IEMs), USB-C DACs, cables, ear tips and gaming peripherals in stock in Egypt. Prices in EGP, cash on delivery.",
+	"products_metadata_productTitle": "{title}: Price in Egypt | Gear Verse",
+	"products_metadata_productTitleShort": "{title}: Price in Egypt",
+	"products_metadata_productDescription": "Buy the {title} by {brand} in Egypt for {price}.",
+	"products_metadata_productDescriptionNoBrand": "Buy the {title} in Egypt for {price}.",
+	"products_metadata_productDescriptionClose": "Cash on delivery across Egypt.",
+	"products_metadata_categoryTitle": "Buy {name} in Egypt",
+	"products_metadata_categoryDescription": "{name}: hand-imported from international brands, customs cleared and delivered across Egypt. Prices in EGP, cash on delivery.",
+	"products_breadcrumbStore": "Store",
+	"products_store_title": "IEMs & Gaming Gear in Egypt",
+	"products_store_description": "Hand-imported in-ear monitors (IEMs), audio accessories, and gaming gear from international brands, in stock and ready to ship in Egypt.",
+	"products_category_fallbackDescription": "Hand-imported from international brands, customs cleared and delivered to your door.",
+	"products_listing_heading": "Products",
+	"products_listing_resultsFor": "Results for {#q}“{#bdi}{query}{/bdi}”{/q}",
+	"products_listing_clearSearch": "Clear search",
+	"products_chips_label": "Categories",
+	"products_chips_allProducts": "All products",
+	"products_chips_allIn": "All {#bdi}{name}{/bdi}",
+	"products_chips_subLabel": "{name} categories",
+	"products_filters_title": "Filters",
+	"products_filters_description": "Narrow the products by brand and price",
+	"products_filters_brand": "Brand",
+	"products_filters_price": "Price",
+	"products_filters_priceRange": "Price range",
+	"products_filters_minPrice": "Minimum price",
+	"products_filters_maxPrice": "Maximum price",
+	"products_filters_currency": "EGP",
+	"products_filters_noBrands": "No brands to filter by yet.",
+	"products_filters_attribute": "Attribute",
+	"products_filters_unknownAttribute": "Unknown attribute",
+	"products_filters_clear": "Clear filters",
+	"products_sort_label": "Sort products",
+	"products_sort_placeholder": "Sort by",
+	"products_sort_default": "Sort: Featured",
+	"products_sort_newest": "Sort: Newest",
+	"products_sort_oldest": "Sort: Oldest",
+	"products_sort_priceAsc": "Sort: Price, low to high",
+	"products_sort_priceDesc": "Sort: Price, high to low",
+	"products_empty_filteredTitle": "Nothing matches these filters",
+	"products_empty_filteredBody": "Try removing a filter, or browse everything in the store.",
+	"products_empty_emptyTitle": "Nothing on this shelf yet",
+	"products_empty_emptyBody": "Tell us what you're after and we'll get it for you.",
+	"products_empty_requestItem": "Request an item",
+	"products_empty_browseAll": "Browse all products",
+	"products_card_save": "Save {discount}%",
+	"products_card_trending": "Trending",
+	"products_card_was": "Was",
+	"products_card_options": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "{count: icu:pound} option",
+				"countPlural=*": "{count: icu:pound} options"
+			}
+		}
+	],
+	"products_carousel_previous": "Previous products",
+	"products_carousel_next": "Next products",
+	"products_storeTile_pitch": "A short list, and every pick on it is worth the money.",
+	"products_storeTile_cta": "See the whole store",
+	"products_details_used": "Used",
+	"products_details_refurbished": "Refurbished",
+	"products_details_questions": "Questions? WhatsApp {#link/}",
+	"products_details_questionMessage": "Hi Gear Verse, I have a question about {title}: {url}",
+	"products_details_heading": "Details",
+	"products_details_noDescription": "No description has been added yet.",
+	"products_details_related": "You might also like",
+	"products_details_loadingReviews": "Loading reviews…",
+	"products_policies_deliveryTitle": "Delivery",
+	"products_policies_deliveryBody": "We deliver anywhere in Egypt. Most areas get their order in 1–2 business days, and you can check the estimate during checkout.",
+	"products_policies_authenticityTitle": "Authenticity & warranty",
+	"products_policies_authenticityBody": "We only sell authentic gear from trusted brands, and most products come with the manufacturer's warranty.",
+	"products_policies_returnsTitle": "Returns & refunds",
+	"products_policies_returnsBody": [
+		{
+			"declarations": [
+				"input hasWhatsApp"
+			],
+			"selectors": [
+				"hasWhatsApp"
+			],
+			"match": {
+				"hasWhatsApp=true": "We refund a product only if it arrives defective or damaged, or has a problem caused by us. Report it on WhatsApp at {#link/} within 24 hours of opening, with photos or videos of the problem. Once our team inspects it and approves the return, we collect the product and process your refund within 7 days.",
+				"hasWhatsApp=*": "We refund a product only if it arrives defective or damaged, or has a problem caused by us. Report it within 24 hours of opening, with photos or videos of the problem. Once our team inspects it and approves the return, we collect the product and process your refund within 7 days."
+			}
+		}
+	],
+	"products_policies_returnsLink": "Read the full Returns & Refunds Policy",
+	"products_gallery_photos": "{title} photos",
+	"products_gallery_photoAlt": "{title}, photo {index} of {total}",
+	"products_gallery_thumbnails": "Product photos",
+	"products_gallery_showPhoto": "Show photo {index} of {total}",
+	"products_gallery_previous": "Previous photo",
+	"products_gallery_next": "Next photo",
+	"products_purchase_addToCart": "Add to cart",
+	"products_purchase_viewCart": "View cart",
+	"products_purchase_buyNow": "Buy now",
+	"products_purchase_checkOut": "Check out",
+	"products_purchase_unavailable": "Unavailable",
+	"products_purchase_outOfStock": "Out of stock",
+	"products_purchase_cartError": "Couldn't update your cart. Try again.",
+	"products_purchase_checkoutError": "Couldn't start checkout. Try again.",
+	"products_stock_inStock": "In stock, ready to ship",
+	"products_stock_low": "Only {count} left in stock",
+	"products_stock_out": "Out of stock",
+	"products_stock_backorder": "Out of stock, available on backorder",
+	"products_stock_unselected": "This combination isn't available",
+	"products_stock_backorderNote": "We source it for you in about {days} days on average, counted from when we confirm your order on WhatsApp.",
+	"products_payment_label": "Ways to pay",
+	"products_payment_note": "Cash on delivery available. Shipping depends on your location, and we'll confirm it with you.",
+	"products_payment_cash": "Cash",
+	"products_reviews_heading": "What customers are saying",
+	"products_reviews_count": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "{count: icu:pound} review",
+				"countPlural=*": "{count: icu:pound} reviews"
+			}
+		}
+	],
+	"products_reviews_none": "No reviews for this product yet.",
+	"products_reviews_noneWithOthers": "No reviews for this product yet. Here's what customers said about other gear from us.",
+	"products_reviews_verified": "Verified purchase",
+	"products_reviews_onProduct": "on {#link}{title}{/link}",
+	"products_reviews_signInPrompt": "{#signIn}Sign in{/signIn} to review this product.",
+	"products_reviews_write": "Write a review",
+	"products_reviews_writeDescription": "Tell other customers what you thought of it.",
+	"products_reviews_post": "Post review",
+	"products_reviews_created": "Review created successfully",
+	"products_reviews_edit": "Edit review",
+	"products_reviews_editTitle": "Edit Review",
+	"products_reviews_save": "Save",
+	"products_reviews_updated": "Review updated successfully",
+	"products_reviews_delete": "Delete review",
+	"products_reviews_deleteDialog_title": "Are you absolutely sure?",
+	"products_reviews_deleteDialog_description": "This action cannot be undone. This will permanently delete the Review and remove its data from our servers.",
+	"products_reviews_deleteDialog_cancel": "Cancel",
+	"products_reviews_deleteDialog_confirm": "Continue",
+	"products_reviews_yourReview": "Your review",
+	"products_reviews_placeholder": "What did you think of it?",
+	"products_reviews_rating": "Rating",
+	"products_reviews_stars": "{rating} out of 5 stars",
+	"products_search_title": "Search products",
+	"products_search_drawerPlaceholder": "Keyboards, mice, IEMs…",
+	"products_search_errorTitle": "Unable to load products",
+	"products_search_errorBody": "Check your connection and search again.",
+	"products_search_emptyTitle": "Not on the shelf",
+	"products_search_emptyBody": "We can still get it for you.",
+	"products_search_request": "Request “{#bdi}{item}{/bdi}”"
+}

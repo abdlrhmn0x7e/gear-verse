@@ -1,0 +1,47 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"nav_store": "Store",
+	"nav_categories": "Categories",
+	"nav_guides": "Guides",
+	"nav_faq": "FAQ",
+	"nav_searchProducts": "Search products",
+	"nav_cart": "Cart",
+	"nav_cartWithCount": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "Cart, {count: icu:pound} item",
+				"countPlural=*": "Cart, {count: icu:pound} items"
+			}
+		}
+	],
+	"nav_shopEverything": "Shop everything",
+	"nav_admin": "Admin",
+	"nav_openMenu": "Open menu",
+	"nav_closeMenu": "Close menu",
+	"nav_siteNavigation": "Site navigation",
+	"nav_menu": "Menu",
+	"nav_shop": "Shop",
+	"nav_allProducts": "All products",
+	"nav_shopByCategory": "Shop by category",
+	"nav_requestItem": "Request an item",
+	"nav_appearance": "Appearance",
+	"nav_language": "Language",
+	"nav_contact": "Contact",
+	"nav_whatsapp": "WhatsApp",
+	"nav_myOrders": "My orders",
+	"nav_signInPrompt": "Sign in to see your orders on any device.",
+	"nav_signIn": "Sign in",
+	"nav_signOut": "Sign out",
+	"nav_theme_label": "Theme",
+	"nav_theme_toggle": "Toggle dark mode",
+	"nav_theme_light": "Light",
+	"nav_theme_dark": "Dark",
+	"nav_theme_system": "System"
+}

@@ -1,4 +1,4 @@
-import { createCallerFactory, createTRPCRouter } from "~/server/api/init";
+import { createCallerFactory, createTRPCRouter } from "#server/api/init.ts";
 import { adminRouter } from "./routers/admin";
 import { publicRouter } from "./routers/public";
 

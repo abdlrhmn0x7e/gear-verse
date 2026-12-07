@@ -1,6 +1,6 @@
 import z from "zod";
-import { adminProcedure, createTRPCRouter } from "~/server/api/init";
-import { tryCatch } from "~/lib/utils/try-catch";
+import { adminProcedure, createTRPCRouter } from "#server/api/init.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
 import { errorMap } from "../../error-map";
 
 export const reviewsRouter = createTRPCRouter({

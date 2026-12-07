@@ -1,6 +1,6 @@
-import type { JSONContent } from "@tiptap/react";
+import type { JSONContent } from "@tiptap/core";
 import z from "zod";
-import { hasContent } from "~/lib/arabic";
+import { hasContent } from "#lib/arabic.ts";
 import { inventoryItemSchema } from "./inventory-item";
 
 export const productEntitySchema = z.object({
@@ -124,6 +124,8 @@ export const createProductInputSchema = productEntitySchema
             "URL handle must be empty or lowercase and contain only letters, numbers, and hyphens",
           ),
         metaDescription: z.string("Meta description is required"),
+        pageTitleAr: z.string("Arabic page title is required"),
+        metaDescriptionAr: z.string("Arabic meta description is required"),
       })
       .partial()
       .optional(),

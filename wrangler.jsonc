@@ -1,31 +1,23 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "gear-verse",
-  "main": ".open-next/worker.js",
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // not "gear-verse": that is the live Worker, deployed from wrangler.live.jsonc
+  "name": "gear-verse-svelte",
   "compatibility_date": "2025-11-01",
+  // nodejs_compat gives SvelteKit AsyncLocalStorage
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS",
-  },
+  // the adapter points the assets directory at its build output
+  "assets": { "binding": "ASSETS" },
   "observability": { "enabled": true },
-  "services": [
-    // OpenNext revalidates by calling the worker itself; the name must match "name" above
-    { "binding": "WORKER_SELF_REFERENCE", "service": "gear-verse" },
-  ],
-  "r2_buckets": [
-    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "gear-verse-opennext-cache" },
-  ],
-  "d1_databases": [
-    // tag cache: lets revalidateTag/updateTag expire cached entries
-    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "gear-verse-tag-cache", "database_id": "3b96a854-27df-4fc7-aa5d-cb9c64befd45" },
-  ],
+  // This was the preview Worker before the cutover. It has no hostname now: the config serves `bun run dev` and
+  // `bun run preview`, and the live Worker deploys from wrangler.live.jsonc.
+  "workers_dev": false,
+  "preview_urls": false,
   "hyperdrive": [
-    // pools Neon connections near the database; query caching is off because `use cache` already caches reads
+    // pools Neon connections near the database. Local runs connect to DATABASE_URL instead, see AGENTS.md
     { "binding": "HYPERDRIVE", "id": "14c07771748e4601a0073d4108c5b149" },
   ],
-  "durable_objects": {
-    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }],
-  },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  "kv_namespaces": [
+    // the data cache's tag versions (src/server/cache.ts). Local runs emulate KV.
+    { "binding": "CACHE_TAGS", "id": "2a2dc9e2b36048f8ae9da954d72f2805" },
+  ],
 }

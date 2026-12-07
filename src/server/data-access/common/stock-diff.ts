@@ -36,15 +36,19 @@ export const getStockDiff = (removed: OrderLine[], added: OrderLine[]) => {
 };
 
 /**
- * How many units an edited line leaves on backorder: the units it held from
- * stock stay held, so a lower quantity drops backordered units first and a
- * higher one takes the extra from stock. A new line holds everything.
+ * How many units a line leaves on backorder after an admin's edit. The units it held from stock stay held, so a lower
+ * quantity drops backordered units first. Added units, and a new line, take what `stock` holds and backorder the
+ * rest: an admin can put an item on an order before it arrives.
  */
 export const backorderedAfterEdit = (
   previous: { quantity: number; backorderedQuantity: number } | undefined,
   quantity: number,
+  stock: number,
 ) => {
-  if (!previous) return 0;
-  const held = previous.quantity - previous.backorderedQuantity;
-  return Math.max(0, Math.min(previous.backorderedQuantity, quantity - held));
+  const ordered = previous?.quantity ?? 0;
+  const backordered = previous?.backorderedQuantity ?? 0;
+  const added = quantity - ordered;
+  if (added > 0) return backordered + Math.max(0, added - Math.max(stock, 0));
+  const held = ordered - backordered;
+  return Math.max(0, Math.min(backordered, quantity - held));
 };

@@ -1,4 +1,4 @@
-import type { GuideSlug } from "./guides";
+import type { GuideSlug } from "./guides.ts";
 
 /**
  * Slugs that carry curated SEO headings, buying context, and FAQs under

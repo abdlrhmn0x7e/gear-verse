@@ -1,15 +1,15 @@
-import { AppError } from "~/lib/errors/app-error";
-import type { DeleteCategoryInput } from "~/lib/schemas/contracts/admin/categories";
+import { AppError } from "#lib/errors/app-error.ts";
+import type { DeleteCategoryInput } from "#lib/schemas/contracts/admin/categories.ts";
 import {
   categoryTreeSchema,
   type CreateCategoryInput,
   type MinimalCategory,
   type UpdateCategoryInput,
-} from "~/lib/schemas/entities";
-import { generateSlug } from "~/lib/utils/slugs";
-import { tryCatch } from "~/lib/utils/try-catch";
-import { invalidateCategories } from "~/server/actions/cache";
-import { data } from "~/server/data-access";
+} from "#lib/schemas/entities/index.ts";
+import { generateSlug } from "#lib/utils/slugs.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
+import { invalidateCategories } from "#server/actions/cache.ts";
+import { data } from "#server/data-access/index.ts";
 import { arReviewedAfterSave } from "../helpers/arabic-review";
 
 const categoryCopy = {

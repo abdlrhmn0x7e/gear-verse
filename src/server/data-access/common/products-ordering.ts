@@ -1,5 +1,5 @@
 import { asc, desc, gt, lt, sql, type AnyColumn, type SQL } from "drizzle-orm";
-import { categoryProductPositions, products } from "~/server/db/schema";
+import { categoryProductPositions, products } from "#server/db/schema/index.ts";
 import { listedPriceSql } from "./purchasable";
 
 export type ProductsSortBy =

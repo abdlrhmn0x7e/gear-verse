@@ -1,12 +1,12 @@
-import * as Sentry from "@sentry/nextjs";
 import { Resend } from "resend";
-import { env } from "~/env";
-import { formatStreetLine } from "~/lib/address";
-import { formatCurrency } from "~/lib/utils/format-currency";
-import { humanizeString } from "~/lib/utils/humanize-string";
-import { data } from "~/server/data-access";
+import { ORDER_EMAIL_FROM, RESEND_API_KEY } from "$app/env/private";
+import { PUBLIC_APP_URL } from "$app/env/public";
+import { formatStreetLine } from "#lib/address.ts";
+import { formatCurrency } from "#lib/utils/format-currency.ts";
+import { humanizeString } from "#lib/utils/humanize-string.ts";
+import { data } from "#server/data-access/index.ts";
 
-const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
+const resend = RESEND_API_KEY ? new Resend(RESEND_API_KEY) : null;
 
 type OrderDetails = NonNullable<
   Awaited<ReturnType<typeof data.admin.orders.queries.findDetailsById>>
@@ -18,7 +18,7 @@ type OrderDetails = NonNullable<
  * failed order. Without Resend configured or any address saved, it sends nothing.
  */
 export async function sendOrderPlacedEmail(orderId: number) {
-  if (!resend || !env.ORDER_EMAIL_FROM) return;
+  if (!resend || !ORDER_EMAIL_FROM) return;
 
   try {
     const [to, order] = await Promise.all([
@@ -29,11 +29,11 @@ export async function sendOrderPlacedEmail(orderId: number) {
 
     const { subject, html, text } = renderOrderPlacedEmail(
       order,
-      env.NEXT_PUBLIC_APP_URL,
+      PUBLIC_APP_URL,
     );
     const { error } = await resend.emails.send(
       {
-        from: env.ORDER_EMAIL_FROM,
+        from: ORDER_EMAIL_FROM,
         to,
         subject,
         html,
@@ -47,7 +47,6 @@ export async function sendOrderPlacedEmail(orderId: number) {
     }
   } catch (error) {
     console.error(`Order #${orderId} email failed`, error);
-    Sentry.captureException(error, { extra: { orderId } });
   }
 }
 

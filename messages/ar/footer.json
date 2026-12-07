@@ -1,0 +1,17 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"footer_tagline": "منتجات تستاهل فلوسها، موجودة في مصر. ولو مش في التشكيلة، هنجيبهولك.",
+	"footer_shop": "تسوّق",
+	"footer_allProducts": "كل المنتجات",
+	"footer_help": "مساعدة",
+	"footer_guides": "دلائل الشراء",
+	"footer_requestItem": "اطلب منتج",
+	"footer_faq": "أسئلة شائعة",
+	"footer_myOrders": "طلباتي",
+	"footer_returns": "الاسترجاع والاسترداد",
+	"footer_contact": "كلّمنا",
+	"footer_chatOnWhatsApp": "كلّمنا على واتساب",
+	"footer_waysToPay": "طرق الدفع",
+	"footer_paymentNote": "الدفع عند الاستلام متاح. مصاريف الشحن على حسب مكانك، وهنأكدها معاك.",
+	"footer_copyright": "© {#year/} {#brand}Gear Verse{/brand}. كل الحقوق محفوظة."
+}

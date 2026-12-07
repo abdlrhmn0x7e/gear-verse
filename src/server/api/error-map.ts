@@ -1,9 +1,9 @@
 import { TRPCError } from "@trpc/server";
-import { env } from "~/env";
-import { isAppError } from "~/lib/errors/app-error";
+import { dev } from "$app/env";
+import { isAppError } from "#lib/errors/app-error.ts";
 
 export function errorMap(error: unknown) {
-  if (env.NODE_ENV === "development") {
+  if (dev) {
     console.error("ERROR: ", error);
   }
 

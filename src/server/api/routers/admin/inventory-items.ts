@@ -1,8 +1,8 @@
-import { tryCatch } from "~/lib/utils/try-catch";
-import { createTRPCRouter, adminProcedure } from "~/server/api/init";
+import { tryCatch } from "#lib/utils/try-catch.ts";
+import { createTRPCRouter, adminProcedure } from "#server/api/init.ts";
 import { errorMap } from "../../error-map";
-import { inventoryItemsGetPageInputSchema } from "~/lib/schemas/contracts/admin/inventory-items";
-import { updateManyInventoryItemsInputSchema } from "~/lib/schemas/entities/inventory-item";
+import { inventoryItemsGetPageInputSchema } from "#lib/schemas/contracts/admin/inventory-items.ts";
+import { updateManyInventoryItemsInputSchema } from "#lib/schemas/entities/inventory-item.ts";
 
 export const inventoryItemsRouter = createTRPCRouter({
   /**

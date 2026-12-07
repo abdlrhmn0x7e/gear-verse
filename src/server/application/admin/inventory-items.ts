@@ -1,10 +1,10 @@
-import type { InventoryItemsGetPageInput } from "~/lib/schemas/contracts/admin/inventory-items";
-import { data } from "~/server/data-access";
+import type { InventoryItemsGetPageInput } from "#lib/schemas/contracts/admin/inventory-items.ts";
+import { data } from "#server/data-access/index.ts";
 import { paginate } from "../helpers/pagination";
-import { tryCatch } from "~/lib/utils/try-catch";
-import { AppError } from "~/lib/errors/app-error";
-import type { UpdateManyInventoryItemsInput } from "~/lib/schemas/entities/inventory-item";
-import { invalidateProducts } from "~/server/actions/cache";
+import { tryCatch } from "#lib/utils/try-catch.ts";
+import { AppError } from "#lib/errors/app-error.ts";
+import type { UpdateManyInventoryItemsInput } from "#lib/schemas/entities/inventory-item.ts";
+import { invalidateProducts } from "#server/actions/cache.ts";
 
 export const _inventoryItems = {
   queries: {

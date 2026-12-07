@@ -2,11 +2,11 @@ import z from "zod";
 import {
   categoryEntitySchema,
   updateCategoryInputSchema,
-} from "~/lib/schemas/entities/category";
-import { createTRPCRouter, adminProcedure } from "~/server/api/init";
+} from "#lib/schemas/entities/category.ts";
+import { createTRPCRouter, adminProcedure } from "#server/api/init.ts";
 import { errorMap } from "../../error-map";
-import { tryCatch } from "~/lib/utils/try-catch";
-import { deleteCategoryInputSchema } from "~/lib/schemas/contracts/admin/categories";
+import { tryCatch } from "#lib/utils/try-catch.ts";
+import { deleteCategoryInputSchema } from "#lib/schemas/contracts/admin/categories.ts";
 
 export const categoriesRouter = createTRPCRouter({
   /**

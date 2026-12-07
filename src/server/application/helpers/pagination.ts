@@ -1,7 +1,7 @@
-import { AppError } from "~/lib/errors/app-error";
-import type { Pagination } from "~/lib/schemas/contracts/pagination";
-import { base64DecodeNumber, base64EncodeNumber } from "~/lib/utils/base64";
-import { tryCatch } from "~/lib/utils/try-catch";
+import { AppError } from "#lib/errors/app-error.ts";
+import type { Pagination } from "#lib/schemas/contracts/pagination.ts";
+import { base64DecodeNumber, base64EncodeNumber } from "#lib/utils/base64.ts";
+import { tryCatch } from "#lib/utils/try-catch.ts";
 
 export async function paginate<
   T extends Record<string, unknown> & { id: number },

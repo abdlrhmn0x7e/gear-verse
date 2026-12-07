@@ -48,3 +48,11 @@ yarn-error.log*
 /.open-next
 /.wrangler
 .dev.vars*
+
+# sveltekit
+/.svelte-kit
+worker-configuration.d.ts
+vite.config.ts.timestamp-*
+# paraglide
+src/lib/paraglide
+project.inlang/cache/

@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // The live Worker at gearverse-eg.com. Deploy it only with `bun run deploy:live`, which builds for the live origin.
+  // Its secrets were set for the Next.js app and carry over. It must never get a NOINDEX secret.
+  "name": "gear-verse",
+  // the adapter's output, named here because this file replaces the config the build generates from wrangler.jsonc
+  "main": ".svelte-kit/cloudflare/worker/index.js",
+  "no_bundle": true,
+  "rules": [{ "type": "ESModule", "globs": ["**/*.js", "**/*.mjs"] }],
+  "upload_source_maps": true,
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "binding": "ASSETS", "directory": ".svelte-kit/cloudflare/client" },
+  "observability": { "enabled": true },
+  "routes": [
+    { "pattern": "gearverse-eg.com", "custom_domain": true },
+    // www has a DNS record of its own and a zone redirect that answers https only. This route catches the rest
+    // (http://www ended in a 522), and src/hooks.server.ts sends it to the apex.
+    { "pattern": "www.gearverse-eg.com/*", "zone_name": "gearverse-eg.com" },
+  ],
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "14c07771748e4601a0073d4108c5b149" }],
+  "kv_namespaces": [{ "binding": "CACHE_TAGS", "id": "2a2dc9e2b36048f8ae9da954d72f2805" }],
+  // The Next.js Worker's Durable Object, already applied. Listing it unchanged, with the class still exported
+  // (scripts/next-cache-stub.js), means this deploy changes no Durable Object, so `wrangler rollback` can return to
+  // the Next.js version. Cloudflare refuses a rollback across a deleted class.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+}
