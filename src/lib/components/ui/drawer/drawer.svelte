@@ -8,11 +8,16 @@
     open = $bindable(),
     swipeDirection = "down",
     onOpenChange,
+    physics,
     ...restProps
   }: Omit<ComponentProps<typeof DrawerPrimitive>, "side"> & {
     /** The edge it leaves through, as legacy named it. Left and right are LTR terms, so RTL mirrors them. */
     swipeDirection?: SwipeDirection;
   } = $props();
+
+  // The library's spring is fitted to iOS sheets (0.34 s), which reads as slow for an admin panel opened all day.
+  // 0.24 s settles in about 250 ms instead of 360 ms. Still critically damped, so it never overshoots.
+  const RESPONSE = 0.24;
 
   const sides = {
     down: "bottom",
@@ -38,5 +43,6 @@
   bind:open
   side={sides[swipeDirection]}
   onOpenChange={handleOpenChange}
+  physics={{ response: RESPONSE, ...physics }}
   {...restProps}
 />
