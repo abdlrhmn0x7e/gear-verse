@@ -647,9 +647,8 @@ It renders a `<form id={id}>` with no button, so the submit button can sit anywh
 `form={id}`. `onSubmit` receives the parsed `CreateAddressInput` (the phone in E.164). A pin dropped on the map fills
 the empty fields from the reverse geocode and leaves typed ones alone.
 
-The admin's add-address dialog (`legacy/src/app/admin/_components/dialogs/add-address.tsx`, not yet ported) used the
-legacy form. Port it onto `AddressForm`: give it its own `id`, put the submit button in `FormDrawer`'s footer with
-`form={id}`, and call `admin.addresses` from `onSubmit`. Its copy comes from Paraglide, so on `/admin` it renders in
+The admin's add-address dialog (`#lib/components/admin/orders/add-address-dialog.svelte`) uses `AddressForm` with its
+own `id` and calls `admin.addresses` from `onSubmit`. Its copy comes from Paraglide, so on `/admin` it renders in
 English. It pulls in libphonenumber's metadata (about 30 KB gzipped) through the phone schema, as legacy did.
 
 First-load JavaScript is about 148 KB gzipped over `/returns` for `/checkout` (the address form with libphonenumber,

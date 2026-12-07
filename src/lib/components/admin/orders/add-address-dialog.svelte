@@ -2,12 +2,12 @@
   import PlusIcon from "~icons/lucide/plus";
   import { createMutation, useQueryClient } from "@tanstack/svelte-query";
   import Spinner from "#lib/components/admin/spinner.svelte";
+  import AddressForm from "#lib/components/forms/address-form.svelte";
   import { Button } from "#lib/components/ui/button/index.ts";
   import * as Dialog from "#lib/components/ui/dialog/index.ts";
   import { toast } from "#lib/components/ui/toast/index.ts";
   import type { CreateAddressInput } from "#lib/schemas/entities/address.ts";
   import { trpc } from "#lib/trpc.ts";
-  import AddressForm from "./address-form.svelte";
 
   /** Adds an address to a customer's book, for the order being written. */
   let { userId, open = $bindable(false) }: { userId: number; open?: boolean } =
@@ -41,7 +41,7 @@
     <Dialog.Body class="-mx-6 -my-1 min-h-0 overflow-y-auto px-6 py-1">
       {#if open}
         <AddressForm
-          {formId}
+          id={formId}
           onSubmit={(values) => create.mutate({ userId, ...values })}
         />
       {/if}
