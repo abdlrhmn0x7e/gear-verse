@@ -213,6 +213,9 @@
       return rows;
     },
     getRowId: (row) => String(row.id),
+    // the server pages the list as it scrolls; every loaded row shows
+    manualPagination: true,
+    manualSorting: true,
   });
 </script>
 
@@ -221,7 +224,7 @@
   <Button
     variant="link"
     class="h-auto p-0"
-    href={params.href({ orderId: order.id })}
+    href={params.href({ orderId: order.id, editId: null, create: null })}
     onclick={(event: MouseEvent) => event.stopPropagation()}
   >
     # {order.id}
@@ -269,7 +272,11 @@
       id={order.id}
       phoneNumber={order.phoneNumber}
       addressLine={formatAddressLine(order.addressParts)}
-      editHref={params.href({ orderId: order.id, editId: order.id })}
+      editHref={params.href({
+        orderId: order.id,
+        editId: order.id,
+        create: null,
+      })}
       onDelete={() => confirmDelete(order.id)}
     />
   </div>
