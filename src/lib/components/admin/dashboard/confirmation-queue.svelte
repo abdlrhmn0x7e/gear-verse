@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { invalidateAll } from "$app/navigation";
   import CircleCheckIcon from "~icons/lucide/circle-check";
   import ClockIcon from "~icons/lucide/clock";
   import PhoneIcon from "~icons/lucide/phone";
@@ -9,12 +10,12 @@
     isOverdue,
     telLink,
   } from "#lib/admin/dashboard/format.ts";
+  import NextStatusButton from "#lib/components/admin/orders/next-status-button.svelte";
   import WhatsappActions from "#lib/components/admin/whatsapp-actions.svelte";
   import { Badge } from "#lib/components/ui/badge/index.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
   import { cn } from "#lib/utils/cn.ts";
   import type { Dashboard } from "./kpi-cards.svelte";
-  import NextStatusButton from "./next-status-button.svelte";
   import Panel from "./panel.svelte";
   import PanelEmpty from "./panel-empty.svelte";
 
@@ -123,7 +124,7 @@
                 </Button>
               {/if}
               <WhatsappActions confirmation={order} />
-              <NextStatusButton {order} />
+              <NextStatusButton {order} onUpdated={invalidateAll} />
             </div>
           </div>
         </li>

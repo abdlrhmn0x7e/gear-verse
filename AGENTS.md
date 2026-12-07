@@ -666,7 +666,8 @@ dialogs load when first opened.
 - `NextStatusButton` (`next-status-button.svelte`): `order: { id, status, trackingNumber? }`. Moves the order one step
   along `nextOrderStatus` ("Mark contacted", "Confirm", "Ship", "Deliver") and renders nothing for a final status. Ship
   asks for the Aramex tracking number first. It toasts, calls `refreshOrderViews`, and stops the click from reaching a
-  clickable row.
+  clickable row. `onUpdated()` runs after the save, for a page that renders the order from load data (the dashboard
+  passes `invalidateAll`).
 - `OrderDrawer` (`order-drawer.svelte`): `orderId` and `editId` (numbers or null; it is open while either is set),
   `onClose()`, `onEdit(id)` and `onEditClose()`. It loads the order itself and holds its own delete dialog and lazy
   edit and rename drawers, so a page only keeps the ids, in the URL or in state:
@@ -701,8 +702,9 @@ dialogs load when first opened.
 
 - `/admin` renders every panel on the server from one load that calls `app.admin.dashboard.queries.*`. The range is
   `?range=today|7d|30d` (7d when absent) and the switch navigates (`queryState(dashboardQuery, { shallow: false })`),
-  so the load runs again and Back and Forward restore it. The page imports no tRPC client up front: the status button
-  and the review delete import it on click and call `invalidateAll()` after a write.
+  so the load runs again and Back and Forward restore it. The confirmation queue uses the orders section's
+  `NextStatusButton` with `onUpdated={invalidateAll}`. The review delete imports the tRPC client on click and calls
+  `invalidateAll()` after the write.
 - `#lib/admin/dashboard/format.ts` holds legacy's formatters and labels. Each names its locale and time zone, so the
   Worker in UTC and a browser anywhere render the same text. Bucket keys come from the server on Cairo's clock and are
   read back as UTC. The load passes `now`, so order ages match between server and browser.

@@ -19,12 +19,15 @@
    */
   let {
     order,
+    onUpdated,
   }: {
     order: {
       id: number;
       status: OrderStatusValue;
       trackingNumber?: string | null;
     };
+    /** after the status is saved, for a page that renders the order from load data and must reload it */
+    onUpdated?: () => void;
   } = $props();
 
   const queryClient = useQueryClient();
@@ -39,6 +42,7 @@
         `Order #${order.id} is now ${orderStatusMap[input.status!].label.toLowerCase()}`,
       );
       void refreshOrderViews(queryClient);
+      onUpdated?.();
     },
     onError: (error) =>
       toast.error(
