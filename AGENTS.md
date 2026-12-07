@@ -47,6 +47,9 @@ you are about to use. The differences that matter most here:
 - Never run `wrangler deploy`. The lead deploys the preview at https://preview.gearverse-eg.com (Worker
   `gear-verse-svelte`, live database, `NOINDEX` secret set) with
   `PUBLIC_APP_URL=https://preview.gearverse-eg.com bun run build && ./node_modules/.bin/wrangler deploy`.
+- Never run `bun run deploy:live`. It builds for https://gearverse-eg.com and deploys the live Worker `gear-verse`
+  from `wrangler.live.jsonc`. The lead runs it, and only when the owner says to. A build made for one origin must not
+  be deployed to the other: each deploy command builds first.
 - Code style stays as the existing TypeScript has it: double quotes, two spaces, Prettier defaults.
 
 ## Commands
@@ -346,6 +349,9 @@ and press Space to drop it or Escape to cancel. Screen readers hear each move.
   receives it as `handle` and renders it with `{@render handle?.()}`.
 - `getLabel(item)`: what screen readers call the item. `aria-label` names the list.
 - `class`, `itemClass` and `handleClass` style the list, each item and the grip.
+- `preview`: drag a copy above the page, so an item can leave a scrolling container. `onDragOutside(item, point)` and
+  `onDropOutside(item, point)` hear a drag that leaves the list; return `true` from the drop when the item went
+  somewhere, so it doesn't fly back.
 
 ```svelte
 <Sortable bind:items={media} getKey={(m) => m.mediaId} getLabel={(m) => `Image ${m.mediaId}`} orientation="grid" aria-label="Product media" class="flex flex-wrap gap-2">
@@ -741,12 +747,14 @@ dialogs load when first opened.
 ## Admin categories, attributes and settings
 
 - `/admin/categories` keeps the category tree on the left and the selected category's details, attributes and products
-  on the right. Categories store no sibling order (the data layer sorts children by name), so a tree move sends only
-  `categories.mutations.update({ id, parent_id })`, and a move within the same parent sends nothing. The tree's drag
-  is `createTreeReorder` from `@ui-sdk/core` in `category-tree.ts`: drag a grip, or focus it, press Space, use Up and
-  Down to move and Left and Right to lift or nest, and Space to drop.
-- A category's products reorder with `Sortable` (`products.mutations.reorderCategory`); "Move to" on a product card
-  replaces legacy's drag of a product onto the tree (`products.mutations.editDeep({ id, data: { categoryId } })`).
+  on the right. Categories store no sibling order (the data layer sorts children by name), so a move sends only
+  `categories.mutations.update({ id, parent_id })`. Each tree row is a drop target (`category-drop.svelte.ts`): a
+  category dropped on a row becomes its sub-category, and a "Move to the root" zone shows while a category that has a
+  parent is dragged. A drop inside itself or its own sub-categories is refused with a toast. With the keyboard: Space
+  picks a category up, Up and Down choose where it goes, Space drops it and Escape cancels.
+- A category's products reorder with `Sortable` (`products.mutations.reorderCategory`). A product dragged onto a tree
+  row, or sent there with "Move to" on its card, changes category
+  (`products.mutations.editDeep({ id, data: { categoryId } })`). Moves show at once and are undone if the save fails.
 - One `category-drawer.svelte` serves add, add-under and edit, and one `ConfirmDialog` serves delete. The parent
   picker in `category-form.svelte` is a select over the flattened tree.
 - `/admin/attributes` renders a server-sent spinner and loads `attributes-canvas.svelte` (Svelte Flow and its CSS)
