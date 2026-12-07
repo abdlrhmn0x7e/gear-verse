@@ -54,6 +54,8 @@
   let container = $state<HTMLDivElement | null>(null);
   let map = $state<MapLibreMap | null>(null);
   let marker: Marker | null = null;
+  // the style the map has, so a theme change swaps it and opening doesn't load it twice
+  let appliedStyle = "";
 
   $effect(() => {
     if (!container || failed) return;
@@ -70,7 +72,7 @@
     try {
       instance = new MapLibreMap({
         container,
-        style: untrack(() => style),
+        style: (appliedStyle = untrack(() => style)),
         center: toLngLat(center),
         zoom,
         attributionControl: { compact: true },
@@ -109,7 +111,11 @@
   });
 
   $effect(() => {
-    map?.setStyle(style);
+    const next = style;
+    const current = untrack(() => map);
+    if (!current || next === appliedStyle) return;
+    appliedStyle = next;
+    current.setStyle(next);
   });
 
   $effect(() => {
