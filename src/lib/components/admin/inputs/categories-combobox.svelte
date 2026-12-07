@@ -157,6 +157,7 @@
       </Command.Root>
       <Command.Footer>
         <Button
+          variant="ghost"
           onclick={() => {
             open = false;
             addLoaded = adding = true;

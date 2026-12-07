@@ -163,9 +163,7 @@
   }
   swipeDirection={mobile.current ? "down" : "right"}
 >
-  <Drawer.Content
-    class="data-[swipe-direction=down]:h-[85svh] data-[swipe-direction=down]:max-h-[85svh] data-[swipe-direction=right]:sm:max-w-2xl"
-  >
+  <Drawer.Content>
     {#if !current}
       {@render skeleton()}
     {:else if !current.product || !view}
@@ -190,7 +188,7 @@
       {@const { product, stats, reviews, categoryPath } = current}
       {@const storePath = `/products/${current.slug}`}
       <Drawer.Header
-        class="flex-row items-start gap-4 text-start group-data-[swipe-direction=down]/drawer-content:text-start"
+        class="flex-row items-start gap-4 text-start group-data-[side=bottom]/drawer-content:text-start"
       >
         <div class="flex min-w-0 flex-1 flex-col gap-2">
           <div class="flex flex-wrap items-center gap-2">
@@ -294,7 +292,7 @@
               "All time, leaving out cancelled and refunded orders",
             )}
           </div>
-          <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <dl class="grid grid-cols-2 gap-3">
             {@render stat("Units sold", stats.unitsSold.toLocaleString())}
             {@render stat("Revenue", formatCurrency(stats.revenue, "en"))}
             {@render stat("Orders", stats.orders.toLocaleString())}

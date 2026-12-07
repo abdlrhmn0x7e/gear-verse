@@ -130,13 +130,14 @@
   };
 </script>
 
-<!-- zod gives the messages, and a link may be typed without https:// -->
+<!-- zod gives the messages, and a link may be typed without https://. `contents`: the sections lay out in the page's
+     column, so the save bar, ordered last, sticks to the bottom of the whole page and not to the end of this form. -->
 <form
   id={formId}
   method="POST"
   novalidate
   use:enhance
-  class="flex flex-col gap-10"
+  class="contents"
 >
   {#if !settings.ready}
     <Alert.Root>
@@ -319,5 +320,6 @@
     saving={save.isPending}
     canSave={settings.ready}
     onDiscard={() => form.reset({ data: saved, newState: saved })}
+    class="order-last"
   />
 </form>

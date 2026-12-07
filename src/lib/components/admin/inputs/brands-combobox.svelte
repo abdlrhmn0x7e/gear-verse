@@ -117,7 +117,7 @@
         </Command.List>
       </Command.Root>
       <Command.Footer>
-        <AddBrandDrawer />
+        <AddBrandDrawer variant="ghost" />
       </Command.Footer>
     </Popover.Content>
   </Popover.Root>

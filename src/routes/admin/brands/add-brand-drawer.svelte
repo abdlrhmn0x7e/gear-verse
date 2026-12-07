@@ -10,6 +10,9 @@
   import { trpc } from "#lib/trpc.ts";
   import BrandForm from "./brand-form.svelte";
 
+  /** `ghost` inside a combobox footer, where the trigger is one more row of the list. */
+  let { variant = "default" }: { variant?: "default" | "ghost" } = $props();
+
   const queryClient = useQueryClient();
   const formId = $props.id();
   let open = $state(false);
@@ -38,7 +41,7 @@
   submitting={create.isPending}
 >
   {#snippet trigger()}
-    <Drawer.Trigger class={buttonVariants()}>
+    <Drawer.Trigger class={buttonVariants({ variant })}>
       <PlusIcon data-icon="inline-start" />
       Add Brand
     </Drawer.Trigger>
