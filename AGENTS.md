@@ -696,3 +696,19 @@ dialogs load when first opened.
 - First load is about 286 KB gzipped, 125 KB of it over the admin layouts (brands is 159 KB, users 175 KB). On demand,
   gzipped and over the page: the order drawer 49 KB, the create drawer 118 KB, the edit drawer 120 KB, the rename drawer
   51 KB, the delete dialog 2 KB.
+
+## Admin dashboard and inventory
+
+- `/admin` renders every panel on the server from one load that calls `app.admin.dashboard.queries.*`. The range is
+  `?range=today|7d|30d` (7d when absent) and the switch navigates (`queryState(dashboardQuery, { shallow: false })`),
+  so the load runs again and Back and Forward restore it. The page imports no tRPC client up front: the status button
+  and the review delete import it on click and call `invalidateAll()` after a write.
+- `#lib/admin/dashboard/format.ts` holds legacy's formatters and labels. Each names its locale and time zone, so the
+  Worker in UTC and a browser anywhere render the same text. Bucket keys come from the server on Cairo's clock and are
+  read back as UTC. The load passes `now`, so order ages match between server and browser.
+- The panels are in `src/lib/components/admin/dashboard`. Charts are plain markup: `bars.svelte` draws bars as divs,
+  and the chart's bars are buttons with a tooltip each.
+- `/admin/inventory` keeps typed stock in a `SvelteMap` by item id, so a search or the next page keeps edits to rows
+  still loaded. Empty is `null` at the input (Svelte's number binding clears a half-typed "-" when it reads back
+  `undefined`). A save validates every loaded row with `updateManyInventoryItemsInputSchema` and sends only the rows
+  whose quantity changed.
