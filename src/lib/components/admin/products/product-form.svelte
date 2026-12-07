@@ -128,7 +128,7 @@
         </Field.Field>
 
         <ProductMediaField
-          bind:media={form.values.media}
+          bind:media={() => form.values.media, (media) => (form.values.media = media)}
           error={form.error("media", true)}
         />
       </Card.Content>

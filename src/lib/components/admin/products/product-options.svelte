@@ -80,7 +80,7 @@
 {:else}
   <div class="space-y-3">
     <Sortable
-      bind:items={form.values.options}
+      bind:items={() => form.values.options, (options) => (form.values.options = options)}
       getKey={(o) => o.id}
       getLabel={(o) => o.name || "Untitled option"}
       handle
