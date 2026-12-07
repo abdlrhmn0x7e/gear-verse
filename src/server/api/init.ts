@@ -2,6 +2,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
+import { dev } from "$app/env";
 import { getRequestEvent } from "$app/server";
 
 import { getSession } from "../auth";
@@ -35,6 +36,9 @@ export function createTRPCContext() {
 
 const t = initTRPC.context<typeof createTRPCContext>().create({
   transformer: superjson,
+  // tRPC's own default reads NODE_ENV, which a Worker without that variable leaves unset, and then every error
+  // response carries the server's stack trace
+  isDev: dev,
   errorFormatter({ shape, error }) {
     return {
       ...shape,
