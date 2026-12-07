@@ -117,7 +117,9 @@
     />
   {/snippet}
 
-  <div class="fixed inset-x-0 top-0 z-50 border-b bg-primary/80 px-2 py-2 sm:hidden">
+  <div
+    class="fixed inset-x-0 top-0 z-50 border-b bg-primary/80 px-2 py-2 sm:hidden"
+  >
     <div class="flex items-center justify-center gap-2">
       <TriangleAlertIcon class="size-4 shrink-0 text-primary-foreground" />
       <p class="text-sm text-primary-foreground">
@@ -127,7 +129,13 @@
   </div>
 
   {#key formKey}
-    <ProductForm {form} onValid={(data) => createProduct.mutate(data)} />
+    <ProductForm
+      {form}
+      onValid={(data) => {
+        // Enter in a field submits again while the create is in flight, which would make the product twice
+        if (!createProduct.isPending) createProduct.mutate(data);
+      }}
+    />
   {/key}
 
   <!-- a new product always has something to create, a restored draft included -->

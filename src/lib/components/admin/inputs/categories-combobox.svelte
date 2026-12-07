@@ -1,10 +1,12 @@
 <script lang="ts">
   import ChevronRightIcon from "~icons/lucide/chevron-right";
+  import PlusIcon from "~icons/lucide/plus";
   import TagIcon from "~icons/lucide/tag";
   import XCircleIcon from "~icons/lucide/x-circle";
   import { createQuery } from "@tanstack/svelte-query";
   import { flatCategories } from "#lib/admin/products/flat-categories.ts";
   import Spinner from "#lib/components/spinner.svelte";
+  import { Button } from "#lib/components/ui/button/index.ts";
   import * as Collapsible from "#lib/components/ui/collapsible/index.ts";
   import * as Command from "#lib/components/ui/command/index.ts";
   import * as Popover from "#lib/components/ui/popover/index.ts";
@@ -15,7 +17,8 @@
   /**
    * Picks one category from the admin's category tree, shown as its path ("Audio › IEMs"). `value` is the category
    * id, 0 or null for none. A parent opens on the chosen sub-category. Reads `admin.categories.findAll`, under the
-   * query key `["admin", "categories", "findAll"]`.
+   * query key `["admin", "categories", "findAll"]`. The footer adds a category in the categories page's drawer, loaded
+   * on the first press.
    */
   let {
     value = $bindable(),
@@ -31,13 +34,18 @@
   } = $props();
 
   let open = $state(false);
+  let adding = $state(false);
+  // stays mounted once loaded, so the drawer can animate out
+  let addLoaded = $state(false);
 
   const categories = createQuery(() => ({
     queryKey: ["admin", "categories", "findAll"],
     queryFn: () => trpc.admin.categories.queries.findAll.query(),
   }));
   const current = $derived(
-    value ? flatCategories(categories.data ?? []).find((c) => c.id === value) : undefined,
+    value
+      ? flatCategories(categories.data ?? []).find((c) => c.id === value)
+      : undefined,
   );
 
   function pick(id: number) {
@@ -45,9 +53,14 @@
     onValueChange?.(id);
   }
 
-  const hasDescendant = (category: CategoryTree, id: number | null | undefined): boolean =>
+  const hasDescendant = (
+    category: CategoryTree,
+    id: number | null | undefined,
+  ): boolean =>
     !!id &&
-    (category.children ?? []).some((child) => child.id === id || hasDescendant(child, id));
+    (category.children ?? []).some(
+      (child) => child.id === id || hasDescendant(child, id),
+    );
 </script>
 
 {#snippet item(category: CategoryTree)}
@@ -100,9 +113,16 @@
   <Popover.Root bind:open>
     <Popover.Trigger>
       {#snippet child({ props })}
-        <Command.Trigger {...props} {...restProps} aria-expanded={open} class={className}>
+        <Command.Trigger
+          {...props}
+          {...restProps}
+          aria-expanded={open}
+          class={className}
+        >
           {#if value}
-            <div class="flex min-w-0 items-center justify-start overflow-hidden">
+            <div
+              class="flex min-w-0 items-center justify-start overflow-hidden"
+            >
               {#each current?.path ?? [] as step, index (index)}
                 {@const Icon = iconsMap.get(step.icon)}
                 <div class="flex min-w-0 items-center justify-start">
@@ -116,7 +136,9 @@
             </div>
           {:else}
             <TagIcon class="text-muted-foreground" />
-            <span class="truncate text-muted-foreground">Select a category</span>
+            <span class="truncate text-muted-foreground">
+              Select a category
+            </span>
           {/if}
         </Command.Trigger>
       {/snippet}
@@ -133,6 +155,22 @@
           </Command.Group>
         </Command.List>
       </Command.Root>
+      <Command.Footer>
+        <Button
+          onclick={() => {
+            open = false;
+            addLoaded = adding = true;
+          }}
+        >
+          <PlusIcon data-icon="inline-start" />
+          Add Category
+        </Button>
+      </Command.Footer>
     </Popover.Content>
   </Popover.Root>
+  {#if addLoaded}
+    {#await import("../../../../routes/admin/categories/category-drawer.svelte") then { default: CategoryDrawer }}
+      <CategoryDrawer bind:open={adding} mode="add" tree={categories.data} />
+    {/await}
+  {/if}
 {/if}

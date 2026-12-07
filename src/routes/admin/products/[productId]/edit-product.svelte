@@ -40,6 +40,8 @@
   }));
 
   function save(parsed: ProductFormOutput) {
+    // Enter in a field submits again while a save is in flight
+    if (updateProduct.isPending) return;
     updateProduct.mutate(
       editProductInput(
         product.id,

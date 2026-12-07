@@ -228,7 +228,7 @@
   </div>
 
   {#if parents}
-    <!-- shortcut: a select over the flattened tree; switch to the admin products port's categories combobox once merged -->
+    <!-- a select, not the products form's categories combobox: a parent is optional, and the combobox has no "None" -->
     <Form.Field {form} name="parent_id">
       <Form.Control>
         {#snippet children({ props })}
