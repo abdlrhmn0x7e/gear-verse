@@ -4,7 +4,20 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 import Icons from "unplugin-icons/vite";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+/**
+ * The map's web worker runs in the browser only. The server build's copy would be uploaded as a Worker module, and
+ * Wrangler rejects it because its source map comment points at a file that isn't there.
+ */
+const dropServerMapWorker: Plugin = {
+  name: "drop-server-map-worker",
+  generateBundle(_, bundle) {
+    if (this.environment.name !== "ssr") return;
+    for (const name in bundle)
+      if (name.includes("maplibre-gl-worker")) delete bundle[name];
+  },
+};
 
 /**
  * Compiles an Iconify icon into a Svelte component that renders a plain <svg>, so icons ship no runtime and only the
@@ -61,5 +74,6 @@ export default defineConfig(({ command }) => ({
       // "/ar", not "/ar/", as the Next.js app linked and canonicalized it
       trailingSlash: "never",
     }),
+    dropServerMapWorker,
   ],
 }));
