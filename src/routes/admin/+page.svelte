@@ -28,13 +28,18 @@
   );
 </script>
 
+{#snippet rangeSwitch()}
+  <RangeSwitch
+    range={params.range}
+    onChange={(range) => params.set({ range })}
+  />
+{/snippet}
+
 <PageLayout title="Dashboard" description={greeting} contentWidth="full">
   {#snippet actions()}
-    <!-- the action row doesn't wrap, so on a phone the buttons keep their icons and hand their labels to screen readers -->
-    <RangeSwitch
-      range={params.range}
-      onChange={(range) => params.set({ range })}
-    />
+    <!-- the header row doesn't wrap: on a phone the switch moves above the panels and the buttons keep their icons,
+         handing their labels to screen readers -->
+    <div class="max-sm:hidden">{@render rangeSwitch()}</div>
     <!-- the orders page opens its create-order drawer for ?create=true -->
     <Button
       variant="outline"
@@ -49,6 +54,8 @@
       <span class="max-sm:sr-only">Add product</span>
     </Button>
   {/snippet}
+
+  <div class="-mt-2 sm:hidden">{@render rangeSwitch()}</div>
 
   <!-- Panels in a row stretch to the tallest one, so no row leaves a hole under a short card. Two columns give the
        queue a full row with stock and reviews paired under it; four columns only once the queue's half is wide enough
