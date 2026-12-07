@@ -8,15 +8,17 @@
   // the adapter points the assets directory at its build output
   "assets": { "binding": "ASSETS" },
   "observability": { "enabled": true },
-  "workers_dev": true,
-  "preview_urls": true,
+  // until cutover this Worker is the preview, on its own hostname: a workers.dev host has no /cdn-cgi/image/ and
+  // the Workers cache keeps nothing there. Its NOINDEX secret keeps it out of search results.
+  "routes": [{ "pattern": "preview.gearverse-eg.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
   "hyperdrive": [
     // pools Neon connections near the database. Local runs connect to DATABASE_URL instead, see AGENTS.md
     { "binding": "HYPERDRIVE", "id": "14c07771748e4601a0073d4108c5b149" },
   ],
   "kv_namespaces": [
-    // the data cache's tag versions (src/server/cache.ts). Placeholder id: create the real namespace with
-    // `wrangler kv namespace create CACHE_TAGS` before the first deploy and put its id here. Local runs emulate KV with any id.
-    { "binding": "CACHE_TAGS", "id": "00000000000000000000000000000000" },
+    // the data cache's tag versions (src/server/cache.ts). Local runs emulate KV.
+    { "binding": "CACHE_TAGS", "id": "2a2dc9e2b36048f8ae9da954d72f2805" },
   ],
 }

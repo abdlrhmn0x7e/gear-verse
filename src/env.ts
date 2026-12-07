@@ -33,6 +33,9 @@ export const variables = defineEnvVars({
     schema: schema(z.string().optional()),
   },
 
+  // set on a preview deployment, so a copy of the store never reaches search results
+  NOINDEX: { schema: schema(z.string().optional()) },
+
   // static, like Next's NEXT_PUBLIC_ variables: inlined at build time
   PUBLIC_APP_URL: { public: true, static: true, schema: schema(z.url()) },
 });

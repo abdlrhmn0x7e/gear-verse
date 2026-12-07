@@ -44,7 +44,9 @@ you are about to use. The differences that matter most here:
   request, upload a file, or run an admin mutation. Check that those forms open and validate, and stop there.
 - Never render a component inside `<svelte:head>`. In dev, Svelte loses its render context after one, and the next
   head element throws. Use plain elements, snippets, or a function with `{@html}` such as `jsonLdScript`.
-- Never run `wrangler deploy`.
+- Never run `wrangler deploy`. The lead deploys the preview at https://preview.gearverse-eg.com (Worker
+  `gear-verse-svelte`, live database, `NOINDEX` secret set) with
+  `PUBLIC_APP_URL=https://preview.gearverse-eg.com bun run build && ./node_modules/.bin/wrangler deploy`.
 - Code style stays as the existing TypeScript has it: double quotes, two spaces, Prettier defaults.
 
 ## Commands

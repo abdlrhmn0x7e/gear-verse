@@ -1,5 +1,6 @@
 import { error, redirect } from "@sveltejs/kit";
 import { sequence, type Handle } from "@sveltejs/kit/hooks";
+import { NOINDEX } from "$app/env/private";
 import { getTextDirection } from "#lib/paraglide/runtime.js";
 import { paraglideMiddleware } from "#lib/paraglide/server.js";
 import { isFacetedSearch, isListingPath } from "#lib/seo/faceted.ts";
@@ -11,6 +12,13 @@ const handleRedirects: Handle = ({ event, resolve }) => {
     redirect(308, (pathname.slice(3) || "/") + search);
   }
   return resolve(event);
+};
+
+/** A preview deployment sets NOINDEX, and then nothing it serves may be indexed or followed. */
+const handleNoindex: Handle = async ({ event, resolve }) => {
+  const response = await resolve(event);
+  if (NOINDEX) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
 };
 
 /**
@@ -82,6 +90,7 @@ const handleParaglide: Handle = ({ event, resolve }) =>
   );
 
 export const handle = sequence(
+  handleNoindex,
   handleRedirects,
   handleAuthRateLimit,
   handleAdminGuard,
