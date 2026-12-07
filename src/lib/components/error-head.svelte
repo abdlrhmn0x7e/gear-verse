@@ -4,6 +4,9 @@
   import { getLocale } from "#lib/paraglide/runtime.js";
   import { SITE_NAME } from "#lib/seo/metadata.ts";
 
+  // "noindex, nofollow" on the per-customer pages (checkout, orders), which share this head
+  let { robots = "noindex" }: { robots?: string } = $props();
+
   // the site's own title and description, kept out of the index, as Next.js rendered its error pages
   const title = m.common_metadata_title();
   const description = m.common_metadata_description();
@@ -12,7 +15,7 @@
 
 <svelte:head>
   <title>{title}</title>
-  <meta name="robots" content="noindex" />
+  <meta name="robots" content={robots} />
   <meta name="description" content={description} />
   <meta name="application-name" content={SITE_NAME} />
   <meta property="og:title" content={title} />
