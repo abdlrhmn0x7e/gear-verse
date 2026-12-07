@@ -737,3 +737,23 @@ dialogs load when first opened.
 - An unknown category is a 404. A category outside the sitemap gets `robots: noindex, follow`. The SEO copy under a
   sitemap category comes from `CATEGORY_SEO_COPY` in `#lib/listing/category-seo.server.ts`, resolved to strings in the
   load; its FAQ is native `<details name="category-faq">`.
+
+## Admin categories, attributes and settings
+
+- `/admin/categories` keeps the category tree on the left and the selected category's details, attributes and products
+  on the right. Categories store no sibling order (the data layer sorts children by name), so a tree move sends only
+  `categories.mutations.update({ id, parent_id })`, and a move within the same parent sends nothing. The tree's drag
+  is `createTreeReorder` from `@ui-sdk/core` in `category-tree.ts`: drag a grip, or focus it, press Space, use Up and
+  Down to move and Left and Right to lift or nest, and Space to drop.
+- A category's products reorder with `Sortable` (`products.mutations.reorderCategory`); "Move to" on a product card
+  replaces legacy's drag of a product onto the tree (`products.mutations.editDeep({ id, data: { categoryId } })`).
+- One `category-drawer.svelte` serves add, add-under and edit, and one `ConfirmDialog` serves delete. The parent
+  picker in `category-form.svelte` is a select over the flattened tree.
+- `/admin/attributes` renders a server-sent spinner and loads `attributes-canvas.svelte` (Svelte Flow and its CSS)
+  with `{#await import()}` after hydration. Node and edge ids follow legacy (`attribute-<id>`,
+  `category-<slug>-<id>`); `recordId()` reads the number at the end. Handle adds a drawn line before `onconnect`
+  runs, and `ondelete` hears every removal, from an edge's button or Backspace. Nodes reach the page's single edit
+  and delete dialogs through `getAttributeActions()`.
+- `/admin/settings` saves the whole form with `settings.mutations.update`. The WhatsApp template editor is Tiptap,
+  imported when the page mounts, with `{{key}}` placeholders as atom chips; its preview is
+  `renderOrderMessage` from `#lib/order-message.ts` on the sample values.
