@@ -656,3 +656,43 @@ First-load JavaScript is about 148 KB gzipped over `/returns` for `/checkout` (t
 zod, the tRPC client, the Select primitive) and about 102 KB for `/orders` (tRPC, the drawer). Production's
 `/checkout` is 675 KB in all; this one is 252 KB. The map (maplibre, about 290 KB) and the add-address and delete
 dialogs load when first opened.
+
+## Admin orders
+
+`/admin/orders` is the list. Its URL params are legacy's: `search`, `status`, `placed`, the sort, `orderId` (the drawer),
+`editId` (the edit drawer over it) and `create`. The pieces other sections reuse live in
+`src/lib/components/admin/orders`, with the logic that is not markup in `src/lib/admin/orders`.
+
+- `NextStatusButton` (`next-status-button.svelte`): `order: { id, status, trackingNumber? }`. Moves the order one step
+  along `nextOrderStatus` ("Mark contacted", "Confirm", "Ship", "Deliver") and renders nothing for a final status. Ship
+  asks for the Aramex tracking number first. It toasts, calls `refreshOrderViews`, and stops the click from reaching a
+  clickable row.
+- `OrderDrawer` (`order-drawer.svelte`): `orderId` and `editId` (numbers or null; it is open while either is set),
+  `onClose()`, `onEdit(id)` and `onEditClose()`. It loads the order itself and holds its own delete dialog and lazy
+  edit and rename drawers, so a page only keeps the ids, in the URL or in state:
+
+```svelte
+<script lang="ts">
+  let orderId = $state<number | null>(null);
+  let editId = $state<number | null>(null);
+</script>
+
+{#if (orderId ?? editId) !== null}
+  {#await import("#lib/components/admin/orders/order-drawer.svelte") then { default: OrderDrawer }}
+    <OrderDrawer {orderId} {editId} onClose={() => (orderId = editId = null)} onEdit={(id) => (editId = id)} onEditClose={() => (editId = null)} />
+  {/await}
+{/if}
+```
+
+- `OrderActions` is the row menu, `DeleteOrderDialog` the confirm, `ItemStatusSelect` one line's own status.
+- The order form keeps plain `$state` and validates with `createOrderFormSchema` or `editOrderFormSchema` from
+  `#lib/admin/orders/order-form.ts`, not superforms, so an edit sends what legacy's dirty fields sent: `{ id }` plus each
+  field whose input changed, and `items` whole, without line ids, when any line changed. The server prices the order;
+  the form computes no totals. `bun src/lib/admin/orders/order-form-check.ts` checks the payloads.
+- The drawers, the forms, the three comboboxes and the dialogs load on first use. The customer and address dialogs open
+  from the comboboxes' footers and render outside the popover.
+- `Drawer.Root` refuses an Escape close while a Bits popover, select, menu or dialog is open inside it, so Escape closes
+  the top layer only.
+- First load is about 286 KB gzipped, 125 KB of it over the admin layouts (brands is 159 KB, users 175 KB). On demand,
+  gzipped and over the page: the order drawer 49 KB, the create drawer 118 KB, the edit drawer 120 KB, the rename drawer
+  51 KB, the delete dialog 2 KB.
