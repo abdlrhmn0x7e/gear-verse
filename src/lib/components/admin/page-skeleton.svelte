@@ -7,13 +7,13 @@
 <div class="flex min-h-0 flex-1 flex-col" aria-busy="true">
   <span class="sr-only" role="status">Loading</span>
 
-  <div class="flex h-[58px] shrink-0 items-center gap-2 px-4">
+  <div class="flex h-[58px] shrink-0 items-center gap-2 border-b px-4">
     <Skeleton class="-ms-1.5 size-[30px] rounded-full" />
     <Skeleton class="h-4 w-24" />
     <Skeleton class="ms-auto h-[30px] w-[30px] rounded-full sm:w-28" />
   </div>
 
-  <div class="flex shrink-0 items-center gap-2 px-4 py-4">
+  <div class="flex min-h-[54px] shrink-0 items-center gap-2 px-4 py-2">
     <Skeleton class="h-[30px] w-full rounded-full sm:w-72" />
     <Skeleton class="hidden h-[30px] w-28 rounded-full sm:block" />
   </div>

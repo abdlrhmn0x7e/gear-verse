@@ -69,9 +69,9 @@
 </script>
 
 <Sidebar.Root collapsible="icon">
-  <!-- 57px with its hairline: the brand tile and name, back to the store; folded, the tile alone -->
+  <!-- 58px with its hairline, as tall as the page header: the brand tile and name, back to the store; folded, the tile alone -->
   <Sidebar.Header
-    class="h-[57px] shrink-0 flex-row items-center border-b p-3 group-data-[collapsible=icon]:px-2"
+    class="h-[58px] shrink-0 flex-row items-center border-b p-3 group-data-[collapsible=icon]:px-2"
   >
     <Sidebar.Menu>
       <Sidebar.MenuItem>

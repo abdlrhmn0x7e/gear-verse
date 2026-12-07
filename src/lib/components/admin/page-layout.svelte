@@ -71,13 +71,8 @@
 </svelte:head>
 
 <div class="flex min-h-0 flex-1 flex-col">
-  <!-- a list's own header row draws the line under the chrome; every other page takes it here -->
-  <header
-    class={cn(
-      "flex h-[58px] shrink-0 items-center gap-2 px-4",
-      !table && "border-b",
-    )}
-  >
+  <!-- the sidebar header's height and hairline, so the line under the chrome runs unbroken across the window -->
+  <header class="flex h-[58px] shrink-0 items-center gap-2 border-b px-4">
     <Sidebar.Trigger class="-ms-2 size-[30px] shrink-0 rounded-full" />
     <div class="flex min-w-0 flex-1 items-center gap-2">
       {#if parent}
@@ -106,8 +101,9 @@
   </header>
 
   {#if toolbar}
+    <!-- one row is as tall as the sidebar's first group, so the line under it meets the sidebar's first separator -->
     <div
-      class="flex admin-controls shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-4"
+      class="flex admin-controls min-h-[54px] shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-2"
     >
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
         {@render toolbar()}
@@ -123,7 +119,12 @@
   {#if table}
     <div
       {@attach measureHeight}
-      class={cn("relative flex min-h-0 flex-1 flex-col", contentClass)}
+      class={cn(
+        "relative flex min-h-0 flex-1 flex-col",
+        // right under the header, a list's header row would draw a second line
+        !toolbar && "[&_thead_th]:border-t-0",
+        contentClass,
+      )}
     >
       {@render children()}
     </div>

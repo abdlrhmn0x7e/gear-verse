@@ -380,7 +380,9 @@ params.href({ status: "SHIPPED" }); // a link to the current page with a change
 
 - Layout: `page-layout.svelte` (title, actions, toolbar, `contentWidth` reading, full, fill or table),
   `save-bar.svelte`, `page-skeleton.svelte`. The shell and sidebar are `admin-shell.svelte` and
-  `admin-sidebar.svelte`.
+  `admin-sidebar.svelte`. The page header is 58px with its line, as tall as the sidebar header, and a toolbar row is
+  54px, as tall as the sidebar's first group, so the lines under them run straight across the window. Keep toolbar
+  controls 38px tall or less, and draw no other line under the header.
 - Lists: `list-grid.svelte`, `list-stat.svelte`, `search-input.svelte` (`/` focuses it), `filter-pill.svelte` (a
   one-of filter). The filter chips for many-valued filters are `Filters` in `#lib/components/filters/index.ts`; a
   chip reaches the URL once it has a value.
