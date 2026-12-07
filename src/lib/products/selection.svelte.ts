@@ -1,5 +1,5 @@
 import { createContext } from "svelte";
-import { getStockState, type StockState } from "./stock.ts";
+import { getStockState, openingVariant, type StockState } from "./stock.ts";
 
 export type SelectableVariant = {
   id: number;
@@ -55,8 +55,7 @@ export class ProductSelection {
       ]),
     );
 
-    // opens on the first variant in stock, else the first variant
-    const initial = variants.find((v) => v.stock > 0) ?? variants[0];
+    const initial = openingVariant(variants, this.options, product.price);
     this.values = this.options.map(
       ({ name, values }) => initial?.options[name]?.value ?? values[0]!,
     );

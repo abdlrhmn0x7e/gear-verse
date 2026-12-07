@@ -382,8 +382,9 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
 
 ### Product logic (`src/lib/products`)
 
-- `selection.svelte.ts`: `ProductSelection` holds the chosen option values. It opens on the first in-stock variant
-  (else the first), keeps the admin's option and value order, and derives `variant`, `price` and `stock`. Share it
+- `selection.svelte.ts`: `ProductSelection` holds the chosen option values. It opens on `openingVariant` from
+  `stock.ts`: the variant at the price the store's card shows (the lowest), and among equals the first in stock, else
+  the first, in the admin's option order. It derives `variant`, `price` and `stock`. Share it
   with `setProductSelection(new ProductSelection(product))`; `getProductSelection()` and `hasProductSelection()` read
   it. The selection is not in the URL, as in legacy.
 - `stock.ts`: `getStockState(stock, allowBackorder)` returns `in-stock`, `low` (under 4), `out`, `backorder` or

@@ -34,3 +34,36 @@ export function getDiscountPercentage(
   if (!strikeThroughPrice || strikeThroughPrice <= price) return 0;
   return Math.round(((strikeThroughPrice - price) / strikeThroughPrice) * 100);
 }
+
+/**
+ * The variant a product page opens on: the one at the price the store's card shows, which is the lowest. Among
+ * variants at that price, the first in stock, else the first, in the admin's option order (variants arrive unordered).
+ */
+export function openingVariant<
+  V extends {
+    overridePrice: number | null;
+    stock: number;
+    options: Record<string, { value: string }>;
+  },
+>(
+  variants: V[],
+  options: { name: string; values: string[] }[],
+  price: number,
+): V | undefined {
+  const priceOf = (variant: V) => variant.overridePrice ?? price;
+  const lowest = Math.min(...variants.map(priceOf));
+  // "0002.0000": each option's value index, so comparing the strings compares the combinations
+  const order = (variant: V) =>
+    options
+      .map(({ name, values }) =>
+        String(values.indexOf(variant.options[name]?.value ?? "")).padStart(
+          4,
+          "0",
+        ),
+      )
+      .join(".");
+  const cheapest = variants
+    .filter((variant) => priceOf(variant) === lowest)
+    .sort((a, b) => order(a).localeCompare(order(b)));
+  return cheapest.find((variant) => variant.stock > 0) ?? cheapest[0];
+}
