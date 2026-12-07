@@ -271,3 +271,90 @@ primitive there.
 - Switch with `setMode("dark" | "light" | "system")` and read `mode.current` from `mode-watcher`.
 - Colours are tokens in `src/routes/layout.css`, redefined under `.dark`. Style with the tokens, never raw colours.
 - Fonts are self-hosted from `src/lib/fonts`. The layout preloads Geist latin, plus Noto Kufi Arabic under `/ar`.
+
+## Admin editor and media
+
+`/dev/admin-editor` shows all four on live data under `bun run dev`, with a round trip of every stored description. A
+production build serves it as a 404.
+
+### Editor
+
+`#lib/components/admin/editor/index.ts` exports `Editor`, the product description editor on `@tiptap/core`. It reads and
+writes the same Tiptap JSON the legacy editor did. Its toolbar follows the selection. It is destroyed on unmount.
+
+- `content`: the stored Tiptap JSON, read once at start. `{}` (a new product) starts an empty document.
+- `onUpdate(json)`: the document after every change.
+- `arabic`: sets `dir="rtl"` and `lang="ar"` on the editable root only, so nothing extra is stored in the JSON.
+- `label`: the accessible name of the editable area.
+- Images dropped or pasted into it are uploaded and land where they were dropped. The toolbar's image button opens the
+  media dialog with a store of its own.
+- Import it only from admin pages. Tiptap adds about 125 KB gzipped, and the storefront must not load it.
+
+```svelte
+<Editor content={product.description} label="Description" onUpdate={(json) => (description = json)} />
+<Editor content={product.descriptionAr} arabic label="Arabic description" onUpdate={(json) => (descriptionAr = json)} />
+```
+
+`createVerseEditor` in `#lib/editor/verse-editor.ts` builds the same editor without the UI, for tests and scripts.
+
+### Media
+
+`#lib/components/admin/media/index.ts` exports the dialog, the dropzones, the store and the upload helpers.
+
+- `MediaStore` holds a form's picked media as `$state`: `selected` (`{ mediaId, url }[]`), `maxFiles`, `full`,
+  `add`, `remove`, `toggle`. `setMediaStore(new MediaStore({ selected, maxFiles }))` gives a form its own. A
+  `MediaDialog` or `FileDropzone` inside it shares that store. One outside any store makes its own.
+- `MediaDialog` props: `open` (bindable), `onSelect(media)` when the admin presses Done, `tooltip`, and a `trigger`
+  snippet that spreads `props` on its button. It browses, searches by name, lists or grids, previews, and uploads.
+- `Dropzone` checks files and uploads nothing. Props: `onFiles(files)` for the files that passed, `onReject(rejections)`
+  (defaults to a toast), `multiple`, `disabled`, `uploading`, `progress` (0 to 1), `types`, `accept`, `maxSize` (bytes,
+  10 MB by default), and an `actions` snippet for buttons beside its own.
+- `FileDropzone` is the product form's field: a `Dropzone` that uploads, a "Select existing" dialog, and with `showFiles`
+  the picked thumbnails with remove buttons. `onChange(media)` hears the media just uploaded or picked, or what is left
+  after a removal.
+- `uploadFiles(files, onProgress)` asks `admin.s3.getPresignedUrls` for URLs, PUTs each file to S3 with progress, then
+  records them with `admin.media.mutations.createMany`. `createUploadMutation()` wraps it for components and invalidates
+  `["admin", "media"]`. An upload writes to the live bucket and database, so never run one while testing.
+
+```svelte
+<script lang="ts">
+  import { FileDropzone, MediaDialog, MediaStore, setMediaStore } from "#lib/components/admin/media/index.ts";
+
+  const store = setMediaStore(new MediaStore({ selected: product.media, maxFiles: 10 }));
+</script>
+
+<FileDropzone showFiles onChange={() => (form.media = store.selected)} />
+
+<MediaDialog tooltip="Pick media" onSelect={(media) => (form.media = media)}>
+  {#snippet trigger({ props })}
+    <Button variant="outline" {...props}>Select media</Button>
+  {/snippet}
+</MediaDialog>
+```
+
+### Sortable
+
+`#lib/components/admin/sortable/index.ts` exports `Sortable`, a list or grid reordered by pointer or keyboard, on
+`createReorder` from `@ui-sdk/core`. Focus an item (or its handle), press Space, move it with the arrows, Home or End,
+and press Space to drop it or Escape to cancel. Screen readers hear each move.
+
+- `items` (bindable) and `getKey(item)`. `onReorder(items)` hears the new order.
+- `orientation`: `vertical` (default), `horizontal`, or `grid` for items that wrap.
+- `handle`: drag by a grip button instead of the whole item, for items that hold their own controls. The `item` snippet
+  receives it as `handle` and renders it with `{@render handle?.()}`.
+- `getLabel(item)`: what screen readers call the item. `aria-label` names the list.
+- `class`, `itemClass` and `handleClass` style the list, each item and the grip.
+
+```svelte
+<Sortable bind:items={media} getKey={(m) => m.mediaId} getLabel={(m) => `Image ${m.mediaId}`} orientation="grid" aria-label="Product media" class="flex flex-wrap gap-2">
+  {#snippet item(m, { index })}
+    <StoreImage src={m.url} alt="" width={128} height={128} />
+  {/snippet}
+</Sortable>
+
+<Sortable bind:items={variants} getKey={(v) => v.id} getLabel={(v) => v.name} handle aria-label="Variants">
+  {#snippet item(v, { handle })}
+    <div class="flex items-center gap-3">{@render handle?.()} {v.name}</div>
+  {/snippet}
+</Sortable>
+```
