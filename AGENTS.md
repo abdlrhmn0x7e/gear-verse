@@ -591,3 +591,22 @@ The rich-text editor is in `components/admin/editor` and the media library in `c
 - `/connect/*` is English only, as in production: `reroute` in `src/hooks.ts` leaves `/ar/connect/…` unstripped, so it
   reaches the storefront catch-all and 404s. The connect layout adds `robots: noindex, nofollow`. `/connect/denied`
   reads the session to name a signed-in non-admin, so its HTML is per visitor, like the other connect routes.
+
+## Landing page
+
+`src/routes/(public)/+page.svelte` is the home page at `/` and `/ar`. Its sections live in `src/lib/components/landing`,
+one file per legacy component: `hero`, `more-products`, `category-bento`, `why-us`, `testimonials`, `faq`,
+`request-section`, `brands` and `section-header`. The trust strip is inline in the page.
+
+- `getHomePage(locale)` in `#lib/landing/home-page.server.ts` loads everything in one cached entry,
+  `home-page:<locale>`, under the `recent-products`, `categories-menu` and `brands` tags, plus the featured reviews
+  (`reviews` tag) with reviewer names already shortened. Components take its slices as props, typed with `HomePage`.
+- The page passes no JSON-LD; production's home page has only the layout's `OnlineStore` block. The title is absolute.
+- The FAQ is native `<details name="faq">` with the accordion's classes, as the product page's policy rows are, so it
+  ships no accordion code. Answers are message functions mapped in `FAQ_ITEMS`; their `request`, `policy` and
+  `whatsapp` tags render as snippets.
+- The request form is a plain GET to `localizeHref("/request")` with `item`, opening in a new tab. The chat beside it
+  reveals on scroll through the `revealOnView` attachment (an IntersectionObserver that sets `data-shown`). The legacy
+  `Message` and `Bubble` primitives were used only here; their classes are inlined and they were not ported.
+- The page's own first-load JavaScript is about 23 KB gzipped over `/returns`: the page node (about 14 KB, a third of
+  it the copy of both locales), `store-image` and the product card. Most of the rest is hydration of static markup.
