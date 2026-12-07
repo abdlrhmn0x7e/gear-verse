@@ -610,3 +610,24 @@ one file per legacy component: `hero`, `more-products`, `category-bento`, `why-u
   `Message` and `Bubble` primitives were used only here; their classes are inlined and they were not ported.
 - The page's own first-load JavaScript is about 23 KB gzipped over `/returns`: the page node (about 14 KB, a third of
   it the copy of both locales), `store-image` and the product card. Most of the rest is hydration of static markup.
+
+## Admin products
+
+`/admin/products` (list, filters, pins, summary drawer), `/admin/products/new`, `/admin/products/[productId]` and
+`/admin/products/[productId]/variants/[variantId]`. The rules the legacy React form ran live in `src/lib/admin/products`,
+free of Svelte where they can be, so a script can replay a save.
+
+- `product-form.ts`: `productFormSchema`, `newProductValues()`, `productFormValues(product)` (the edit defaults),
+  `buildVariants(options, previous)` (the variant matrix, which keeps a surviving combination's id, price, stock and
+  thumbnail) and `editProductInput(...)`, the `editDeep` input with only the changed fields.
+- `dirty.ts`: react-hook-form's dirty rule over the form's registered paths. A path is dirty while its value is not
+  deep-equal to the default: descriptions and arrays whole, SEO fields and stock one by one. An edit that opens with a
+  rebuilt variant matrix in a new order is dirty at once, as it was in legacy.
+- `zod-form.svelte.ts`: `ZodForm`, the product and variant forms' state. No errors show until the first submit or a
+  `trigger(path)`. These forms don't use superforms, because the payload has to match legacy's exactly.
+- Price fields hold the input's text once typed and are coerced by the schema, as in legacy: a cleared price is `""`,
+  which becomes 0.
+- New-product drafts use `Drafts` under `gear-verse-product-drafts`, autosaved 1.5 s after a change once the title,
+  summary, media or options have content. The page opens empty, and the Drafts menu restores a draft.
+- `#lib/components/admin/inputs` holds `brands-combobox`, `categories-combobox`, `attributes-combobox` (bind `value`) and
+  `price-input`.
