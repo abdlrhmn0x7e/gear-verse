@@ -1,7 +1,8 @@
 # Gear Verse
 
-A storefront and admin for gaming and audio gear. It is being ported from Next.js to SvelteKit 3 on the branch
-`feat/sveltekit-migration`. The React app is kept under `legacy/` as the reference for behaviour, markup and copy.
+A storefront and admin for gaming and audio gear, on SvelteKit 3 and Cloudflare Workers. It was ported from Next.js on
+the branch `feat/sveltekit-migration`, and https://gearverse-eg.com has run this branch since 2026-12-07. `main` still
+holds the Next.js app. `legacy/root` keeps the old Next.js config files for reference.
 
 ## Read the docs before writing Svelte
 
@@ -34,8 +35,9 @@ you are about to use. The differences that matter most here:
 
 - Server-rendered HTML for a public page must be the same for every visitor. Session, cart and admin controls load
   in the browser after hydration, so the page can be cached at the edge.
-- Public pages keep their URLs, titles, descriptions, canonical and hreflang links, Open Graph tags and JSON-LD
-  exactly as the Next.js app renders them at https://gearverse-eg.com. Compare against that site.
+- Public pages keep their URLs, titles, descriptions, canonical and hreflang links, Open Graph tags and JSON-LD as
+  https://gearverse-eg.com serves them. A change to any of them is deliberate, never a side effect: compare a local
+  build against the live site with the parity check below.
 - Storefront pages load data in `+page.server.ts` by calling the application layer in `src/server`. Client-side
   queries and mutations go through the existing tRPC routers.
 - The database in `.env` is the live one. Read from it freely. Never run a migration or a seed against it, and never
@@ -44,12 +46,12 @@ you are about to use. The differences that matter most here:
   request, upload a file, or run an admin mutation. Check that those forms open and validate, and stop there.
 - Never render a component inside `<svelte:head>`. In dev, Svelte loses its render context after one, and the next
   head element throws. Use plain elements, snippets, or a function with `{@html}` such as `jsonLdScript`.
-- Never run `wrangler deploy`. The lead deploys the preview at https://preview.gearverse-eg.com (Worker
-  `gear-verse-svelte`, live database, `NOINDEX` secret set) with
-  `PUBLIC_APP_URL=https://preview.gearverse-eg.com bun run build && ./node_modules/.bin/wrangler deploy`.
-- Never run `bun run deploy:live`. It builds for https://gearverse-eg.com and deploys the live Worker `gear-verse`
-  from `wrangler.live.jsonc`. The lead runs it, and only when the owner says to. A build made for one origin must not
-  be deployed to the other: each deploy command builds first.
+- Never run `wrangler deploy` or `bun run deploy:live`. `deploy:live` builds for https://gearverse-eg.com and deploys
+  the live Worker `gear-verse` from `wrangler.live.jsonc`. The lead runs it, and only when the owner says to.
+  `wrangler.jsonc` is the old preview Worker `gear-verse-svelte`, which has no hostname now; it serves `bun run dev`
+  and `bun run preview`.
+- The live Worker still exports the Next.js Worker's Durable Object class as a stub (`scripts/next-cache-stub.js`), so
+  `wrangler rollback 1eb1e318-211c-40c6-b3a7-d003cb8133b7 --name gear-verse` can return to the last Next.js version.
 - Code style stays as the existing TypeScript has it: double quotes, two spaces, Prettier defaults.
 
 ## Commands
