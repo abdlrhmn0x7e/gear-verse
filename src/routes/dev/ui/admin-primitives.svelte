@@ -3,12 +3,22 @@
   import Delete02Icon from "~icons/hugeicons/delete-02";
   import Home01Icon from "~icons/hugeicons/home-01";
   import Tag01Icon from "~icons/hugeicons/tag-01";
+  import LanguageSkillIcon from "~icons/hugeicons/language-skill";
+  import Target02Icon from "~icons/hugeicons/target-02";
   import * as AlertDialog from "#lib/components/ui/alert-dialog/index.ts";
   import * as Bubble from "#lib/components/ui/bubble/index.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
   import * as Collapsible from "#lib/components/ui/collapsible/index.ts";
   import * as Command from "#lib/components/ui/command/index.ts";
+  import {
+    Filters,
+    type Filter,
+    type FilterField,
+  } from "#lib/components/filters/index.ts";
   import { NumberInput } from "#lib/components/ui/input/index.ts";
+  import { Drafts } from "#lib/admin/drafts.svelte.ts";
+  import DraftSelector from "#lib/components/admin/draft-selector.svelte";
+  import DraftStatus from "#lib/components/admin/draft-status.svelte";
   import * as InputGroup from "#lib/components/ui/input-group/index.ts";
   import { Label } from "#lib/components/ui/label/index.ts";
   import * as Message from "#lib/components/ui/message/index.ts";
@@ -29,6 +39,61 @@
   let price = $state<number | null>(1500);
   let range = $state([20, 80]);
   let notify = $state(true);
+
+  // brands a page of 10 at a time after a short wait, like the brands procedure
+  const manyBrands = Array.from({ length: 35 }, (_, i) => ({
+    value: String(i + 1),
+    label: `${brands[i % brands.length]} ${Math.floor(i / brands.length) + 1}`,
+  }));
+  const filterFields: FilterField[] = [
+    {
+      id: "brands",
+      label: "Brand",
+      icon: Target02Icon,
+      placeholder: "Search brands...",
+      loadOptions: async (query, { cursor }) => {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        const start = Number(cursor ?? 0);
+        const page = manyBrands.slice(start, start + 10);
+        return {
+          items: page.filter((b) =>
+            b.label.toLowerCase().includes(query.trim().toLowerCase()),
+          ),
+          nextCursor:
+            start + 10 < manyBrands.length ? String(start + 10) : undefined,
+        };
+      },
+      resolveValues: async (values) =>
+        manyBrands.filter((b) => values.includes(b.value)),
+    },
+    {
+      id: "categories",
+      label: "Category",
+      icon: Tag01Icon,
+      options: [
+        { value: "1", label: "IEMs", description: "Audio" },
+        {
+          value: "2",
+          label: "DACs",
+          description: "Audio",
+          keywords: ["Audio"],
+        },
+        { value: "3", label: "Mice", description: "Gaming" },
+      ],
+    },
+    {
+      id: "arabic",
+      label: "Arabic",
+      icon: LanguageSkillIcon,
+      options: [
+        { value: "missing", label: "Missing" },
+        { value: "draft", label: "Draft" },
+        { value: "reviewed", label: "Reviewed" },
+      ],
+    },
+  ];
+  const drafts = new Drafts<{ title?: string }>("gear-verse-dev-ui-drafts");
+  let filters = $state<Filter[]>([{ field: "brands", values: ["3", "12"] }]);
 </script>
 
 <section class="grid gap-6 md:grid-cols-2">
@@ -168,6 +233,37 @@
         </Message.Content>
       </Message.Root>
     </Message.Group>
+  </div>
+
+  <div class="md:col-span-2">
+    {@render heading("Filters")}
+    <Filters
+      fields={filterFields}
+      value={filters}
+      onChange={(next) => (filters = next)}
+      showClear
+    />
+    <pre class="mt-2 text-xs text-muted-foreground">{JSON.stringify(
+        filters,
+      )}</pre>
+  </div>
+
+  <div class="flex flex-col items-start gap-3">
+    {@render heading("Drafts")}
+    <div class="flex items-center gap-3">
+      <DraftSelector
+        drafts={drafts.drafts}
+        activeId={drafts.activeId}
+        onSelect={(id) => drafts.select(id)}
+        onCreate={() => drafts.create({ title: "Moondrop Aria 2" })}
+        onDelete={(id) => drafts.delete(id)}
+        onRename={(id, name) => drafts.rename(id, name)}
+      />
+      <DraftStatus
+        saving={false}
+        lastSaved={drafts.active ? new Date(drafts.active.updatedAt) : null}
+      />
+    </div>
   </div>
 
   <div class="md:col-span-2">
