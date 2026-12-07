@@ -403,7 +403,7 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
 | `reviews/reviews.svelte`                     | `productId`, `reviews`, `otherReviews`                                                        |
 | `reviews/star-rating.svelte`                 | `rating`, `size`                                                                              |
 | `reviews/review-form.svelte`                 | `id`, `onSubmit`, `defaultValues`; the dialogs around it load on first click                  |
-| `trust/trust-promises-panel.svelte`          | `class`                                                                                       |
+| `trust/trust-promises-panel.svelte`          | `backorder` (delivery shows the sourcing time, as the product page does for a backorder item), `class` |
 | `payment/pay-on-delivery.svelte`             | `label`, `note` (`null` hides it), `class`                                                    |
 | `product-description.svelte`                 | `html` (from `renderDescription`), `english`, `class`                                         |
 | `image-with-fallback.svelte`                 | `store-image` props with a nullable `src`; shows an icon without one                          |

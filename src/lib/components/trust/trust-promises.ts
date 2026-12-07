@@ -4,6 +4,7 @@ import BadgeCheckIcon from "~icons/lucide/badge-check";
 import BanknoteIcon from "~icons/lucide/banknote";
 import TruckIcon from "~icons/lucide/truck";
 import { m } from "#lib/paraglide/messages.js";
+import { BACKORDER_LEAD_DAYS } from "#lib/utils/cart-stock.ts";
 
 export type TrustPromise = {
   id: "delivery" | "originals" | "cod";
@@ -39,3 +40,13 @@ export const TRUST_PROMISES: readonly TrustPromise[] = [
     description: m.common_trust_cod_description,
   },
 ];
+
+const backorderDeliveryTitle = () =>
+  m.common_trust_delivery_backorderTitle({ days: BACKORDER_LEAD_DAYS });
+
+/** The delivery promise for a product that is out of stock and sourced on backorder. */
+export const BACKORDER_DELIVERY_PROMISE: TrustPromise = {
+  ...TRUST_PROMISES[0]!,
+  title: backorderDeliveryTitle,
+  panelTitle: backorderDeliveryTitle,
+};

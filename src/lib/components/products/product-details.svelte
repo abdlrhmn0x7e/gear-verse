@@ -67,6 +67,7 @@
     setProductSelection,
     type SelectableVariant,
   } from "#lib/products/selection.svelte.ts";
+  import { BACKORDER_LEAD_DAYS } from "#lib/utils/cart-stock.ts";
   import { cn } from "#lib/utils/cn.ts";
   import { formatWhatsAppNumber, whatsAppLink } from "#lib/whatsapp.ts";
   import ProductCard from "./product-card.svelte";
@@ -101,7 +102,10 @@
   } = $props();
 
   // svelte-ignore state_referenced_locally
-  setProductSelection(new ProductSelection(product));
+  const selection = new ProductSelection(product);
+  setProductSelection(selection);
+  /** out of stock and sourced on order, so the delivery promises give the sourcing time instead of 1–2 days */
+  const backorder = $derived(selection.stock.kind === "backorder");
 
   const locale = getLocale();
   const tileSpan = $derived(STORE_TILE_SPAN[related.length]);
@@ -269,7 +273,7 @@
     </div>
   </div>
 
-  <TrustPromisesPanel />
+  <TrustPromisesPanel {backorder} />
 
   <section
     aria-labelledby="details-heading"
@@ -358,7 +362,11 @@
 {/snippet}
 
 {#snippet deliveryBody()}
-  <p>{m.products_policies_deliveryBody()}</p>
+  <p>
+    {backorder
+      ? m.products_stock_backorderNote({ days: BACKORDER_LEAD_DAYS })
+      : m.products_policies_deliveryBody()}
+  </p>
 {/snippet}
 
 {#snippet authenticityBody()}

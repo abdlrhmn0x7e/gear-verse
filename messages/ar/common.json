@@ -8,6 +8,23 @@
 	"common_skipToContent": "اتخطّى للمحتوى",
 	"common_trust_label": "وعودنا",
 	"common_trust_delivery_title": "توصيل في يوم أو اتنين",
+	"common_trust_delivery_backorderTitle": [
+		{
+			"declarations": [
+				"input days",
+				"local daysPlural = days: plural"
+			],
+			"selectors": [
+				"daysPlural"
+			],
+			"match": {
+				"daysPlural=one": "توصيل في يوم",
+				"daysPlural=two": "توصيل في يومين",
+				"daysPlural=few": "توصيل في {days: icu:pound} أيام",
+				"daysPlural=*": "توصيل في {days: icu:pound} يوم"
+			}
+		}
+	],
 	"common_trust_delivery_description": "لمعظم المناطق في مصر",
 	"common_trust_originals_title": "أصلي وبس",
 	"common_trust_originals_panelTitle": "منتجات أصلية متأكدين منها",

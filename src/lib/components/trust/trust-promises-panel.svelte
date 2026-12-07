@@ -2,11 +2,21 @@
   import { m } from "#lib/paraglide/messages.js";
   import { cn } from "#lib/utils/cn.ts";
   import TrustPromiseItem from "./trust-promise-item.svelte";
-  import { TRUST_PROMISES } from "./trust-promises.ts";
+  import {
+    BACKORDER_DELIVERY_PROMISE,
+    TRUST_PROMISES,
+  } from "./trust-promises.ts";
 
   /** The three promises in one grey panel, on the home and product pages. From lg they share a row:
    * justify-between makes both inner gaps equal and leaves the panel's own padding as the gap at each end. */
-  let { class: className }: { class?: string } = $props();
+  let {
+    backorder = false,
+    class: className,
+  }: {
+    /** the product is sourced on backorder, so delivery shows the sourcing time */
+    backorder?: boolean;
+    class?: string;
+  } = $props();
 </script>
 
 <ul
@@ -17,6 +27,10 @@
   )}
 >
   {#each TRUST_PROMISES as promise (promise.id)}
-    <TrustPromiseItem {promise} />
+    <TrustPromiseItem
+      promise={backorder && promise.id === "delivery"
+        ? BACKORDER_DELIVERY_PROMISE
+        : promise}
+    />
   {/each}
 </ul>
