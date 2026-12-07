@@ -13,7 +13,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { db } from "#server/db/index.ts";
+import { db, type Tx } from "#server/db/index.ts";
 import {
   orderItems,
   productVariants,
@@ -44,6 +44,29 @@ type InsertOrderItem = typeof orderItems.$inferInsert;
 type UpdateOrder = Partial<InsertOrder>;
 type UpdateOrderItem = Omit<InsertOrderItem, "orderId">;
 type OrderStatus = NonNullable<InsertOrder["status"]>;
+type StockLine = { productId: number; productVariantId?: number | null };
+
+const inventoryOf = (line: StockLine) =>
+  and(
+    eq(inventoryItems.productId, line.productId),
+    line.productVariantId
+      ? eq(inventoryItems.productVariantId, line.productVariantId)
+      : isNull(inventoryItems.productVariantId),
+  );
+
+/** What stock holds for each line, locked until the transaction ends so two orders can't take the same units. */
+async function lockStock(tx: Tx, lines: StockLine[]) {
+  const stock = new Map<string, number>();
+  for (const line of lines) {
+    const [inventory] = await tx
+      .select({ quantity: inventoryItems.quantity })
+      .from(inventoryItems)
+      .where(inventoryOf(line))
+      .for("update");
+    stock.set(cartLineKey(line), inventory?.quantity ?? 0);
+  }
+  return stock;
+}
 
 export type OrderListFilters = {
   search: string;
@@ -420,45 +443,34 @@ export const _orders = {
           throw new Error("Failed to create order");
         }
 
-        if (itemsInput.length > 0) {
-          const prices = await getCurrentUnitPrices(tx, itemsInput);
+        // each line takes what stock holds and backorders the rest
+        const stock = await lockStock(tx, itemsInput);
+        const placed = itemsInput.map((item) => ({
+          ...item,
+          backorderedQuantity: backorderedAfterEdit(
+            undefined,
+            item.quantity,
+            stock.get(cartLineKey(item)) ?? 0,
+          ),
+        }));
+
+        if (placed.length > 0) {
+          const prices = await getCurrentUnitPrices(tx, placed);
           await tx.insert(orderItems).values(
-            withUnitPrices(itemsInput, prices).map((item) => ({
+            withUnitPrices(placed, prices).map((item) => ({
               ...item,
               orderId: order.id,
             })),
           );
         }
 
-        // update the product variants stock
-        for (const item of itemsInput) {
-          if (item.productVariantId) {
-            await tx
-              .update(inventoryItems)
-              .set({
-                quantity: sql`${inventoryItems.quantity} - ${item.quantity}`,
-              })
-              .where(
-                and(
-                  eq(inventoryItems.productId, item.productId),
-                  eq(inventoryItems.productVariantId, item.productVariantId),
-                ),
-              );
-
-            continue;
-          }
-
+        for (const item of placed) {
           await tx
             .update(inventoryItems)
             .set({
-              quantity: sql`${inventoryItems.quantity} - ${item.quantity}`,
+              quantity: sql`${inventoryItems.quantity} - ${item.quantity - item.backorderedQuantity}`,
             })
-            .where(
-              and(
-                eq(inventoryItems.productId, item.productId),
-                isNull(inventoryItems.productVariantId),
-              ),
-            );
+            .where(inventoryOf(item));
         }
 
         return order;
@@ -572,7 +584,9 @@ export const _orders = {
           // create the new items. lines already on the order keep the price
           // they were ordered at, added lines get the current price. a lowered
           // quantity drops backordered units before held ones, so we source
-          // less instead of releasing stock we have; added units come from stock
+          // less instead of releasing stock we have; added units take what
+          // stock holds and backorder the rest
+          const stock = await lockStock(tx, itemsInput);
           const prices = await getCurrentUnitPrices(tx, itemsInput);
           const lines = withUnitPrices(
             itemsInput,
@@ -584,6 +598,7 @@ export const _orders = {
             backorderedQuantity: backorderedAfterEdit(
               previousLines.get(cartLineKey(item)),
               item.quantity,
+              stock.get(cartLineKey(item)) ?? 0,
             ),
           }));
           // lines keep their own status only while the order still has a backordered line
