@@ -43,7 +43,9 @@
 
 <Panel title="New reviews">
   {#if reviews.length === 0}
-    <PanelEmpty icon={MessageSquareIcon}>No reviews {periodLabels[range]}.</PanelEmpty>
+    <PanelEmpty icon={MessageSquareIcon}>
+      No reviews {periodLabels[range]}.
+    </PanelEmpty>
   {:else}
     <ul class="flex flex-col divide-y divide-border">
       {#each reviews as review (review.id)}

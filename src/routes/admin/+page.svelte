@@ -31,7 +31,10 @@
 <PageLayout title="Dashboard" description={greeting} contentWidth="full">
   {#snippet actions()}
     <!-- the action row doesn't wrap, so on a phone the buttons keep their icons and hand their labels to screen readers -->
-    <RangeSwitch range={params.range} onChange={(range) => params.set({ range })} />
+    <RangeSwitch
+      range={params.range}
+      onChange={(range) => params.set({ range })}
+    />
     <!-- the orders page opens its create-order drawer for ?create=true -->
     <Button
       variant="outline"

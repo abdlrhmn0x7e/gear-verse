@@ -11,7 +11,10 @@
     $props();
 </script>
 
-<Tabs.Root value={range} onValueChange={(value) => onChange(value as DashboardRange)}>
+<Tabs.Root
+  value={range}
+  onValueChange={(value) => onChange(value as DashboardRange)}
+>
   <Tabs.List aria-label="Period">
     {#each ranges as value (value)}
       <Tabs.Trigger {value}>{rangeLabels[value]}</Tabs.Trigger>

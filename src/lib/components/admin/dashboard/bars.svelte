@@ -58,7 +58,9 @@
         </Tooltip.Trigger>
         <Tooltip.Content side="top" sideOffset={6}>
           <span class="text-background/70">{bucketLabel(bucket.key)}</span>
-          <span class="font-medium tabular-nums">{formatMoney(bucket.value)}</span>
+          <span class="font-medium tabular-nums">
+            {formatMoney(bucket.value)}
+          </span>
         </Tooltip.Content>
       </Tooltip.Root>
     {:else}

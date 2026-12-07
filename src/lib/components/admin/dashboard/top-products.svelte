@@ -21,7 +21,9 @@
   link={{ href: "/admin/products", label: "Products" }}
 >
   {#if products.length === 0}
-    <PanelEmpty icon={PackageIcon}>Nothing sold {periodLabels[range]}.</PanelEmpty>
+    <PanelEmpty icon={PackageIcon}>
+      Nothing sold {periodLabels[range]}.
+    </PanelEmpty>
   {:else}
     <ol class="flex flex-col gap-3 pt-2">
       {#each products as product (product.productId)}

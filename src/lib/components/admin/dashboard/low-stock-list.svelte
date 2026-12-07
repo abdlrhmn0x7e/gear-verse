@@ -10,7 +10,10 @@
   let { lowStock }: { lowStock: Dashboard["lowStock"] } = $props();
 </script>
 
-<Panel title="Low stock" link={{ href: "/admin/inventory", label: "Inventory" }}>
+<Panel
+  title="Low stock"
+  link={{ href: "/admin/inventory", label: "Inventory" }}
+>
   {#if lowStock.items.length === 0}
     <PanelEmpty icon={PackageCheckIcon}>
       Everything on sale has more than {lowStock.threshold} left.
@@ -21,7 +24,9 @@
         {@const variant = item.values.join(" / ")}
         <li>
           <a
-            href="/admin/inventory?inventorySearch={encodeURIComponent(item.title)}"
+            href="/admin/inventory?inventorySearch={encodeURIComponent(
+              item.title,
+            )}"
             class="flex items-center gap-3 rounded-lg px-2 py-2 text-sm outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-focus"
           >
             <span class="min-w-0 flex-1">

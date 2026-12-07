@@ -56,8 +56,8 @@
     </span>
     {#if revenue.estimated}
       <span class="mt-1.5 block">
-        Some of these lines are older than saved prices, so they count at today's
-        price and the total is an estimate.
+        Some of these lines are older than saved prices, so they count at
+        today's price and the total is an estimate.
       </span>
     {/if}
   {/snippet}

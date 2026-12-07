@@ -83,7 +83,9 @@
                 </p>
                 <p class="flex min-w-0 gap-1 text-xs text-muted-foreground">
                   {#if where}<span class="shrink-0">{where} ·</span>{/if}
-                  <span class="truncate" title={items.title}>{items.title}</span>
+                  <span class="truncate" title={items.title}>
+                    {items.title}
+                  </span>
                   {#if items.suffix}
                     <span class="shrink-0 tabular-nums">{items.suffix}</span>
                   {/if}
@@ -111,7 +113,11 @@
 
             <div class="flex shrink-0 flex-wrap items-center gap-1.5">
               {#if order.phoneNumber}
-                <Button variant="outline" size="sm" href={telLink(order.phoneNumber)}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  href={telLink(order.phoneNumber)}
+                >
                   <PhoneIcon data-icon="inline-start" />
                   Call
                 </Button>

@@ -37,7 +37,12 @@
       {/if}
     </div>
     {#if link}
-      <Button variant="ghost" size="xs" class="-mr-1.5 shrink-0" href={link.href}>
+      <Button
+        variant="ghost"
+        size="xs"
+        class="-mr-1.5 shrink-0"
+        href={link.href}
+      >
         {link.label}
         <ArrowRightIcon data-icon="inline-end" />
       </Button>

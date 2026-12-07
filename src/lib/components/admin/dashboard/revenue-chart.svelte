@@ -36,7 +36,9 @@
     <!-- grows with the row, so a taller neighbour stretches the bars rather than leaving a gap under the axis -->
     <div class="relative min-h-44 flex-1">
       <!-- the busiest bucket's amount on a hairline across the top -->
-      <div class="absolute inset-x-0 top-0 border-t border-dashed border-border"></div>
+      <div
+        class="absolute inset-x-0 top-0 border-t border-dashed border-border"
+      ></div>
       <span
         class="absolute top-0 right-0 -translate-y-1/2 bg-card pl-1.5 text-[0.6875rem] text-muted-foreground tabular-nums"
       >
@@ -58,7 +60,10 @@
     <div
       aria-hidden="true"
       data-axis
-      class={cn("mt-0 flex border-t border-border pt-1.5", wide ? "gap-1" : "gap-3")}
+      class={cn(
+        "mt-0 flex border-t border-border pt-1.5",
+        wide ? "gap-1" : "gap-3",
+      )}
     >
       {#each revenue.buckets as bucket, i (bucket.key)}
         <span
