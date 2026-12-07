@@ -1,12 +1,26 @@
 import { error, redirect } from "@sveltejs/kit";
 import { sequence, type Handle } from "@sveltejs/kit/hooks";
 import { NOINDEX } from "$app/env/private";
+import { PUBLIC_APP_URL } from "$app/env/public";
 import { getTextDirection } from "#lib/paraglide/runtime.js";
 import { paraglideMiddleware } from "#lib/paraglide/server.js";
 import { isFacetedSearch, isListingPath } from "#lib/seo/faceted.ts";
 
+const appUrl = new URL(PUBLIC_APP_URL);
+
 const handleRedirects: Handle = ({ event, resolve }) => {
   const { pathname, search } = event.url;
+  // The site over plain http would name http URLs as canonical, where production always names https ones.
+  // Only for the site's own host, so a local run on http://localhost is left alone.
+  if (
+    event.url.protocol === "http:" &&
+    appUrl.protocol === "https:" &&
+    event.url.host === appUrl.host
+  ) {
+    redirect(301, appUrl.origin + pathname + search, {
+      external: [appUrl.origin],
+    });
+  }
   // English lives at unprefixed URLs, so /en/... is a permanent redirect to its unprefixed twin
   if (/^\/en(\/|$)/.test(pathname)) {
     // the query re-encoded, as production's redirect does ("a%20b" becomes "a+b")
