@@ -28,6 +28,7 @@
     accept = IMAGE_UPLOAD.accept,
     maxSize = IMAGE_UPLOAD.maxSize,
     uploadButtonVariant = "default",
+    paste = false,
     class: className,
     actions,
   }: {
@@ -46,6 +47,8 @@
     /** Bytes. */
     maxSize?: number;
     uploadButtonVariant?: ButtonVariant;
+    /** Also takes files pasted anywhere on the page, such as a copied image or screenshot. */
+    paste?: boolean;
     class?: string;
     /** More buttons beside "Click to select files". */
     actions?: Snippet;
@@ -66,10 +69,20 @@
     if (chosen.length > 0) onFiles(chosen);
   }
 
+  function pasted(event: ClipboardEvent) {
+    const files = [...(event.clipboardData?.files ?? [])];
+    // pasted text has no files and goes to the field it was pasted into
+    if (files.length === 0) return;
+    event.preventDefault();
+    take(files);
+  }
+
   function hasFiles(event: DragEvent) {
     return event.dataTransfer?.types.includes("Files") ?? false;
   }
 </script>
+
+<svelte:document onpaste={paste ? pasted : undefined} />
 
 <div
   data-slot="dropzone"
@@ -148,7 +161,9 @@
     <div class="flex items-center gap-2">
       <CloudUploadIcon class="size-4 text-muted-foreground" />
       <p class="text-sm text-muted-foreground select-none">
-        Drag and drop files here, click to select files
+        Drag and drop files here, click to select files{paste
+          ? ", or paste an image"
+          : ""}
       </p>
     </div>
 

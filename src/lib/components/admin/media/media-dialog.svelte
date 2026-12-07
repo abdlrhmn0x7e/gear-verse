@@ -107,6 +107,7 @@
       <div class="flex h-[50svh] w-full gap-6 overflow-hidden xl:h-[60svh]">
         <div class="flex min-w-0 flex-1 flex-col gap-4">
           <Dropzone
+            paste
             onFiles={uploadPicked}
             multiple={store.maxFiles !== 1}
             uploading={upload.mutation.isPending}

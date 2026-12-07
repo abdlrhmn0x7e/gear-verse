@@ -50,6 +50,9 @@ you are about to use. The differences that matter most here:
   the live Worker `gear-verse` from `wrangler.live.jsonc`. The lead runs it, and only when the owner says to.
   `wrangler.jsonc` is the old preview Worker `gear-verse-svelte`, which has no hostname now; it serves `bun run dev`
   and `bun run preview`.
+- `wrangler.live.jsonc` routes `www.gearverse-eg.com/*` to the Worker, and `handleRedirects` in `src/hooks.server.ts`
+  sends www and plain http to `https://gearverse-eg.com`. SvelteKit's cross-site form check runs in the same file
+  (`handleCrossSiteForms`), so the OAuth token endpoints can be exempt from it.
 - The live Worker still exports the Next.js Worker's Durable Object class as a stub (`scripts/next-cache-stub.js`), so
   `wrangler rollback 1eb1e318-211c-40c6-b3a7-d003cb8133b7 --name gear-verse` can return to the last Next.js version.
 - Code style stays as the existing TypeScript has it: double quotes, two spaces, Prettier defaults.
@@ -315,7 +318,8 @@ writes the same Tiptap JSON the legacy editor did. Its toolbar follows the selec
   snippet that spreads `props` on its button. It browses, searches by name, lists or grids, previews, and uploads.
 - `Dropzone` checks files and uploads nothing. Props: `onFiles(files)` for the files that passed, `onReject(rejections)`
   (defaults to a toast), `multiple`, `disabled`, `uploading`, `progress` (0 to 1), `types`, `accept`, `maxSize` (bytes,
-  10 MB by default), and an `actions` snippet for buttons beside its own.
+  10 MB by default), an `actions` snippet for buttons beside its own, and `paste`, which also takes files pasted
+  anywhere on the page (the media dialog sets it, so Ctrl+V uploads a copied image).
 - `FileDropzone` is the product form's field: a `Dropzone` that uploads, a "Select existing" dialog, and with `showFiles`
   the picked thumbnails with remove buttons. `onChange(media)` hears the media just uploaded or picked, or what is left
   after a removal.

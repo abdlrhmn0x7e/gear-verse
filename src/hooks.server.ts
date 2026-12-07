@@ -58,10 +58,13 @@ const handleRedirects: Handle = ({ event, resolve }) => {
   const { pathname, search } = event.url;
   // The site over plain http would name http URLs as canonical, where production always names https ones.
   // Only for the site's own host, so a local run on http://localhost is left alone.
+  // Its www twin reaches the Worker through a route in wrangler.live.jsonc: the zone's own www redirect answers
+  // https only, and http://www ended in a 522.
   if (
-    event.url.protocol === "http:" &&
-    appUrl.protocol === "https:" &&
-    event.url.host === appUrl.host
+    (event.url.protocol === "http:" &&
+      appUrl.protocol === "https:" &&
+      event.url.host === appUrl.host) ||
+    event.url.host === `www.${appUrl.host}`
   ) {
     redirect(301, appUrl.origin + pathname + search, {
       external: [appUrl.origin],
