@@ -14,10 +14,19 @@ import {
 } from "drizzle-orm";
 import type { Pagination } from "../common/types";
 import type { CreateUserInput } from "#lib/schemas/entities/users.ts";
-import type { UserRole, UserStatus } from "#lib/schemas/contracts/admin/users.ts";
+import type {
+  UserRole,
+  UserStatus,
+} from "#lib/schemas/contracts/admin/users.ts";
 
 /** Registered accounts only: guest checkouts make anonymous users. */
 const isRegistered = sql`${users.isAnonymous} is not true`;
+
+/**
+ * Who an order can be put on: registered accounts, and guests an admin has named. A guest checkout's account is
+ * called "Anonymous" (better-auth's default) until then.
+ */
+const isCustomer = sql`(${isRegistered} or ${users.name} <> 'Anonymous')`;
 
 /** A ban counts until it expires; better-auth lifts expired ones on next sign-in. */
 const isBanned = sql<boolean>`(${users.banned} is true and (${users.banExpiresAt} is null or ${users.banExpiresAt} > now()))`;
@@ -42,8 +51,8 @@ export const _users = {
       filters,
     }: Pagination<{ name: string }>) => {
       const whereClause = cursor
-        ? [lt(users.id, cursor), eq(users.isAnonymous, false)]
-        : [eq(users.isAnonymous, false)];
+        ? [lt(users.id, cursor), isCustomer]
+        : [isCustomer];
       if (filters?.name) {
         whereClause.push(ilike(users.name, `%${filters.name}%`));
       }
