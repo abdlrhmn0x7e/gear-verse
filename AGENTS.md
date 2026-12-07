@@ -629,6 +629,8 @@ one file per legacy component: `hero`, `more-products`, `category-bento`, `why-u
   first page turn, so the first load ships no tRPC client.
 - The phone filters drawer loads on the first press. It keeps a history entry (`closeOnBack("filters")`), and filter
   changes made in it replace that entry, so Back closes it with the filters kept.
+- The sort control renders the select trigger as a plain button. The Bits Select behind it (about 30 KB with
+  floating-ui) loads on hover or focus and mounts open on the first press, in `products-sort-select.svelte`.
 - An unknown category is a 404. A category outside the sitemap gets `robots: noindex, follow`. The SEO copy under a
   sitemap category comes from `CATEGORY_SEO_COPY` in `#lib/listing/category-seo.server.ts`, resolved to strings in the
   load; its FAQ is native `<details name="category-faq">`.
