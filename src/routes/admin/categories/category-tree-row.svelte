@@ -6,20 +6,20 @@
   import PencilIcon from "~icons/lucide/pencil";
   import PlusIcon from "~icons/lucide/plus";
   import TrashIcon from "~icons/lucide/trash";
-  import { usePart } from "@ui-sdk/svelte/primitive";
   import ArabicStatusMarker from "#lib/components/admin/arabic-status-marker.svelte";
   import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index.ts";
   import { iconsMap } from "#lib/icons-map.ts";
   import type { CategoryTree } from "#lib/schemas/entities/category.ts";
   import { cn } from "#lib/utils/cn.ts";
   import { categoryArabicStatus } from "./categories.ts";
-  import { categoryTree } from "./category-tree.ts";
+  import { getCategoryDrop } from "./category-drop.svelte.ts";
 
   let {
     category,
     depth,
     hasChildren,
     open,
+    carried,
     selected,
     onToggle,
     onSelect,
@@ -31,6 +31,8 @@
     depth: number;
     hasChildren: boolean;
     open: boolean;
+    /** Whether it's dragged, itself or under the category that is. */
+    carried: boolean;
     selected: boolean;
     onToggle: () => void;
     onSelect: () => void;
@@ -39,22 +41,35 @@
     onDelete: () => void;
   } = $props();
 
-  const key = $derived(String(category.id));
-  const row = usePart(categoryTree, "row", () => ({ value: key }));
-  const handle = usePart(categoryTree, "handle", () => ({ value: key }));
+  const drop = getCategoryDrop();
+  const dragged = $derived({
+    kind: "category" as const,
+    id: category.id,
+    name: category.name,
+  });
+  const over = $derived(drop.over === category.id);
+  const held = $derived(drop.keyboard && drop.dragged?.id === category.id);
+  let row = $state<HTMLElement>();
 
   const Icon = $derived(iconsMap.get(category.icon) ?? FolderIcon);
   const arabic = $derived(categoryArabicStatus(category));
 </script>
 
+<!-- a drop target: a dragged category lands under it, a dragged product moves into it. The highlight is a layer
+     that fades in, and the drag copy (data-drag-preview) is a lifted card -->
 <div
-  {...row.slot({
-    class: cn(
-      "group flex h-8 items-center gap-1 rounded-lg pr-1 pl-0.5 text-sm transition-colors hover:bg-accent/60",
-      selected && "bg-accent font-medium text-foreground hover:bg-accent",
-      "data-moving:bg-accent data-moving:ring-2 data-moving:ring-primary/30",
-    ),
-  })}
+  bind:this={row}
+  data-drop-target={category.id}
+  data-drop-name={category.name}
+  data-over={over ? "" : undefined}
+  data-carried={carried ? "" : undefined}
+  class={cn(
+    "group relative isolate flex h-8 items-center gap-1 rounded-lg pr-1 pl-0.5 text-sm transition-[color,background-color,opacity] duration-150 ease-out hover:bg-accent/60",
+    selected && "bg-accent font-medium text-foreground hover:bg-accent",
+    "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-lg before:bg-accent before:opacity-0 before:ring-2 before:ring-primary/40 before:transition-opacity before:duration-150 before:ease-out data-over:before:opacity-100",
+    "data-carried:opacity-40",
+    "data-drag-preview:scale-[1.03] data-drag-preview:bg-popover data-drag-preview:font-medium data-drag-preview:opacity-100 data-drag-preview:shadow-lg data-drag-preview:ring-1 data-drag-preview:ring-border data-drag-preview:transition-[scale] motion-reduce:data-drag-preview:scale-100 starting:data-drag-preview:scale-100",
+  )}
 >
   <!-- one guide per level, where legacy's nested lists drew their left border -->
   {#each { length: depth }, level (level)}
@@ -124,12 +139,16 @@
   </DropdownMenu.Root>
 
   <button
+    type="button"
     aria-label="Move {category.name}"
-    title="Drag to move, or press Space then use the arrow keys"
-    {...handle.slot({
-      class:
-        "flex size-6 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity outline-none group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing aria-pressed:opacity-100",
-    })}
+    aria-pressed={held ? "true" : undefined}
+    title="Drag onto another category to put it there, or press Space then Up and Down"
+    data-grip={category.id}
+    style="touch-action:none"
+    onpointerdown={(event) => row && drop.pointerdown(event, row, dragged)}
+    onkeydown={(event) => drop.keydown(event, dragged)}
+    onblur={() => drop.blur(dragged)}
+    class="flex size-6 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity outline-none group-hover:opacity-100 group-data-drag-preview:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing aria-pressed:opacity-100"
   >
     <GripVerticalIcon class="size-4" />
   </button>

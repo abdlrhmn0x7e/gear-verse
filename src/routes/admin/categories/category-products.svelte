@@ -16,11 +16,12 @@
     flattenCategories,
     type CategoryProduct,
   } from "./categories.ts";
+  import { getCategoryDrop } from "./category-drop.svelte.ts";
 
   /**
    * A category's products in the order its page shows them. Dragging (or Space
-   * and the arrows on a grip) sets that order; "Move to" files a product under
-   * another category, as dropping it on the tree did in legacy.
+   * and the arrows on a grip) sets that order; dropping a product on a
+   * category in the tree, or "Move to", files it under that category.
    */
   let {
     categoryId,
@@ -35,6 +36,12 @@
   } = $props();
 
   const queryClient = useQueryClient();
+  const drop = getCategoryDrop();
+  const dragged = (product: CategoryProduct) => ({
+    kind: "product" as const,
+    id: product.id,
+    name: product.title,
+  });
   const destinations = $derived(
     flattenCategories(categories).filter(
       ({ category }) => category.id !== categoryId,
@@ -73,10 +80,22 @@
   const move = createMutation(() => ({
     mutationFn: (input: { id: number; data: { categoryId: number } }) =>
       trpc.admin.products.mutations.editDeep.mutate(input),
+    // the product leaves this category at once, and comes back if the save fails
+    onMutate: async ({ id }) => {
+      const queryKey = categoryProductsKey(categoryId);
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<CategoryProduct[]>(queryKey);
+      queryClient.setQueryData<CategoryProduct[]>(queryKey, (rows) =>
+        rows?.filter((row) => row.id !== id),
+      );
+      return { queryKey, previous };
+    },
     onSuccess: () =>
       void queryClient.invalidateQueries({ queryKey: ["admin", "products"] }),
-    onError: (error) =>
-      toast.error(error.message || "Couldn't move the product"),
+    onError: (error, _input, context) => {
+      if (context) queryClient.setQueryData(context.queryKey, context.previous);
+      toast.error(error.message || "Couldn't move the product");
+    },
   }));
 </script>
 
@@ -119,12 +138,20 @@
     getLabel={(product) => product.title}
     orientation="grid"
     handle
+    preview
     aria-label="Products in this category"
     class="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3"
     itemClass="h-full rounded-2xl"
     handleClass="size-6 shrink-0"
     onReorder={(items) =>
       reorder.mutate({ categoryId, ids: items.map((product) => product.id) })}
+    onDragOutside={(product, point) => drop.hover(dragged(product), point)}
+    onDropOutside={(product, point) => {
+      const target = drop.dropProduct(dragged(product), point);
+      if (target === null) return false;
+      move.mutate({ id: product.id, data: { categoryId: target } });
+      return true;
+    }}
   >
     {#snippet item(product, { index, handle })}
       <div

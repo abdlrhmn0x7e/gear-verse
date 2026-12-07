@@ -16,6 +16,8 @@ export type SortableOptions = {
     details: ChangeDetails<ReorderReason>,
   ) => void;
   orientation?: ReorderOrientation;
+  /** Drag a copy of the item above the page, so it can leave a scrolling container, while the item marks its place. */
+  preview?: boolean;
   /** What screen readers call an item while it moves. */
   label?: (key: string) => string | undefined;
 };
@@ -31,6 +33,7 @@ export const sortable = definePrimitive({
     value: "list",
     onValueChange: "callback",
     orientation: "string",
+    preview: "boolean",
     label: "callback",
   },
   controlled: ["value"],
@@ -50,12 +53,18 @@ export const sortable = definePrimitive({
         set: (value, details) => change("value", value, details),
         orientation: () => context.options().orientation ?? "vertical",
         label: (key) => context.options().label?.(key),
+        get preview() {
+          return context.options().preview ?? false;
+        },
       }),
     };
   },
   slots: (slot) => ({
-    root: slot<{}, { order: string[] }>({
-      state: (state, { api }) => ({ order: api.reorder.order(state) }),
+    root: slot<{}, { order: string[]; dragging: string | null }>({
+      state: (state, { api }) => ({
+        order: api.reorder.order(state),
+        dragging: state.moving?.pointer ? state.moving.key : null,
+      }),
     }),
     item: slot<
       { value: string; handle?: boolean },

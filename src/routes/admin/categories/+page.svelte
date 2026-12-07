@@ -16,6 +16,8 @@
   import { toast } from "#lib/components/ui/toast/index.ts";
   import type { CategoryTree as Category } from "#lib/schemas/entities/category.ts";
   import { trpc } from "#lib/trpc.ts";
+  import { cn } from "#lib/utils/cn.ts";
+  import { SvelteSet } from "svelte/reactivity";
   import {
     categoriesKey,
     categoryProductsKey,
@@ -27,6 +29,7 @@
   } from "./categories.ts";
   import CategoryDetails from "./category-details.svelte";
   import CategoryDrawer from "./category-drawer.svelte";
+  import { CategoryDrop, setCategoryDrop } from "./category-drop.svelte.ts";
   import CategoryTree from "./category-tree.svelte";
   import type { PageProps } from "./$types";
 
@@ -101,22 +104,28 @@
       queryClient.invalidateQueries({ queryKey: ["admin", "categories"] }),
   }));
 
-  function moveTo({
-    id,
-    parentId,
-    index,
-  }: {
-    id: number;
-    parentId: number | null;
-    index: number;
-  }) {
-    // the row lands at once; the list reloads after the save
+  const expanded = new SvelteSet<number>();
+
+  function moveTo(id: number, parentId: number | null) {
+    // the row lands at once, under its new parent unfolded; the list reloads after the save
+    if (parentId !== null) expanded.add(parentId);
     queryClient.setQueryData<Category[]>(
       categoriesKey,
-      (tree) => tree && moveCategory(tree, id, parentId, index),
+      (tree) => tree && moveCategory(tree, id, parentId),
     );
     move.mutate({ id, parent_id: parentId });
   }
+
+  const drop = setCategoryDrop(
+    new CategoryDrop({
+      categories: () => categories,
+      selectedId: () => selected?.id,
+      onMove: moveTo,
+    }),
+  );
+  const toRoot = $derived(
+    drop.dragged?.kind === "category" && drop.accepts("root"),
+  );
 
   const remove = createMutation(() => ({
     mutationFn: (input: { id: number }) =>
@@ -183,17 +192,32 @@
           </Empty.Root>
         {:else}
           <CategoryTree
-            {categories}
             {visible}
             searching={!!search.trim()}
+            {expanded}
             selectedId={selected?.id}
             onSelect={(category) => (selectedId = category.id)}
-            onMove={moveTo}
             onAdd={openAdd}
             onEdit={openEdit}
             onDelete={openDelete}
           />
         {/if}
+      </div>
+
+      <!-- laid over the bottom of the pane, so showing it moves no rows -->
+      <div
+        data-drop-target="root"
+        data-over={drop.over === "root" ? "" : undefined}
+        aria-hidden="true"
+        class={cn(
+          "absolute inset-x-3 bottom-3 isolate flex h-12 items-center justify-center rounded-2xl border border-dashed bg-background text-sm text-muted-foreground transition-[opacity,translate] duration-200 ease-out motion-reduce:translate-y-0",
+          "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-2xl before:bg-accent before:opacity-0 before:ring-2 before:ring-primary/40 before:transition-opacity before:duration-150 before:ease-out data-over:text-foreground data-over:before:opacity-100",
+          toRoot
+            ? "translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-2 opacity-0",
+        )}
+      >
+        Move to the root
       </div>
     </aside>
 

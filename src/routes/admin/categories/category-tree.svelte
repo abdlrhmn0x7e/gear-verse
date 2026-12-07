@@ -1,105 +1,94 @@
 <script lang="ts">
-  import { usePart, usePrimitive } from "@ui-sdk/svelte/primitive";
-  import { setContext } from "svelte";
-  import { SvelteSet } from "svelte/reactivity";
+  import { flip } from "svelte/animate";
+  import { quartOut } from "svelte/easing";
+  import { prefersReducedMotion } from "svelte/motion";
+  import type { SvelteSet } from "svelte/reactivity";
   import type { CategoryTree } from "#lib/schemas/entities/category.ts";
-  import { findParentCategory, flattenCategories } from "./categories.ts";
-  import { categoryTree, type TreeMove } from "./category-tree.ts";
+  import { flattenCategories } from "./categories.ts";
+  import { getCategoryDrop } from "./category-drop.svelte.ts";
   import CategoryTreeRow from "./category-tree-row.svelte";
 
   /**
    * The category tree, folded. A row's grip drags it, with its sub-categories,
-   * to a new parent: sideways to nest or lift it a level, or by Space and the
-   * arrow keys. Only the parent is saved; siblings sort by name.
+   * onto another row to nest it there, or by Space and the arrow keys. Only the
+   * parent is saved; siblings sort by name.
    */
   let {
-    categories,
     visible,
     searching,
+    expanded,
     selectedId,
     onSelect,
-    onMove,
     onAdd,
     onEdit,
     onDelete,
   }: {
-    /** The whole tree, to find a category's parent. */
-    categories: CategoryTree[];
     /** What the search leaves showing. */
     visible: CategoryTree[];
     /** Searching unfolds every branch so the matches show. */
     searching: boolean;
+    /** The ids of the unfolded categories. */
+    expanded: SvelteSet<number>;
     selectedId: number | undefined;
     onSelect: (category: CategoryTree) => void;
-    onMove: (move: {
-      id: number;
-      parentId: number | null;
-      index: number;
-    }) => void;
     onAdd: (category: CategoryTree) => void;
     onEdit: (category: CategoryTree) => void;
     onDelete: (category: CategoryTree) => void;
   } = $props();
 
-  const id = $props.id();
-  const expanded = new SvelteSet<number>();
+  const drop = getCategoryDrop();
 
-  const flat = $derived(flattenCategories(visible));
-  const byKey = $derived(new Map(flat.map((row) => [row.key, row.category])));
-
-  function drop({ key, parent, index }: TreeMove) {
-    const category = byKey.get(key);
-    if (!category) return;
-    const parentId = parent === null ? null : Number(parent);
-    // a move between siblings changes nothing that is stored
-    if ((findParentCategory(categories, category.id)?.id ?? null) === parentId)
-      return;
-    if (parentId !== null) expanded.add(parentId);
-    onMove({ id: category.id, parentId, index });
-  }
-
-  const instance = usePrimitive(categoryTree, () => ({
-    id,
-    value: flat.map(({ key, depth }) => ({ key, depth })),
-    label: (key: string) => byKey.get(key)?.name,
-    onValueChange: (_rows, details) => drop(details),
-  }));
-  setContext(categoryTree, instance);
-  const root = usePart(instance, "root");
-
-  // the rows as they show now (the dragged ones where they would land), minus those inside folded branches
+  // the rows on screen: those inside folded branches drop out, and those under a dragged category go with it
   const shown = $derived.by(() => {
     const folded: number[] = [];
-    return root.state.rows.flatMap(({ key, depth }) => {
+    let carried: number | null = null;
+    const dragged = drop.dragged?.kind === "category" ? drop.dragged.id : null;
+    return flattenCategories(visible).flatMap(({ key, depth, category }) => {
       while (folded.length > 0 && folded.at(-1)! >= depth) folded.pop();
-      const category = byKey.get(key);
-      // the row being moved shows wherever it goes, folded parent or not
-      const hidden = folded.length > 0 && key !== root.state.moving;
-      const hasChildren = !!category?.children?.length;
-      const open = searching || (!!category && expanded.has(category.id));
+      if (carried !== null && depth <= carried) carried = null;
+      if (category.id === dragged) carried = depth;
+      const hasChildren = !!category.children?.length;
+      const open = searching || expanded.has(category.id);
+      const hidden = folded.length > 0;
       if (hidden || !open) folded.push(depth);
-      if (hidden || !category) return [];
-      return [{ key, depth, category, hasChildren, open }];
+      if (hidden) return [];
+      return [
+        { key, depth, category, hasChildren, open, carried: carried !== null },
+      ];
     });
+  });
+
+  $effect(() => {
+    void shown;
+    drop.restoreFocus();
   });
 </script>
 
-<div {...root.slot({ class: "flex flex-col gap-px" })}>
+<div class="flex flex-col gap-px">
   {#each shown as row (row.key)}
-    <CategoryTreeRow
-      category={row.category}
-      depth={row.depth}
-      hasChildren={row.hasChildren}
-      open={row.open}
-      selected={selectedId === row.category.id}
-      onToggle={() =>
-        expanded.has(row.category.id)
-          ? expanded.delete(row.category.id)
-          : expanded.add(row.category.id)}
-      onSelect={() => onSelect(row.category)}
-      onAdd={() => onAdd(row.category)}
-      onEdit={() => onEdit(row.category)}
-      onDelete={() => onDelete(row.category)}
-    />
+    <!-- rows glide to their new place when a category moves, a branch folds or the search narrows -->
+    <div
+      animate:flip={{
+        duration: prefersReducedMotion.current ? 0 : 200,
+        easing: quartOut,
+      }}
+    >
+      <CategoryTreeRow
+        category={row.category}
+        depth={row.depth}
+        hasChildren={row.hasChildren}
+        open={row.open}
+        carried={row.carried}
+        selected={selectedId === row.category.id}
+        onToggle={() =>
+          expanded.has(row.category.id)
+            ? expanded.delete(row.category.id)
+            : expanded.add(row.category.id)}
+        onSelect={() => onSelect(row.category)}
+        onAdd={() => onAdd(row.category)}
+        onEdit={() => onEdit(row.category)}
+        onDelete={() => onDelete(row.category)}
+      />
+    </div>
   {/each}
 </div>

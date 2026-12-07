@@ -86,14 +86,13 @@ export function flattenCategories(
 
 /**
  * The tree with category `id` moved under `parentId` (null for the root), as
- * the server will return it: sub-categories sort by name, and a root keeps
- * the place it was dropped at until the list reloads.
+ * the server will return it: sub-categories sort by name, and a new root goes
+ * last until the list reloads.
  */
 export function moveCategory(
   nodes: CategoryTree[],
   id: number,
   parentId: number | null,
-  rootIndex: number,
 ): CategoryTree[] {
   const moved = findCategory(nodes, id);
   if (!moved) return nodes;
@@ -107,7 +106,7 @@ export function moveCategory(
   const rest = without(nodes);
 
   if (parentId === null) {
-    return rest.toSpliced(rootIndex, 0, moved);
+    return [...rest, moved];
   }
 
   const into = (list: CategoryTree[]): CategoryTree[] =>
