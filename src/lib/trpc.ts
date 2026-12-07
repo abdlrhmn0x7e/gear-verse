@@ -1,4 +1,3 @@
-import { QueryClient } from "@tanstack/svelte-query";
 import { createTRPCClient, httpBatchLink, routerType } from "@trpc/client";
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import superjson from "superjson";
@@ -13,13 +12,6 @@ export const trpc = createTRPCClient({
   router: routerType<AppRouter>(),
   links: [httpBatchLink({ url: "/api/trpc", transformer: superjson })],
 });
-
-/** For the root layout's QueryClientProvider. */
-export function makeQueryClient() {
-  return new QueryClient({
-    defaultOptions: { queries: { staleTime: 30 * 1000 } },
-  });
-}
 
 export type RouterInput = inferRouterInputs<AppRouter>;
 export type RouterOutput = inferRouterOutputs<AppRouter>;

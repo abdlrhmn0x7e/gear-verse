@@ -8,6 +8,19 @@
     <link rel="icon" href="%sveltekit.assets%/favicon-light.ico" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="%sveltekit.assets%/icon.png" type="image/png" sizes="512x512" />
     <link rel="apple-touch-icon" href="%sveltekit.assets%/apple-icon.png" type="image/png" sizes="180x180" />
+    <!-- the toolbar colour follows the site's theme (stored as next-themes did, light by default), set before first paint; +layout.svelte keeps it in step -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme") || "light";
+          if (t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          var m = document.createElement("meta");
+          m.name = "theme-color";
+          m.content = t === "dark" ? "#1b151b" : "#ffffff";
+          document.head.appendChild(m);
+        } catch (e) {}
+      })();
+    </script>
     %sveltekit.head%
   </head>
   <body

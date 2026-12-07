@@ -4,13 +4,14 @@ import {
   useQueryClient,
 } from "@tanstack/svelte-query";
 import { TRPCClientError } from "@trpc/client";
+import { cartQuery } from "#lib/components/cart/cart-query.ts";
 import { trpc, type RouterInput, type RouterOutput } from "#lib/trpc.ts";
 
 export type Cart = RouterOutput["public"]["carts"]["queries"]["find"];
 type CartItem = RouterInput["public"]["carts"]["mutations"]["addItem"];
 
 /** Query key of the visitor's cart; every cart query lives under ["public", "carts"]. */
-export const CART_QUERY_KEY = ["public", "carts", "find"] as const;
+export const CART_QUERY_KEY = cartQuery.queryKey;
 
 /**
  * The visitor's cart, loaded in the browser after hydration so the page's HTML stays the same for everyone. A
@@ -18,8 +19,7 @@ export const CART_QUERY_KEY = ["public", "carts", "find"] as const;
  */
 export function createCartQuery() {
   return createQuery(() => ({
-    queryKey: CART_QUERY_KEY,
-    queryFn: () => trpc.public.carts.queries.find.query(),
+    ...cartQuery,
     retry: false,
   }));
 }

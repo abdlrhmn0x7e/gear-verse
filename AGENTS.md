@@ -206,8 +206,8 @@ Pass `--local <origin>` to compare against `bun run dev`, and `--all` to include
 {/each}
 ```
 
-  The root layout provides the client: `<QueryClientProvider client={makeQueryClient()}>` with `makeQueryClient` from
-  `#lib/trpc.ts`.
+  The root layout creates the `QueryClient` and provides it. It does not import `#lib/trpc.ts`, which would put the
+  tRPC client in every page's first load.
 
 
 ## Design system
@@ -398,7 +398,7 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
 | `products/add-to-cart-button.svelte`         | `productId`, `productTitle`, `disabled`; becomes a quantity stepper and "View cart" once added |
 | `products/buy-now-button.svelte`             | `productId`, `disabled`, `disabledLabel`, `size`, `class`                                     |
 | `products/quantity-stepper.svelte`           | `quantity`, `itemLabel`, `onDecrement`, `onIncrement`, `canIncrement`, `pending`              |
-| `reviews/reviews.svelte`                     | `productId`, `reviews`, `otherReviews`, `signInButton` snippet                                |
+| `reviews/reviews.svelte`                     | `productId`, `reviews`, `otherReviews`                                                        |
 | `reviews/star-rating.svelte`                 | `rating`, `size`                                                                              |
 | `reviews/review-form.svelte`                 | `id`, `onSubmit`, `defaultValues`; the dialogs around it load on first click                  |
 | `trust/trust-promises-panel.svelte`          | `class`                                                                                       |
@@ -425,6 +425,29 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
 - The product page wraps `ProductDetails` in `{#key data.product.id}`, so following a related product starts a new
   selection.
 - `Reviews` renders the same for every visitor on the server: the sign-in prompt, as legacy did. In the browser it
-  reads `/api/auth/get-session` and shows "Write a review", or edit and delete on the visitor's own review. Pass the
-  login dialog's trigger as `signInButton` once it is ported; until then the prompt signs the visitor in anonymously.
+  reads `/api/auth/get-session` and shows "Write a review", or edit and delete on the visitor's own review. The
+  prompt's "Sign in" opens the login dialog, loaded on the first click.
 - The policy rows are native `<details name="policies">`, so they ship no JavaScript.
+
+## Storefront chrome
+
+`src/routes/(public)/+layout.svelte` wraps every storefront page: skip link, navbar, footer and the cart drawer. Its
+`+layout.server.ts` loads the categories menu (cached under the `categories-menu` tag), the WhatsApp number and the
+social links.
+
+- The server HTML never reads the session. `account` in `#lib/components/auth/account.svelte.ts` holds `pending`,
+  `user` and `cartCount`. The browser fills it on idle from `account-loader.ts`, which reads the session, signs a
+  visitor in anonymously and follows the cart count.
+- The header keeps its size while that loads: an inline script sets `<html data-account="user|admin">` from
+  `localStorage` before paint, so a returning visitor gets a slot the size of their avatar and of the admin link.
+- The cart query key is `["public", "carts", "find"]` (`cart/cart-query.ts`). After a cart write, invalidate
+  `["public", "carts"]` and the drawer and the badge both follow.
+- Rarely used parts load when first opened, with `{#await import(...)}`: the search dialog and drawer, the mobile menu,
+  the cart drawer, the sign-in dialog and the profile menu. Keep new chrome of that kind lazy.
+- `closeOnBack(key)` in `#lib/hooks/close-on-back.svelte.ts` gives an overlay a history entry, so the back gesture
+  closes it. `whenIdle(task)` in `#lib/hooks/when-idle.ts` runs work after load, when the browser is idle.
+- `src/app.html` adds `<meta name="theme-color">` before paint from the saved theme and the root layout keeps it in
+  step. Don't pass `themeColors` to ModeWatcher: production renders no such tag.
+- lenis loads on idle for a fine pointer without reduced motion (`smooth-scroll.ts`).
+- Anonymous sign-in accepts only the origin in `PUBLIC_APP_URL`. On another port the visitor gets no session and the
+  cart drawer stays on its loading state.

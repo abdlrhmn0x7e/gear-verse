@@ -38,7 +38,7 @@
 
 <script lang="ts">
   import { ParaglideMessage } from "@inlang/paraglide-js-svelte";
-  import { onMount, type Snippet } from "svelte";
+  import { onMount } from "svelte";
   import CircleCheckBigIcon from "~icons/lucide/circle-check-big";
   import { Badge } from "#lib/components/ui/badge/index.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
@@ -59,14 +59,11 @@
     productId,
     reviews: serverReviews,
     otherReviews,
-    signInButton,
   }: {
     productId: number;
     reviews: Review[];
     /** reviews of other gear, shown while this product has none, with the reviewer's name already shortened */
     otherReviews: FeaturedReview[];
-    /** the "Sign in" control for a visitor without a session, given its label; without it, the label signs them in anonymously */
-    signInButton?: Snippet<[label: Snippet]>;
   } = $props();
 
   const dateFormat = DATE_FORMATS[getLocale()];
@@ -96,11 +93,9 @@
     userId ??= await fetchUserId().catch(() => null);
   }
 
-  async function signInAnonymously() {
-    const { authClient } = await import("#lib/auth-client.ts");
-    await authClient.signIn.anonymous();
-    userId = await fetchUserId().catch(() => null);
-  }
+  // the sign-in dialog loads on the first click
+  let loginWanted = $state(false);
+  let loginOpen = $state(false);
 </script>
 
 <section
@@ -209,20 +204,26 @@
     <p class="self-center text-sm text-muted-foreground">
       <ParaglideMessage message={m.products_reviews_signInPrompt}>
         {#snippet signIn({ children })}
-          {#if signInButton && children}
-            {@render signInButton(children)}
-          {:else}
-            <Button
-              variant="link"
-              class="h-auto border-0 p-0 align-baseline text-foreground underline"
-              onclick={signInAnonymously}
-            >
-              {@render children?.()}
-            </Button>
-          {/if}
+          <Button
+            variant="link"
+            class="h-auto border-0 p-0 align-baseline text-foreground underline"
+            aria-haspopup="dialog"
+            onclick={() => {
+              loginWanted = true;
+              loginOpen = true;
+            }}
+          >
+            {@render children?.()}
+          </Button>
         {/snippet}
       </ParaglideMessage>
     </p>
+    {#if loginWanted}
+      {#await import("#lib/components/auth/login-dialog.svelte") then { default: LoginDialog }}
+        <!-- Google sends the visitor back to this product -->
+        <LoginDialog bind:open={loginOpen} callbackURL={location.pathname} />
+      {/await}
+    {/if}
   {:else if !userHasReviewed}
     <div class="self-center">
       <AddReview {productId} onChange={refresh} />
