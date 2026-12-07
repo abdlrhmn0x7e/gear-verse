@@ -9,7 +9,9 @@ const handleRedirects: Handle = ({ event, resolve }) => {
   const { pathname, search } = event.url;
   // English lives at unprefixed URLs, so /en/... is a permanent redirect to its unprefixed twin
   if (/^\/en(\/|$)/.test(pathname)) {
-    redirect(308, (pathname.slice(3) || "/") + search);
+    // the query re-encoded, as production's redirect does ("a%20b" becomes "a+b")
+    const query = new URLSearchParams(search).toString();
+    redirect(308, (pathname.slice(3) || "/") + (query && `?${query}`));
   }
   return resolve(event);
 };

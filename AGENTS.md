@@ -577,3 +577,17 @@ params.href({ status: "SHIPPED" }); // a link to the current page with a change
   depends on it after hydration.
 
 The rich-text editor is in `components/admin/editor` and the media library in `components/admin/media`.
+
+## Guides, request and connect
+
+- `/guides` and `/guides/[slug]` read their config (slugs, dates, featured category, section order, related guides)
+  from `#lib/seo/guides.ts`, which the sitemap also reads, and their copy from `GUIDE_COPY` in `#lib/guides/copy.ts`,
+  a table of message functions per slug. The load resolves the copy to strings, so the article text travels in the
+  page data and never in a JavaScript chunk. A new guide needs an entry in both, plus its messages.
+- The "in stock" row under a guide is the featured category's newest four products, cached under `recent-products`,
+  `sitemap` and `categories-menu`.
+- `/request?item=…` is a 307 into a WhatsApp chat in the URL's language, or to `/#faq` (`/ar#faq`) when the store has
+  no number. Its `Location` is serialized as `Response.redirect` did, so `'` becomes `%27` as in production.
+- `/connect/*` is English only, as in production: `reroute` in `src/hooks.ts` leaves `/ar/connect/…` unstripped, so it
+  reaches the storefront catch-all and 404s. The connect layout adds `robots: noindex, nofollow`. `/connect/denied`
+  reads the session to name a signed-in non-admin, so its HTML is per visitor, like the other connect routes.
