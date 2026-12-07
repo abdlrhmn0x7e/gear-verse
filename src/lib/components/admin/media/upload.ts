@@ -1,4 +1,3 @@
-import cuid from "cuid";
 import { MAX_UPLOAD_SIZE_BYTES } from "#lib/schemas/contracts/admin/s3.ts";
 import { trpc, type RouterOutput } from "#lib/trpc.ts";
 
@@ -48,68 +47,61 @@ export function rejectionMessage(rejections: FileRejection[]) {
   return `${first.file.name} ${REJECTION_REASONS[first.reason]}, so it wasn't uploaded.${more}`;
 }
 
-/** PUTs a file to a presigned URL, reporting bytes sent; fetch can't report upload progress. */
-function put(url: string, file: File, onProgress: (loaded: number) => void) {
-  return new Promise<boolean>((resolve) => {
+type StoredFile = { name: string; mimeType: string; url: string };
+
+/** Sends one file to the upload route, reporting bytes sent; fetch can't report upload progress. */
+function put(file: File, onProgress: (loaded: number) => void) {
+  return new Promise<StoredFile>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("PUT", url);
+    xhr.open(
+      "PUT",
+      `/admin/media/upload?name=${encodeURIComponent(file.name)}`,
+    );
+    xhr.responseType = "json";
     xhr.setRequestHeader("Content-Type", file.type);
     xhr.upload.onprogress = (event) => onProgress(event.loaded);
-    xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300);
-    xhr.onerror = () => resolve(false);
+    xhr.onload = () =>
+      xhr.status >= 200 && xhr.status < 300
+        ? resolve(xhr.response)
+        : reject(new Error(xhr.response?.message));
+    xhr.onerror = () => reject(new Error());
     xhr.send(file);
   });
 }
 
 /**
- * Uploads files to S3 through presigned URLs, then records them as media.
+ * Uploads files through `/admin/media/upload`, then records them as media.
  * `onProgress` hears the share of bytes sent, from 0 to 1.
  */
 export async function uploadFiles(
   files: File[],
   onProgress?: (progress: number) => void,
 ): Promise<UploadedMedia> {
-  const fileObjects = files.map((file) => ({ file, fileId: cuid() }));
-  const presignedUrls = await trpc.admin.s3.getPresignedUrls.mutate(
-    fileObjects.map(({ file, fileId }) => ({
-      fileId,
-      name: file.name,
-      mimeType: file.type,
-      size: file.size,
-    })),
-  );
-
   const total = files.reduce((sum, file) => sum + file.size, 0) || 1;
-  const loaded = new Map<string, number>();
-  const uploads = await Promise.all(
-    presignedUrls.map((presignedUrl) => {
-      const fileObject = fileObjects.find(
-        ({ fileId }) => fileId === presignedUrl.fileId,
-      );
-      if (!fileObject) throw new Error("File not found");
-
-      return put(presignedUrl.url, fileObject.file, (bytes) => {
-        loaded.set(presignedUrl.fileId, bytes);
+  const loaded = new Map<File, number>();
+  const uploads = await Promise.allSettled(
+    files.map((file) =>
+      put(file, (bytes) => {
+        loaded.set(file, bytes);
         onProgress?.([...loaded.values()].reduce((a, b) => a + b, 0) / total);
-      });
-    }),
+      }),
+    ),
   );
 
   // record nothing unless every file reached the bucket, so no media points at a missing file
-  const failed = uploads.filter((ok) => !ok).length;
-  if (failed > 0) {
-    throw new Error(
-      failed === uploads.length
-        ? "Couldn't upload the files. Try again."
-        : `Couldn't upload ${failed} of ${uploads.length} files. Try again.`,
-    );
+  const failed = uploads.filter((upload) => upload.status === "rejected");
+  if (failed.length > 0) {
+    const reason = failed[0]!.reason?.message;
+    const count =
+      failed.length === uploads.length
+        ? "Couldn't upload the files."
+        : `Couldn't upload ${failed.length} of ${uploads.length} files.`;
+    throw new Error(reason ? `${count} ${reason}.` : `${count} Try again.`);
   }
 
   return trpc.admin.media.mutations.createMany.mutate(
-    presignedUrls.map((presignedUrl) => ({
-      name: presignedUrl.name,
-      mimeType: presignedUrl.mimeType,
-      url: presignedUrl.accessUrl,
-    })),
+    uploads.map(
+      (upload) => (upload as PromiseFulfilledResult<StoredFile>).value,
+    ),
   );
 }

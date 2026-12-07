@@ -319,12 +319,14 @@ writes the same Tiptap JSON the legacy editor did. Its toolbar follows the selec
 - `Dropzone` checks files and uploads nothing. Props: `onFiles(files)` for the files that passed, `onReject(rejections)`
   (defaults to a toast), `multiple`, `disabled`, `uploading`, `progress` (0 to 1), `types`, `accept`, `maxSize` (bytes,
   10 MB by default), an `actions` snippet for buttons beside its own, and `paste`, which also takes files pasted
-  anywhere on the page (the media dialog sets it, so Ctrl+V uploads a copied image).
+  anywhere on the page (the media dialog sets it, so Ctrl+V uploads a copied image). Without `paste`, a dropzone
+  takes a paste only while the pointer is over it.
 - `FileDropzone` is the product form's field: a `Dropzone` that uploads, a "Select existing" dialog, and with `showFiles`
   the picked thumbnails with remove buttons. `onChange(media)` hears the media just uploaded or picked, or what is left
   after a removal.
-- `uploadFiles(files, onProgress)` asks `admin.s3.getPresignedUrls` for URLs, PUTs each file to S3 with progress, then
-  records them with `admin.media.mutations.createMany`. `createUploadMutation()` wraps it for components and invalidates
+- `uploadFiles(files, onProgress)` PUTs each file to `/admin/media/upload` with progress, then records them with
+  `admin.media.mutations.createMany`. The route checks the type and size and passes the file to S3 from the server,
+  so uploads don't depend on the bucket's CORS naming the site's origin. `createUploadMutation()` wraps it for components and invalidates
   `["admin", "media"]`. An upload writes to the live bucket and database, so never run one while testing.
 
 ```svelte

@@ -47,7 +47,7 @@
     /** Bytes. */
     maxSize?: number;
     uploadButtonVariant?: ButtonVariant;
-    /** Also takes files pasted anywhere on the page, such as a copied image or screenshot. */
+    /** Takes files pasted anywhere on the page, such as a copied image. Without it, only while the pointer is over the dropzone. */
     paste?: boolean;
     class?: string;
     /** More buttons beside "Click to select files". */
@@ -58,6 +58,7 @@
   // dragenter and dragleave fire for every child crossed, so count them
   let depth = $state(0);
   const dragActive = $derived(depth > 0);
+  let hovered = $state(false);
   const inactive = $derived(disabled || uploading);
 
   function take(files: File[]) {
@@ -82,7 +83,7 @@
   }
 </script>
 
-<svelte:document onpaste={paste ? pasted : undefined} />
+<svelte:document onpaste={paste || hovered ? pasted : undefined} />
 
 <div
   data-slot="dropzone"
@@ -96,6 +97,8 @@
     inactive && "pointer-events-none opacity-50",
     className,
   )}
+  onpointerenter={() => (hovered = true)}
+  onpointerleave={() => (hovered = false)}
   ondragenter={(event) => {
     if (!hasFiles(event) || inactive) return;
     event.preventDefault();
@@ -161,9 +164,7 @@
     <div class="flex items-center gap-2">
       <CloudUploadIcon class="size-4 text-muted-foreground" />
       <p class="text-sm text-muted-foreground select-none">
-        Drag and drop files here, click to select files{paste
-          ? ", or paste an image"
-          : ""}
+        Drag and drop files here, click to select files, or paste an image
       </p>
     </div>
 
