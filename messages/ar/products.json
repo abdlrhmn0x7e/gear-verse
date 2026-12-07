@@ -105,6 +105,8 @@
 	"products_gallery_photoAlt": "{title}، صورة {index} من {total}",
 	"products_gallery_thumbnails": "صور المنتج",
 	"products_gallery_showPhoto": "اعرض صورة {index} من {total}",
+	"products_gallery_previous": "الصورة اللي قبل",
+	"products_gallery_next": "الصورة اللي بعد",
 	"products_purchase_addToCart": "ضيف للسلة",
 	"products_purchase_viewCart": "شوف السلة",
 	"products_purchase_buyNow": "اشتري دلوقتي",

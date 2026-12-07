@@ -99,6 +99,8 @@
 	"products_gallery_photoAlt": "{title}, photo {index} of {total}",
 	"products_gallery_thumbnails": "Product photos",
 	"products_gallery_showPhoto": "Show photo {index} of {total}",
+	"products_gallery_previous": "Previous photo",
+	"products_gallery_next": "Next photo",
 	"products_purchase_addToCart": "Add to cart",
 	"products_purchase_viewCart": "View cart",
 	"products_purchase_buyNow": "Buy now",
