@@ -271,3 +271,75 @@ primitive there.
 - Switch with `setMode("dark" | "light" | "system")` and read `mode.current` from `mode-watcher`.
 - Colours are tokens in `src/routes/layout.css`, redefined under `.dark`. Style with the tokens, never raw colours.
 - Fonts are self-hosted from `src/lib/fonts`. The layout preloads Geist latin, plus Noto Kufi Arabic under `/ar`.
+
+## Product components
+
+Shared storefront pieces live in `src/lib/components/products`, `reviews`, `trust` and `payment`, with the product
+logic that is not markup in `src/lib/products`. Prop names follow the legacy React components.
+
+### Product logic (`src/lib/products`)
+
+- `selection.svelte.ts`: `ProductSelection` holds the chosen option values. It opens on the first in-stock variant
+  (else the first), keeps the admin's option and value order, and derives `variant`, `price` and `stock`. Share it
+  with `setProductSelection(new ProductSelection(product))`; `getProductSelection()` and `hasProductSelection()` read
+  it. The selection is not in the URL, as in legacy.
+- `stock.ts`: `getStockState(stock, allowBackorder)` returns `in-stock`, `low` (under 4), `out`, `backorder` or
+  `unselected`; `canPurchase(state)`; `getDiscountPercentage(price, strikeThroughPrice)`.
+- `cart.ts`: `createCartQuery()` (key `["public", "carts", "find"]`), `createAddToCart()`, `createRemoveFromCart()`,
+  `findCartLine()`. Writes sign a visitor without a session in anonymously first (`withSession`), and add-to-cart
+  calls `carts.find` once when the new session has no cart yet.
+- `product-page.server.ts`: `getProductPage(slug, locale)` (cached; null for a missing, draft or archived product),
+  `getProductReviews(productId)` (cached under the `reviews` tag), `loadProductDetails(slug, locale, preview)` for
+  the admin preview, and `renderDescription(json)`, which turns the Tiptap JSON into HTML on the server so no editor
+  code reaches the browser.
+
+### Components
+
+| Component                                    | Props                                                                                         |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `products/product-card.svelte`               | `product` (a `getPage` item, `ProductCardItem`), `sizes`, `eager` (first card above the fold) |
+| `products/product-card-skeleton.svelte`      | none                                                                                          |
+| `products/product-row.svelte`, `-item`       | `class`, `children`: a scrolling row of cards                                                 |
+| `products/product-carousel.svelte`, `-item`  | `label`, `rows` (1 or 2), `class`, `children`                                                 |
+| `products/store-tile.svelte`                 | `class`: the "shop everything" tile at the end of a grid                                      |
+| `products/product-details.svelte`            | `product`, `categoryPath`, `descriptionHtml`, `related` (from `getProductPage`), `slug`, `whatsappNumber`, `preview`, `reviews` snippet |
+| `products/product-gallery.svelte`            | `media`, `variantPhotos`, `title`; scrolls to the selected variant's photo                    |
+| `products/product-variant-selector.svelte`   | none; reads the selection                                                                     |
+| `products/product-price.svelte`              | `originalPrice`, `strikeThroughPrice`, `size` (`lg`, `sm`); uses the selection's price when one is set |
+| `products/stock-status.svelte`               | `state` (a `StockState`)                                                                      |
+| `products/purchase-panel.svelte`             | `productId`, `productTitle`, `price`, `strikeThroughPrice`, `showActions`; adds the phone buy bar |
+| `products/add-to-cart-button.svelte`         | `productId`, `productTitle`, `disabled`; becomes a quantity stepper and "View cart" once added |
+| `products/buy-now-button.svelte`             | `productId`, `disabled`, `disabledLabel`, `size`, `class`                                     |
+| `products/quantity-stepper.svelte`           | `quantity`, `itemLabel`, `onDecrement`, `onIncrement`, `canIncrement`, `pending`              |
+| `reviews/reviews.svelte`                     | `productId`, `reviews`, `otherReviews`, `signInButton` snippet                                |
+| `reviews/star-rating.svelte`                 | `rating`, `size`                                                                              |
+| `reviews/review-form.svelte`                 | `id`, `onSubmit`, `defaultValues`; the dialogs around it load on first click                  |
+| `trust/trust-promises-panel.svelte`          | `class`                                                                                       |
+| `payment/pay-on-delivery.svelte`             | `label`, `note` (`null` hides it), `class`                                                    |
+| `product-description.svelte`                 | `html` (from `renderDescription`), `english`, `class`                                         |
+| `image-with-fallback.svelte`                 | `store-image` props with a nullable `src`; shows an icon without one                          |
+| `heading.svelte`                             | `level`, `as`, `class`                                                                        |
+| `max-width-wrapper.svelte`, `spinner.svelte`, `load-more.svelte`, `payment-method.svelte`, `order-icon.svelte` | as in legacy |
+
+```svelte
+<script lang="ts">
+  import ProductCard, { productGridClassName } from "#lib/components/products/product-card.svelte";
+
+  let { data } = $props();
+</script>
+
+<ul class={productGridClassName}>
+  {#each data.products as product, index (product.id)}
+    <li><ProductCard {product} eager={index === 0} /></li>
+  {/each}
+</ul>
+```
+
+- The product page wraps `ProductDetails` in `{#key data.product.id}`, so following a related product starts a new
+  selection.
+- `Reviews` renders the same for every visitor on the server: the sign-in prompt, as legacy did. In the browser it
+  reads `/api/auth/get-session` and shows "Write a review", or edit and delete on the visitor's own review. Pass the
+  login dialog's trigger as `signInButton` once it is ported; until then the prompt signs the visitor in anonymously.
+- The policy rows are native `<details name="policies">`, so they ship no JavaScript.
+- `.env` sets `NODE_ENV="development"`, which makes `bun run build` ship Svelte's dev runtime. Build with
+  `NODE_ENV=production bun run build` before measuring JavaScript.
