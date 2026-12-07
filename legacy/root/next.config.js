@@ -41,14 +41,6 @@ const config = {
   outputFileTracingIncludes: {
     "/*": ["./node_modules/@sentry/server-runtime-injection/build/esm/**/*"],
   },
-  // shortcut: hand-listed renamed product slugs, until slug edits in the admin record their own redirects
-  async redirects() {
-    return ["", "/ar"].map((prefix) => ({
-      source: `${prefix}/products/razer-huntman-v3-pro-tenekyeless-8khz-white-editiongood-condition`,
-      destination: `${prefix}/products/razer-huntsman-v3-pro-tenkeyless-8khz-white-edition-used`,
-      permanent: true,
-    }));
-  },
   images: {
     // shortcut: Vercel's optimizer quota ran out (402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED), so images load straight from S3; remove once the quota is back
     unoptimized: true,

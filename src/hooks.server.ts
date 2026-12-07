@@ -10,18 +10,8 @@ import { getTextDirection } from "#lib/paraglide/runtime.js";
 import { paraglideMiddleware } from "#lib/paraglide/server.js";
 import { isFacetedSearch, isListingPath } from "#lib/seo/faceted.ts";
 
-// shortcut: hand-listed renamed product slugs, until slug edits in the admin record their own redirects
-const redirects = new Map(
-  ["", "/ar"].map((prefix) => [
-    `${prefix}/products/razer-huntman-v3-pro-tenekyeless-8khz-white-editiongood-condition`,
-    `${prefix}/products/razer-huntsman-v3-pro-tenkeyless-8khz-white-edition-used`,
-  ]),
-);
-
 const handleRedirects: Handle = ({ event, resolve }) => {
   const { pathname, search } = event.url;
-  const destination = redirects.get(pathname);
-  if (destination) redirect(308, destination);
   // English lives at unprefixed URLs, so /en/... is a permanent redirect to its unprefixed twin
   if (/^\/en(\/|$)/.test(pathname)) {
     redirect(308, (pathname.slice(3) || "/") + search);
