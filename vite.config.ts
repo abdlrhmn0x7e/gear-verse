@@ -64,6 +64,9 @@ export default defineConfig(({ command }) => ({
           filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
       },
       adapter: adapter(),
+      // SvelteKit's cross-site form check is off here and runs in src/hooks.server.ts (handleCrossSiteForms), which
+      // can exempt the OAuth endpoints that other servers post forms to. The built-in check has no exemptions.
+      csrf: { trustedOrigins: ["*"] },
     }),
     paraglideVitePlugin({
       project: "./project.inlang",

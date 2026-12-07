@@ -1,5 +1,6 @@
 import { error, redirect } from "@sveltejs/kit";
 import { sequence, type Handle } from "@sveltejs/kit/hooks";
+import { dev } from "$app/env";
 import { NOINDEX } from "$app/env/private";
 import { PUBLIC_APP_URL } from "$app/env/public";
 import { getTextDirection } from "#lib/paraglide/runtime.js";
@@ -7,6 +8,51 @@ import { paraglideMiddleware } from "#lib/paraglide/server.js";
 import { isFacetedSearch, isListingPath } from "#lib/seo/faceted.ts";
 
 const appUrl = new URL(PUBLIC_APP_URL);
+
+/**
+ * Called by an OAuth client's server (ChatGPT, Claude), as a form and with no Origin header, as the OAuth spec has it.
+ * They read no cookie: the request proves itself with its code, verifier or token.
+ */
+const OAUTH_CLIENT_ENDPOINTS = new Set([
+  "/api/auth/oauth2/token",
+  "/api/auth/oauth2/revoke",
+  "/api/auth/oauth2/introspect",
+]);
+// what a browser can send to another site without a CORS preflight
+const FORM_CONTENT_TYPES = new Set([
+  "application/x-www-form-urlencoded",
+  "multipart/form-data",
+  "text/plain",
+  "text/ping",
+]);
+const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/**
+ * SvelteKit's cross-site form check (runtime/server/csrf.js), which is switched off in vite.config.ts because it
+ * cannot exempt a route: a form-like write is refused unless its Origin is the site's own. Like SvelteKit's, it does
+ * not run in dev.
+ */
+const handleCrossSiteForms: Handle = ({ event, resolve }) => {
+  const { request, url } = event;
+  const type = request.headers
+    .get("content-type")
+    ?.split(";")[0]
+    ?.trim()
+    .toLowerCase();
+  if (
+    !dev &&
+    WRITE_METHODS.has(request.method) &&
+    (!type || FORM_CONTENT_TYPES.has(type)) &&
+    request.headers.get("origin") !== url.origin &&
+    !OAUTH_CLIENT_ENDPOINTS.has(url.pathname)
+  ) {
+    return new Response(
+      `Cross-site ${request.method} form submissions are forbidden`,
+      { status: 403 },
+    );
+  }
+  return resolve(event);
+};
 
 const handleRedirects: Handle = ({ event, resolve }) => {
   const { pathname, search } = event.url;
@@ -119,6 +165,7 @@ const handleParaglide: Handle = ({ event, resolve }) =>
   );
 
 export const handle = sequence(
+  handleCrossSiteForms,
   handleNoindex,
   handleRedirects,
   handleAuthRateLimit,
