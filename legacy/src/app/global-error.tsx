@@ -1,5 +1,4 @@
 "use client";
-import * as Sentry from "@sentry/nextjs";
 import { HomeIcon, SkullIcon } from "lucide-react";
 import { createTranslator } from "next-intl";
 import Link from "next/link";
@@ -22,10 +21,6 @@ export default function GlobalError({
     messages: { errors: ar ? arErrors : enErrors },
     namespace: "errors.global",
   });
-
-  useEffect(() => {
-    Sentry.captureException(error);
-  }, [error]);
 
   return (
     <html lang={ar ? "ar" : "en"} dir={ar ? "rtl" : "ltr"}>

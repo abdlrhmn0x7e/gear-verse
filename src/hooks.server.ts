@@ -1,11 +1,5 @@
 import { error, redirect } from "@sveltejs/kit";
 import { sequence, type Handle } from "@sveltejs/kit/hooks";
-import {
-  handleErrorWithSentry,
-  initCloudflareSentryHandle,
-  sentryHandle,
-} from "@sentry/sveltekit";
-import { PUBLIC_SENTRY_DSN } from "$app/env/public";
 import { getTextDirection } from "#lib/paraglide/runtime.js";
 import { paraglideMiddleware } from "#lib/paraglide/server.js";
 import { isFacetedSearch, isListingPath } from "#lib/seo/faceted.ts";
@@ -88,14 +82,9 @@ const handleParaglide: Handle = ({ event, resolve }) =>
   );
 
 export const handle = sequence(
-  // without a DSN the SDK stays disabled
-  initCloudflareSentryHandle({ dsn: PUBLIC_SENTRY_DSN }),
-  sentryHandle(),
   handleRedirects,
   handleAuthRateLimit,
   handleAdminGuard,
   handleFacetedNoindex,
   handleParaglide,
 );
-
-export const handleError = handleErrorWithSentry();

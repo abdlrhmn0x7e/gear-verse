@@ -1,4 +1,3 @@
-import * as Sentry from "@sentry/sveltekit";
 import { Resend } from "resend";
 import { ORDER_EMAIL_FROM, RESEND_API_KEY } from "$app/env/private";
 import { PUBLIC_APP_URL } from "$app/env/public";
@@ -48,7 +47,6 @@ export async function sendOrderPlacedEmail(orderId: number) {
     }
   } catch (error) {
     console.error(`Order #${orderId} email failed`, error);
-    Sentry.captureException(error, { extra: { orderId } });
   }
 }
 

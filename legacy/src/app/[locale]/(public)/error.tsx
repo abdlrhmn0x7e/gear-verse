@@ -1,6 +1,5 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
 import { ArrowRightIcon, RotateCwIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "~/i18n/navigation";
@@ -16,10 +15,6 @@ export default function PublicError({
   retry: () => void;
 }) {
   const t = useTranslations("errors.error");
-
-  useEffect(() => {
-    Sentry.captureException(error);
-  }, [error]);
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-4 px-6 pb-12 text-center">

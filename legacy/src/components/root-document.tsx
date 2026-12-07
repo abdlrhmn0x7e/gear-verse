@@ -19,7 +19,6 @@ import { siteJsonLd } from "~/lib/seo/structured-data";
 import { getStoreSettings } from "~/lib/store-settings";
 import { Suspense } from "react";
 
-import * as Sentry from "@sentry/nextjs";
 
 /** The storefront's root layout localizes the title, description and Open Graph locale over this; the admin uses it as is. */
 export const siteMetadata: Metadata = {
@@ -57,9 +56,6 @@ export const siteMetadata: Metadata = {
       { url: "/icon.png", type: "image/png", sizes: "512x512" },
     ],
     apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
-  },
-  other: {
-    ...Sentry.getTraceData(),
   },
 };
 

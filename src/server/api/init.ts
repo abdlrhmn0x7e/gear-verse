@@ -2,7 +2,6 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
-import * as Sentry from "@sentry/sveltekit";
 import { getRequestEvent } from "$app/server";
 
 import { getSession } from "../auth";
@@ -112,12 +111,6 @@ const adminMiddleware = t.middleware(async ({ next, ctx }) => {
   return next({ ctx: { ...ctx, user } });
 });
 
-const sentryMiddleware = t.middleware(
-  Sentry.trpcMiddleware({
-    attachRpcInput: true,
-  }),
-);
-
 /**
  * Rate limit middleware for public/anonymous requests.
  * Uses IP address as identifier. 30 requests per minute.
@@ -186,14 +179,10 @@ const adminRateLimitMiddleware = t.middleware(async ({ next, ctx }) => {
   return next({ ctx });
 });
 
-export const publicProcedure = t.procedure
-  .use(sentryMiddleware)
-  .use(publicRateLimitMiddleware);
+export const publicProcedure = t.procedure.use(publicRateLimitMiddleware);
 export const protectedProcedure = t.procedure
-  .use(sentryMiddleware)
   .use(authMiddleware)
   .use(protectedRateLimitMiddleware);
 export const adminProcedure = t.procedure
-  .use(sentryMiddleware)
   .use(adminMiddleware)
   .use(adminRateLimitMiddleware);
