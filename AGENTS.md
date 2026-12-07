@@ -453,3 +453,127 @@ social links.
 - lenis loads on idle for a fine pointer without reduced motion (`smooth-scroll.ts`).
 - Anonymous sign-in accepts only the origin in `PUBLIC_APP_URL`. On another port the visitor gets no session and the
   cart drawer stays on its loading state.
+
+## Admin
+
+The admin lives at `/admin`, in English only, outside locale routing. `hooks.server.ts` 404s every admin route unless
+the session is an admin's, so no admin HTML or data reaches anyone else. `src/routes/admin/+layout.server.ts` checks
+again and gives pages `user` through `parent()`. Admin pages are per-user and not cached, so they may render session
+data on the server. Strings are English, written in the components; admin copy has no Paraglide messages.
+
+Section agents work in `src/routes/admin/<section>/`. `/admin/brands` and `/admin/users` are the worked examples. When a
+section is done, delete its legacy files (`legacy/src/app/admin/<section>`, its tables, drawers, dialogs and forms).
+
+### A section page
+
+1. `<section>.ts` holds the row type (`RouterOutput[...]`), the URL schema, the procedure input and the query key.
+2. `+page.server.ts` reads the URL with `parseQuery(schema, url.searchParams)` and calls the application layer
+   (`app.admin.<router>.queries.<name>(input)`). It returns the input with the data.
+3. `+page.svelte` reads the URL with `queryState(schema)`, queries tRPC with the load's data as `initialData` (only
+   while the input still matches the loaded one) and `placeholderData: keepPreviousData`, builds a TanStack table and
+   renders it in `ListGrid` inside `PageLayout`.
+4. Row actions open one drawer or dialog per page, not one per row: keep `selected` and which dialog is open in page
+   state. A form inside per row trips superforms' duplicate form id warning.
+5. A mutation invalidates its router's queries: `queryClient.invalidateQueries({ queryKey: ["admin", "brands"] })`.
+   An order change calls `refreshOrderViews(queryClient)` from `#lib/admin/list-queries.ts`. The application layer
+   already expires the server cache after a write.
+
+Forms validate in the browser with superforms in SPA mode and submit through tRPC, as in
+`src/routes/admin/brands/brand-form.svelte`: `superForm(defaults(initial, zod4(schema)), { SPA: true, id, validators,
+onUpdate: ({ form }) => form.valid && submit(form.data) })` with formsnap's `Form.Field`. Give each form a unique `id`.
+`FormDrawer` puts the submit button in the drawer's footer with `form={formId}`.
+
+```ts
+// brands.ts
+export const brandsInput = { pageSize: 500 };
+export const brandsKey = ["admin", "brands", "getPage", brandsInput] as const;
+export const brandsQuery = { q: string.default(""), sort: sortBy(["name", "productCount"]), page: integer.default(1) };
+
+// +page.server.ts
+export const load: PageServerLoad = async () => ({ brands: await app.admin.brands.queries.getPage(brandsInput) });
+```
+
+```svelte
+<!-- +page.svelte -->
+<script lang="ts">
+  let { data }: PageProps = $props();
+  const params = queryState(brandsQuery);
+  const brands = createQuery(() => ({
+    queryKey: brandsKey,
+    queryFn: () => trpc.admin.brands.queries.getPage.query(brandsInput),
+    initialData: data.brands,
+  }));
+  const table = createTable({
+    features: dataGridFeatures,
+    columns,
+    get data() {
+      return brands.data?.data ?? [];
+    },
+    getRowId: (row) => String(row.id),
+    ...urlListState(params), // sort and page live in the URL
+  });
+</script>
+
+<PageLayout title="Brands" contentWidth="table">
+  {#snippet actions()}<AddBrandDrawer />{/snippet}
+  <ListGrid {table} isFetching={brands.isFetching} noun={["brand", "brands"]} />
+</PageLayout>
+```
+
+### URL state
+
+`queryState(schema)` from `#lib/query-state.svelte.ts` is the nuqs of this app. The parsers are in
+`#lib/query-params.ts`: `string`, `integer`, `number`, `boolean`, `oneOf(values)`, `arrayOf(parser)`, `sortBy(ids)`
+("name.desc" as `{ id, desc }`), each with `.default(value)`. A value equal to its default stays out of the URL.
+
+```ts
+const params = queryState({ q: string.default(""), status: oneOf(orderStatuses), page: integer.default(1) });
+params.status; // reactive, null when absent
+params.set({ q: "aria", page: null }, { debounce: 300, replace: true }); // null returns a value to its default
+params.href({ status: "SHIPPED" }); // a link to the current page with a change
+```
+
+- `set` is shallow by default: the URL changes without running load functions, and reads follow it, so Back and
+  Forward restore the values. Pass `shallow: false` for a param the load reads.
+- Changes show at once and reach the URL together, so several `set` calls in one handler make one history entry.
+- A search box binds a writable `$derived` of the param and calls `set` with `debounce` and `replace` on input.
+- The schemas shared between sections are in `#lib/admin/list-queries.ts`: `productsQuery`, `ordersQuery` (with
+  `toOrdersFilter`) and `inventoryQuery`.
+
+### Data grid
+
+`DataGrid` (`#lib/components/data-grid/index.ts`) renders a TanStack Svelte Table v9 table built with
+`dataGridFeatures`. `ListGrid` wraps it for a list page: loading skeleton, empty state, a stats bar under it, and
+`onLoadMore` for infinite lists.
+
+- Columns are `DataGridColumn<Row>[]`. `header: sortHeader("Products")` makes a sortable header. `meta` takes
+  `headerTitle`, `headerClassName` and `cellClassName`.
+- Render a component cell with `renderComponent(Cell, props)`, or a snippet declared in the markup with
+  `renderSnippet(snippet, args)`.
+- `selectColumn()` adds row checkboxes (give the table `enableRowSelection`). `DataGridRowHandle` and the `reorder`
+  prop drag rows into a new order. `DataGridRowExpand` and the `expanded` snippet show a panel under a row.
+- `onRowClick` fires on a click or Enter on the row, never on a control inside it.
+- `DataGridPagination` goes in `ListGrid`'s `stats` snippet. `urlListState(params)` keeps sort and page in the URL; a
+  list the server sorts and pages also passes `manualSorting` and `manualPagination`.
+
+### Shared pieces
+
+`src/lib/components/admin/` holds what more than one section uses:
+
+- Layout: `page-layout.svelte` (title, actions, toolbar, `contentWidth` reading, full, fill or table),
+  `save-bar.svelte`, `page-skeleton.svelte`. The shell and sidebar are `admin-shell.svelte` and
+  `admin-sidebar.svelte`. The page header is 58px with its line, as tall as the sidebar header, and a toolbar row is
+  54px, as tall as the sidebar's first group, so the lines under them run straight across the window. Keep toolbar
+  controls 38px tall or less, and draw no other line under the header.
+- Lists: `list-grid.svelte`, `list-stat.svelte`, `search-input.svelte` (`/` focuses it), `filter-pill.svelte` (a
+  one-of filter). The filter chips for many-valued filters are `Filters` in `#lib/components/filters/index.ts`; a
+  chip reaches the URL once it has a value.
+- Overlays: `form-drawer.svelte` (side drawer on desktop, bottom drawer on phones) and `confirm-dialog.svelte`.
+- Status: `order-status.ts` with `order-status-badge.svelte`, `payment-method-badge.svelte`, `arabic-status-badge.svelte`,
+  `arabic-status-marker.svelte`, `mark-arabic-reviewed-button.svelte`.
+- Actions: `copy-button.svelte` (and `Clipboard` in `#lib/admin/clipboard.svelte.ts`), `whatsapp-actions.svelte`.
+- Drafts: `Drafts<T>` in `#lib/admin/drafts.svelte.ts` keeps unsaved forms in localStorage under the key the Next.js
+  admin used, with `draft-selector.svelte` and `draft-status.svelte`. It loads in the browser only, so render what
+  depends on it after hydration.
+
+The rich-text editor is in `components/admin/editor` and the media library in `components/admin/media`.

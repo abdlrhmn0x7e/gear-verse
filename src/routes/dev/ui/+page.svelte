@@ -47,6 +47,7 @@
   import * as Tooltip from "#lib/components/ui/tooltip/index.ts";
   import { iconsMap } from "#lib/icons-map.ts";
   import { getLocale } from "#lib/paraglide/runtime.js";
+  import AdminPrimitives from "./admin-primitives.svelte";
 
   const ar = getLocale() === "ar";
   const image =
@@ -600,4 +601,6 @@
       {/each}
     </div>
   </section>
+
+  <AdminPrimitives heading={section} />
 </main>

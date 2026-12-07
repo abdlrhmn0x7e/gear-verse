@@ -102,12 +102,13 @@ export const _users = {
           banReason: users.banReason,
           banExpiresAt: users.banExpiresAt,
           createdAt: users.createdAt,
+          // "users"."id" spelled out: a one-table select leaves ${users.id} unqualified, which the subquery reads as its own id
           orderCount:
-            sql<number>`(select count(*) from ${orders} where ${orders.userId} = ${users.id})`.mapWith(
+            sql<number>`(select count(*) from ${orders} where ${orders.userId} = "users"."id")`.mapWith(
               Number,
             ),
           lastActiveAt:
-            sql<Date | null>`(select max(${sessions.updatedAt}) from ${sessions} where ${sessions.userId} = ${users.id})`.mapWith(
+            sql<Date | null>`(select max(${sessions.updatedAt}) from ${sessions} where ${sessions.userId} = "users"."id")`.mapWith(
               sessions.updatedAt,
             ),
         })
