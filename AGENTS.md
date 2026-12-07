@@ -271,3 +271,29 @@ primitive there.
 - Switch with `setMode("dark" | "light" | "system")` and read `mode.current` from `mode-watcher`.
 - Colours are tokens in `src/routes/layout.css`, redefined under `.dark`. Style with the tokens, never raw colours.
 - Fonts are self-hosted from `src/lib/fonts`. The layout preloads Geist latin, plus Noto Kufi Arabic under `/ar`.
+
+## Storefront chrome
+
+`src/routes/(public)/+layout.svelte` wraps every storefront page: skip link, navbar, footer and the cart drawer. Its
+`+layout.server.ts` loads the categories menu (cached under the `categories-menu` tag), the WhatsApp number and the
+social links.
+
+- The server HTML never reads the session. `account` in `#lib/components/auth/account.svelte.ts` holds `pending`,
+  `user` and `cartCount`. The browser fills it on idle from `account-loader.ts`, which reads the session, signs a
+  visitor in anonymously and follows the cart count.
+- The header keeps its size while that loads: an inline script sets `<html data-account="user|admin">` from
+  `localStorage` before paint, so a returning visitor gets a slot the size of their avatar and of the admin link.
+- The cart query key is `["public", "carts", "find"]` (`cart/cart-query.ts`). After a cart write, invalidate
+  `["public", "carts"]` and the drawer and the badge both follow.
+- Rarely used parts load when first opened, with `{#await import(...)}`: the search dialog and drawer, the mobile menu,
+  the cart drawer, the sign-in dialog and the profile menu. Keep new chrome of that kind lazy.
+- `closeOnBack(key)` in `#lib/hooks/close-on-back.svelte.ts` gives an overlay a history entry, so the back gesture
+  closes it. `whenIdle(task)` in `#lib/hooks/when-idle.ts` runs work after load, when the browser is idle.
+- `src/app.html` adds `<meta name="theme-color">` before paint from the saved theme and the root layout keeps it in
+  step. Don't pass `themeColors` to ModeWatcher: production renders no such tag.
+- lenis loads on idle for a fine pointer without reduced motion (`smooth-scroll.ts`). Sentry loads on idle from
+  `src/hooks.client.ts`, only when `PUBLIC_SENTRY_DSN` is set.
+- `.env` sets `NODE_ENV=development`, which makes `bun run build` a dev Svelte build. Measure JavaScript with
+  `NODE_ENV=production bun run build`.
+- Anonymous sign-in accepts only the origin in `PUBLIC_APP_URL`. On another port the visitor gets no session and the
+  cart drawer stays on its loading state.
