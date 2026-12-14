@@ -54,6 +54,9 @@ export const _products = {
       return data.public.products.queries.getPriceRange(filters);
     },
 
+    findMerchantFeedProducts: () =>
+      data.public.products.queries.findMerchantFeedProducts(),
+
     findAllSlugs: async () => {
       const slugs = await data.public.products.queries.findAllSlugs();
 

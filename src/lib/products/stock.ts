@@ -35,17 +35,17 @@ export function getDiscountPercentage(
   return Math.round(((strikeThroughPrice - price) / strikeThroughPrice) * 100);
 }
 
+type PricedVariant = {
+  overridePrice: number | null;
+  stock: number;
+  options: Record<string, { value: string }>;
+};
+
 /**
  * The variant a product page opens on: the one at the price the store's card shows, which is the lowest. Among
  * variants at that price, the first in stock, else the first, in the admin's option order (variants arrive unordered).
  */
-export function openingVariant<
-  V extends {
-    overridePrice: number | null;
-    stock: number;
-    options: Record<string, { value: string }>;
-  },
->(
+export function openingVariant<V extends PricedVariant>(
   variants: V[],
   options: { name: string; values: string[] }[],
   price: number,
@@ -66,4 +66,21 @@ export function openingVariant<
     .filter((variant) => priceOf(variant) === lowest)
     .sort((a, b) => order(a).localeCompare(order(b)));
   return cheapest.find((variant) => variant.stock > 0) ?? cheapest[0];
+}
+
+export function openingOffer(product: {
+  price: number;
+  stock: number | null;
+  variants: PricedVariant[];
+  options: Parameters<typeof openingVariant>[1];
+}) {
+  const variant = openingVariant(
+    product.variants,
+    product.options,
+    product.price,
+  );
+  return {
+    price: variant?.overridePrice ?? product.price,
+    inStock: ((variant ? variant.stock : product.stock) ?? 0) > 0,
+  };
 }

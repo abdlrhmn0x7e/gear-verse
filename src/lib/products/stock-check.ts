@@ -1,6 +1,6 @@
 // Self-check for openingVariant: `bun src/lib/products/stock-check.ts` exits non-zero on a regression.
 import assert from "node:assert/strict";
-import { openingVariant } from "./stock.ts";
+import { openingOffer, openingVariant } from "./stock.ts";
 
 const options = [
   { name: "Plug", values: ["3.5mm", "Type-C"] },
@@ -56,5 +56,22 @@ assert.equal(
   2,
 );
 assert.equal(opens([]), undefined);
+
+assert.deepEqual(
+  openingOffer({
+    price: 1000,
+    stock: 5,
+    options,
+    variants: [
+      variant(1, "3.5mm", "No", 1200, 5),
+      variant(2, "Type-C", "No", 900, 0),
+    ],
+  }),
+  { price: 900, inStock: false },
+);
+assert.deepEqual(
+  openingOffer({ price: 1000, stock: 3, options: [], variants: [] }),
+  { price: 1000, inStock: true },
+);
 
 console.log("stock-check: ok");

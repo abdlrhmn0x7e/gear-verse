@@ -5,6 +5,7 @@ import {
   getProductPage,
   getProductReviews,
 } from "#lib/products/product-page.server.ts";
+import { openingOffer } from "#lib/products/stock.ts";
 import { pageMetadata } from "#lib/seo/metadata.ts";
 import { productMetaDescription, productPageTitle } from "#lib/seo/product.ts";
 import {
@@ -54,7 +55,11 @@ export const load: PageServerLoad = async ({ params, url }) => {
     }),
     jsonLd: [
       productJsonLd({
-        product: metadata,
+        product: {
+          ...metadata,
+          ...openingOffer(details.product),
+          allowBackorder: details.product.allowBackorder,
+        },
         categoryPath: details.categoryPath,
         locale,
         origin: url.origin,

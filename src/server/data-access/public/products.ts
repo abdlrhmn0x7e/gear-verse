@@ -25,7 +25,7 @@ import {
 } from "#server/db/schema/index.ts";
 import { getCategoryIdsBySlug } from "../common/category-ids";
 import { fullVariantsCTE, variantsCTE, type FullVariant } from "../common/cte";
-import { inStockSql, listedPriceSql } from "../common/purchasable";
+import { listedPriceSql } from "../common/purchasable";
 import type { Pagination } from "../common/types";
 import {
   getProductsOrdering,
@@ -38,6 +38,34 @@ import { englishFallback, localized } from "../common/localized";
 function localizedSummary(locale: Locale) {
   return localized<string>(products.summary, products.summaryAr, locale);
 }
+
+const productSelection = {
+  price: products.price,
+  allowBackorder: products.allowBackorder,
+  stock: inventoryItems.quantity,
+  variants: sql<FullVariant[]>`coalesce(${fullVariantsCTE.json}, '[]'::jsonb)`,
+  // the admin's option and value order; a variant's `options` object can't carry it, since jsonb sorts its keys
+  options: sql<{ name: string; values: string[] }[]>`coalesce((
+    select jsonb_agg(
+      jsonb_build_object(
+        'name', po.name,
+        'values', (
+          select coalesce(jsonb_agg(pov.value order by pov."order", pov.id), '[]'::jsonb)
+          from product_option_values pov
+          where pov.product_option_id = po.id
+        )
+      )
+      order by po."order", po.id
+    )
+    from product_options po
+    where po.product_id = ${products.id}
+  ), '[]'::jsonb)`,
+};
+
+const productInventory = and(
+  eq(inventoryItems.productId, products.id),
+  isNull(inventoryItems.productVariantId),
+);
 
 export const _products = {
   queries: {
@@ -183,9 +211,9 @@ export const _products = {
       return db
         .with(fullVariantsCTE)
         .select({
+          ...productSelection,
           id: products.id,
           title: products.title,
-          price: products.price,
           strikeThroughPrice: products.strikeThroughPrice,
           summary: localizedSummary(locale),
           description: localized<JSONContent>(
@@ -208,33 +236,12 @@ export const _products = {
           published: products.published,
           condition: products.condition,
           categoryId: products.categoryId,
-          allowBackorder: products.allowBackorder,
-          stock: inventoryItems.quantity,
 
           brand: {
             name: brands.name,
             logoUrl: brandsMedia.url,
           },
 
-          variants: sql<
-            FullVariant[]
-          >`coalesce(${fullVariantsCTE.json}, '[]'::jsonb)`,
-          // the admin's option and value order; a variant's `options` object can't carry it, since jsonb sorts its keys
-          options: sql<{ name: string; values: string[] }[]>`coalesce((
-            select jsonb_agg(
-              jsonb_build_object(
-                'name', po.name,
-                'values', (
-                  select coalesce(jsonb_agg(pov.value order by pov."order", pov.id), '[]'::jsonb)
-                  from product_option_values pov
-                  where pov.product_option_id = po.id
-                )
-              )
-              order by po."order", po.id
-            )
-            from product_options po
-            where po.product_id = ${products.id}
-          ), '[]'::jsonb)`,
           thumbnailUrl: sql<string>`${media.url}`,
           media: sql<
             string[]
@@ -255,13 +262,7 @@ export const _products = {
           eq(productMediaSubQuery.productId, products.id),
         )
         .leftJoin(media, eq(media.id, products.thumbnailMediaId))
-        .leftJoin(
-          inventoryItems,
-          and(
-            eq(inventoryItems.productId, products.id),
-            isNull(inventoryItems.productVariantId),
-          ),
-        )
+        .leftJoin(inventoryItems, productInventory)
         .leftJoin(seo, eq(seo.productId, products.id))
 
         .where(
@@ -308,8 +309,6 @@ export const _products = {
           },
           thumbnailUrl: sql<string>`${media.url}`,
           media: sql<string[]>`coalesce(${productMedia.urls}, '[]'::jsonb)`,
-          inStock: inStockSql(products.id),
-          allowBackorder: products.allowBackorder,
           reviews: {
             count: sql<number>`(
               select count(*)::int from ${reviews}
@@ -341,6 +340,27 @@ export const _products = {
         .limit(1)
         .then(([product]) => product);
     },
+
+    findMerchantFeedProducts: () =>
+      db
+        .with(fullVariantsCTE)
+        .select({
+          ...productSelection,
+          id: products.id,
+          slug: products.slug,
+          title: products.title,
+          summary: products.summary,
+          condition: products.condition,
+          brand: brands.name,
+          thumbnailUrl: media.url,
+        })
+        .from(products)
+        .innerJoin(brands, eq(products.brandId, brands.id))
+        .innerJoin(media, eq(products.thumbnailMediaId, media.id))
+        .leftJoin(fullVariantsCTE, eq(fullVariantsCTE.productId, products.id))
+        .leftJoin(inventoryItems, productInventory)
+        .where(and(eq(products.published, true), eq(products.archived, false)))
+        .orderBy(products.id),
 
     findAllSlugs: async () => {
       return db
