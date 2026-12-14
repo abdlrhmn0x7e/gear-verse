@@ -12,6 +12,7 @@
   import * as Item from "#lib/components/ui/item/index.ts";
   import { toast } from "#lib/components/ui/toast/index.ts";
   import { localizeHref } from "#lib/i18n/navigation.ts";
+  import type { OrderPaymentMethod } from "#lib/orders/status.ts";
   import { m } from "#lib/paraglide/messages.js";
   import { getLocale } from "#lib/paraglide/runtime.js";
   import type { CompleteCheckoutInput } from "#lib/schemas/contracts/public/checkout.ts";
@@ -45,7 +46,8 @@
       .map((item) => item.title),
   );
 
-  // the form and the desktop summary sit in separate parts of the page, so the page holds the governorate for both
+  // Both summaries follow the address and payment method selected in the form.
+  let paymentMethod = $state<OrderPaymentMethod>("COD");
   let governorate = $state<AddressGovernoratesEnum | null>(null);
 
   const checkout = createMutation(() => ({
@@ -88,6 +90,7 @@
           )}
         >
           <CheckoutForm
+            bind:paymentMethod
             initialAddresses={data.addresses}
             initialEmail={data.email}
             onSubmit={(input: CompleteCheckoutInput) => checkout.mutate(input)}
@@ -96,7 +99,7 @@
           />
 
           <div class="block xl:hidden">
-            <OrderSummary {cart} {governorate} isMobile />
+            <OrderSummary {cart} {governorate} {paymentMethod} isMobile />
           </div>
         </div>
 
@@ -110,8 +113,9 @@
                 <a
                   href={localizeHref("/products")}
                   class="text-foreground underline decoration-from-font underline-offset-4"
-                  >{@render children?.()}</a
                 >
+                  {@render children?.()}
+                </a>
               {/snippet}
             </ParaglideMessage>
           </p>
@@ -155,8 +159,10 @@
                       <a
                         href={whatsAppLink(data.whatsappNumber)}
                         target="_blank"
-                        rel="noopener">{@render children?.()}</a
+                        rel="noopener"
                       >
+                        {@render children?.()}
+                      </a>
                     {:else}
                       {@render children?.()}
                     {/if}
@@ -175,10 +181,21 @@
               <a
                 href={localizeHref("/returns")}
                 class="text-foreground underline decoration-from-font underline-offset-4"
-                >{@render children?.()}</a
               >
+                {@render children?.()}
+              </a>
             {/snippet}
           </ParaglideMessage>
+          <a href={localizeHref("/terms")} class="underline underline-offset-4">
+            {m.info_terms_title()}
+          </a>
+          ·
+          <a
+            href={localizeHref("/privacy")}
+            class="underline underline-offset-4"
+          >
+            {m.info_privacy_title()}
+          </a>
         </p>
 
         <!-- pinned to the bottom on phones, but in flow at the end, so it never hides what's after it -->
@@ -209,7 +226,7 @@
     <div
       class="hidden [scrollbar-width:none] xl:sticky xl:top-24 xl:block xl:max-h-[calc(100dvh-7rem)] xl:self-start xl:overflow-y-auto xl:rounded-3xl"
     >
-      <OrderSummary {cart} {governorate} />
+      <OrderSummary {cart} {governorate} {paymentMethod} />
     </div>
   </MaxWidthWrapper>
 </section>

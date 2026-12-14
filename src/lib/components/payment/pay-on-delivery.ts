@@ -2,7 +2,7 @@ import type { Component } from "svelte";
 import type { SVGAttributes } from "svelte/elements";
 import BanknoteIcon from "~icons/lucide/banknote";
 
-export type PayOnDeliveryMethod = {
+export type PaymentMethod = {
   name: string;
   /** a line icon for methods without a brand mark (cash) */
   icon?: Component<SVGAttributes<SVGSVGElement>>;
@@ -12,8 +12,8 @@ export type PayOnDeliveryMethod = {
   label?: string;
 };
 
-/** The ways customers pay: the shipping fee in advance by InstaPay or wallet, the rest to the courier in cash, InstaPay or wallet. */
-export const PAY_ON_DELIVERY_METHODS: readonly PayOnDeliveryMethod[] = [
+/** Cash is collected on delivery. Transfers go directly to the store before dispatch. */
+export const PAYMENT_MARKS: readonly PaymentMethod[] = [
   { name: "Cash", icon: BanknoteIcon, label: "Cash" },
   {
     name: "InstaPay",

@@ -11,6 +11,7 @@
   import * as Field from "#lib/components/ui/field/index.ts";
   import { Input } from "#lib/components/ui/input/index.ts";
   import { toast } from "#lib/components/ui/toast/index.ts";
+  import type { OrderPaymentMethod } from "#lib/orders/status.ts";
   import { trpc, type RouterInput } from "#lib/trpc.ts";
 
   /**
@@ -24,6 +25,7 @@
     order: {
       id: number;
       status: OrderStatusValue;
+      paymentMethod: OrderPaymentMethod;
       trackingNumber?: string | null;
     };
     /** after the status is saved, for a page that renders the order from load data and must reload it */
@@ -85,7 +87,13 @@
       <AlertDialog.Header>
         <AlertDialog.Title>Ship order #{order.id}?</AlertDialog.Title>
         <AlertDialog.Description>
-          Its status becomes Shipped and the customer sees it on its way.
+          {#if order.paymentMethod === "ONLINE"}
+            Verify that the full amount, including shipping, has been paid
+            before dispatch.
+          {:else}
+            Verify that the shipping fee has been paid. The courier collects
+            only the remaining balance in cash.
+          {/if}
         </AlertDialog.Description>
       </AlertDialog.Header>
       <Field.Field>

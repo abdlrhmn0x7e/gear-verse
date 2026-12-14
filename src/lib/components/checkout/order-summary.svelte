@@ -3,6 +3,7 @@
   import CartStockNotice from "#lib/components/cart/cart-stock-notice.svelte";
   import Heading from "#lib/components/heading.svelte";
   import ImageWithFallback from "#lib/components/image-with-fallback.svelte";
+  import type { OrderPaymentMethod } from "#lib/orders/status.ts";
   import type { Cart } from "#lib/products/cart.ts";
   import { AspectRatio } from "#lib/components/ui/aspect-ratio/index.ts";
   import * as Card from "#lib/components/ui/card/index.ts";
@@ -15,9 +16,11 @@
   let {
     cart,
     governorate,
+    paymentMethod,
     isMobile = false,
   }: {
     cart: Cart;
+    paymentMethod: OrderPaymentMethod;
     governorate: AddressGovernoratesEnum | null;
     /** the stacked list under the form, below xl */
     isMobile?: boolean;
@@ -83,8 +86,10 @@
       </div>
     {/each}
 
-    <Separator />
-    <OrderTotals {subtotal} {governorate} />
+    {#if items.length}
+      <Separator />
+      <OrderTotals {subtotal} {governorate} {paymentMethod} />
+    {/if}
   </div>
 {:else}
   <Card.Root class="h-fit space-y-3">
@@ -128,9 +133,10 @@
         {/each}
       </div>
 
-      <Separator />
-
-      <OrderTotals {subtotal} {governorate} />
+      {#if items.length}
+        <Separator />
+        <OrderTotals {subtotal} {governorate} {paymentMethod} />
+      {/if}
     </Card.Content>
   </Card.Root>
 {/if}

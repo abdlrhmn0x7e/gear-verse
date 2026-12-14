@@ -172,7 +172,7 @@
     {:else}
       {@const data = details.data}
       {@const { address, user } = data}
-      {@const total = data.items.reduce(
+      {@const subtotal = data.items.reduce(
         (sum, item) => sum + item.quantity * item.price,
         0,
       )}
@@ -189,8 +189,8 @@
         mapsUrl,
         `Order #${data.id}`,
         data.paymentMethod === "COD"
-          ? `Cash on delivery: ${formatCurrency(total, "en")}`
-          : "Prepaid",
+          ? `Cash on delivery: ${formatCurrency(subtotal, "en")} (shipping prepaid)`
+          : "No payment due to the courier.",
       ]
         .filter(Boolean)
         .join("\n")}
@@ -385,6 +385,11 @@
               method={data.paymentMethod}
             />{/snippet}
           {@render detailRow("Payment method", payment)}
+          {#if data.shippingFee !== null}
+            {@const fee = formatCurrency(data.shippingFee, "en")}
+            {#snippet shipping()}{fee}{/snippet}
+            {@render detailRow("Shipping", shipping)}
+          {/if}
           {#snippet placedAt()}
             <span class="tabular-nums">{placed(data.createdAt)}</span>
           {/snippet}
@@ -399,7 +404,10 @@
           <div class="flex items-center justify-between gap-2">
             <Heading level={4}>Order Items</Heading>
             <p class="text-sm text-muted-foreground">
-              Total Amount - {formatCurrency(total, "en")}
+              {data.shippingFee === null ? "Subtotal" : "Total"} · {formatCurrency(
+                subtotal + (data.shippingFee ?? 0),
+                "en",
+              )}
             </p>
           </div>
 

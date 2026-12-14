@@ -1,15 +1,15 @@
 import {
+  legacyOrderConfirmation,
   orderMessageItems,
   orderMessageVariant,
   renderOrderMessage,
+  withDefaultTemplates,
 } from "#lib/order-message.ts";
-import { SHIPPING_RATES } from "#lib/shipping-rates.ts";
 import { tryCatch } from "#lib/utils/try-catch.ts";
 import { toWhatsAppNumber, whatsAppLink } from "#lib/whatsapp.ts";
 import type { AddressGovernoratesEnum } from "#lib/schemas/entities/address.ts";
 import { m } from "#lib/paraglide/messages.js";
 import { data } from "#server/data-access/index.ts";
-import { withDefaultTemplates } from "../admin/settings";
 
 type ConfirmationOrder = Awaited<
   ReturnType<typeof data.admin.dashboard.queries.confirmationOrders>
@@ -36,17 +36,20 @@ export async function withWhatsApp(
       ? toWhatsAppNumber(order.phoneNumber)
       : null;
     const message = renderOrderMessage(
-      templates[
-        orderMessageVariant({ paymentMethod: order.paymentMethod, backordered })
-      ],
+      order.shippingFee === null
+        ? legacyOrderConfirmation
+        : templates[
+            orderMessageVariant({
+              paymentMethod: order.paymentMethod,
+              backordered,
+            })
+          ],
       {
         ...orderMessageItems(order.lines),
         name: order.customerName,
         phone: number ? `+${number}` : (order.phoneNumber ?? ""),
         address: arabicAddressLine(order),
-        shipping_fee: order.governorate
-          ? String(SHIPPING_RATES[order.governorate])
-          : "",
+        shipping_fee: order.shippingFee?.toString() ?? "",
         total: order.total.toLocaleString("en"),
         order_id: String(order.id),
       },

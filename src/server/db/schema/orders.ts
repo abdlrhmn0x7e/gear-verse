@@ -42,6 +42,8 @@ export const orders = pgTable(
       .notNull()
       .references(() => addresses.id),
 
+    // Null for orders placed before checkout included a fixed shipping fee.
+    shippingFee: integer("shipping_fee"),
     paymentMethod: orderPaymentMethodsEnum("payment_method").notNull(),
     status: orderStatusEnum("status").notNull().default("PENDING"),
     // the Aramex shipment number, set once the order ships
@@ -53,7 +55,10 @@ export const orders = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (table) => [index("orders_user_id_idx").on(table.userId)],
+  (table) => [
+    index("orders_user_id_idx").on(table.userId),
+    check("orders_shipping_fee_non_negative", sql`${table.shippingFee} >= 0`),
+  ],
 );
 export const orderRelations = relations(orders, ({ one, many }) => ({
   user: one(users, {

@@ -1,3 +1,4 @@
+import { productIdentifiers } from "#lib/products/identifiers.ts";
 import { openingOffer } from "#lib/products/stock.ts";
 import { absoluteUrl, SITE_NAME } from "#lib/seo/site.ts";
 import { app } from "#server/application/index.ts";
@@ -22,6 +23,10 @@ export const GET: RequestHandler = async () => {
 
     const title = Array.from(product.title).slice(0, 150).join("");
     const summary = Array.from(product.summary).slice(0, 5000).join("");
+    const identifiers = productIdentifiers(
+      product.slug,
+      product.variants.length,
+    );
     items.push(`    <item>
       <g:id>${product.id}</g:id>
       <title>${escapeXml(title)}</title>
@@ -29,6 +34,8 @@ export const GET: RequestHandler = async () => {
       <link>${escapeXml(absoluteUrl(`/products/${product.slug}`))}</link>
       <g:image_link>${escapeXml(absoluteUrl(product.thumbnailUrl))}</g:image_link>
       <g:brand>${escapeXml(product.brand)}</g:brand>
+      ${identifiers ? `<g:gtin>${identifiers.gtin13}</g:gtin>` : ""}
+      ${identifiers?.mpn ? `<g:mpn>${escapeXml(identifiers.mpn)}</g:mpn>` : ""}
       <g:condition>${product.condition.toLowerCase()}</g:condition>
       <g:price>${price.toFixed(2)} EGP</g:price>
       <g:availability>${inStock ? "in_stock" : "out_of_stock"}</g:availability>

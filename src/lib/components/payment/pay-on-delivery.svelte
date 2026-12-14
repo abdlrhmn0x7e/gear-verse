@@ -2,7 +2,7 @@
   import { m } from "#lib/paraglide/messages.js";
   import { getLocale } from "#lib/paraglide/runtime.js";
   import { cn } from "#lib/utils/cn.ts";
-  import { PAY_ON_DELIVERY_METHODS } from "./pay-on-delivery.ts";
+  import { PAYMENT_MARKS } from "./pay-on-delivery.ts";
 
   /** A label and note with the accepted methods as logo tiles; stacks when its container is narrow. */
   let {
@@ -11,7 +11,7 @@
     class: className,
   }: {
     label?: string;
-    /** pass null where the surrounding copy already explains shipping; shipping is confirmed per order, so the default never quotes a fee */
+    /** pass null where the surrounding copy already explains shipping */
     note?: string | null;
     class?: string;
   } = $props();
@@ -32,7 +32,7 @@
       {/if}
     </div>
     <ul aria-label={label} class="flex flex-wrap gap-2">
-      {#each PAY_ON_DELIVERY_METHODS as method (method.name)}
+      {#each PAYMENT_MARKS as method (method.name)}
         <li
           class="inline-flex h-11 items-center gap-1.5 rounded-xl bg-logo-tile px-3.5 text-sm font-semibold tracking-tight whitespace-nowrap text-logo-tile-foreground"
         >

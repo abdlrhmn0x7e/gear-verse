@@ -10,7 +10,7 @@
   import { getLocale, localizeHref } from "#lib/i18n/navigation.ts";
   import { localizedCopyProps } from "#lib/arabic.ts";
   import { m } from "#lib/paraglide/messages.js";
-  import { cn } from "#lib/utils/cn.ts";
+  import { STORE_EMAIL } from "#lib/seo/site.ts";
 
   let {
     categories,
@@ -29,6 +29,7 @@
     { label: m.footer_requestItem, href: "/#request" },
     { label: m.footer_faq, href: "/#faq" },
     { label: m.footer_myOrders, href: "/orders" },
+    { label: m.info_shipping_title, href: "/shipping" },
     { label: m.footer_returns, href: "/returns" },
   ];
 
@@ -38,21 +39,10 @@
 </script>
 
 <footer class="mx-auto w-full max-w-7xl px-4 pt-16 pb-8 md:px-6 lg:px-8">
-  <!-- with a Contact column, tablets give the brand its own row so the three link columns have room for the number -->
   <div
-    class={cn(
-      "dark contrast-tile grid gap-12 rounded-3xl p-8 md:p-12",
-      whatsappNumber
-        ? "md:grid-cols-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]"
-        : "md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]",
-    )}
+    class="dark contrast-tile grid gap-12 rounded-3xl p-8 md:grid-cols-3 md:p-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.25fr)]"
   >
-    <div
-      class={cn(
-        "flex flex-col items-start gap-6",
-        whatsappNumber && "md:col-span-3 lg:col-span-1",
-      )}
-    >
+    <div class="flex flex-col items-start gap-6 md:col-span-3 lg:col-span-1">
       <a
         href={localizeHref("/")}
         class="rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
@@ -62,6 +52,9 @@
       <p class="max-w-xs text-pretty text-muted-foreground">
         {m.footer_tagline()}
       </p>
+      <a class={linkClassName} href={localizeHref("/about")}>
+        {m.info_about_title()}
+      </a>
       <SocialLinks links={socialLinks} />
     </div>
 
@@ -101,11 +94,25 @@
       </ul>
     </nav>
 
-    {#if whatsappNumber}
-      <section aria-labelledby="footer-contact" class="space-y-4">
-        <h2 id="footer-contact" class="text-sm font-medium">
-          {m.footer_contact()}
-        </h2>
+    <section aria-labelledby="footer-contact" class="space-y-4">
+      <h2 id="footer-contact" class="text-sm font-medium">
+        <a
+          href={localizeHref("/contact")}
+          class="rounded-sm underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-focus"
+        >
+          {m.info_contact_title()}
+        </a>
+      </h2>
+      <div class="text-sm">
+        <a
+          href={`mailto:${STORE_EMAIL}`}
+          dir="ltr"
+          class="{linkClassName} max-w-full [overflow-wrap:anywhere]"
+        >
+          {STORE_EMAIL}
+        </a>
+      </div>
+      {#if whatsappNumber}
         <div class="space-y-1.5 text-sm">
           <WhatsAppNumberLink
             number={whatsappNumber}
@@ -115,24 +122,34 @@
           </WhatsAppNumberLink>
           <p class="text-muted-foreground">{m.footer_chatOnWhatsApp()}</p>
         </div>
-      </section>
-    {/if}
+      {/if}
+    </section>
 
     <PayOnDelivery
       label={m.footer_waysToPay()}
-      note={m.footer_paymentNote()}
-      class={cn(
-        "border-t pt-8 md:col-span-3",
-        whatsappNumber && "lg:col-span-4",
-      )}
+      class="border-t pt-8 md:col-span-3 lg:col-span-4"
     />
   </div>
 
-  <p class="px-2 pt-6 text-sm text-muted-foreground">
-    <!-- the year and the Latin brand name are isolated, or an Arabic line would order them left to right -->
-    <ParaglideMessage message={m.footer_copyright}>
-      {#snippet year()}<bdi>{new Date().getFullYear()}</bdi>{/snippet}
-      {#snippet brand({ children })}<bdi>{@render children?.()}</bdi>{/snippet}
-    </ParaglideMessage>
-  </p>
+  <div
+    class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-2 pt-6 text-sm text-muted-foreground"
+  >
+    <p>
+      <!-- the year and the Latin brand name are isolated, or an Arabic line would order them left to right -->
+      <ParaglideMessage message={m.footer_copyright}>
+        {#snippet year()}<bdi>{new Date().getFullYear()}</bdi>{/snippet}
+        {#snippet brand({ children })}<bdi>
+            {@render children?.()}
+          </bdi>{/snippet}
+      </ParaglideMessage>
+    </p>
+    <div class="flex flex-wrap gap-x-6">
+      <a href={localizeHref("/privacy")} class={linkClassName}>
+        {m.info_privacy_title()}
+      </a>
+      <a href={localizeHref("/terms")} class={linkClassName}>
+        {m.info_terms_title()}
+      </a>
+    </div>
+  </div>
 </footer>

@@ -10,7 +10,7 @@
 
   const methods = {
     COD: { icon: HandCoinsIcon, label: "Cash on delivery" },
-    ONLINE: { icon: CreditCardIcon, label: "Online payment" },
+    ONLINE: { icon: CreditCardIcon, label: "InstaPay or mobile wallet" },
   };
   const entry = $derived(methods[method]);
 </script>

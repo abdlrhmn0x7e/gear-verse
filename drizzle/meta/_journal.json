@@ -113,6 +113,13 @@
       "when": 1796619371543,
       "tag": "0015_seo_arabic",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797251712767,
+      "tag": "0016_fixed_shipping_fee",
+      "breakpoints": true
     }
   ]
 }

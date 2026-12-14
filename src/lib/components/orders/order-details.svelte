@@ -239,24 +239,24 @@
       <dt class="text-muted-foreground">{m.orders_subtotal()}</dt>
       <dd class="tabular-nums">{formatCurrency(subtotal)}</dd>
     </div>
-    {#if order.status !== "CANCELLED"}
+    {#if order.shippingFee !== null || order.status !== "CANCELLED"}
       <div class="flex justify-between gap-4">
         <dt class="text-muted-foreground">{m.orders_shipping()}</dt>
         <dd class="text-end">
-          {order.status === "PENDING" || order.status === "CONTACTED"
+          {order.shippingFee === null
             ? m.orders_details_shippingPending()
-            : m.orders_details_shippingPaid()}
+            : formatCurrency(order.shippingFee)}
         </dd>
       </div>
     {/if}
     <div class="flex items-baseline justify-between gap-4 pt-1">
       <dt class="font-medium">{m.orders_total()}</dt>
       <dd class="text-base font-medium tabular-nums">
-        {formatCurrency(subtotal)}
-        {#if order.status !== "CANCELLED"}
+        {formatCurrency(subtotal + (order.shippingFee ?? 0))}
+        {#if order.shippingFee === null && order.status !== "CANCELLED"}
           <span class="text-sm font-normal text-muted-foreground">
-            {m.orders_plusShipping()}</span
-          >
+            {m.orders_plusShipping()}
+          </span>
         {/if}
       </dd>
     </div>
@@ -272,17 +272,22 @@
         </svelte:element>
         <address class="text-sm text-muted-foreground not-italic">
           <!-- typed in Arabic or English, so each part is isolated from the punctuation around it -->
-          <span class="block text-foreground"><bdi>{address.fullName}</bdi></span>
+          <span class="block text-foreground">
+            <bdi>{address.fullName}</bdi>
+          </span>
           <span class="block">
             <ParaglideMessage message={m.orders_details_addressParts}>
-              {#snippet first()}<bdi>{address.buildingNameOrNumber}</bdi>{/snippet}
+              {#snippet first()}<bdi>
+                  {address.buildingNameOrNumber}
+                </bdi>{/snippet}
               {#snippet second()}<bdi>{address.address}</bdi>{/snippet}
             </ParaglideMessage>
           </span>
           {#if address.floor || address.apartment}
             <span class="block">
               {[
-                address.floor && m.orders_details_floor({ floor: address.floor }),
+                address.floor &&
+                  m.orders_details_floor({ floor: address.floor }),
                 address.apartment &&
                   m.orders_details_apartment({ apartment: address.apartment }),
               ]
@@ -299,7 +304,9 @@
           {#if address.additionalDetails}
             <span class="block"><bdi>{address.additionalDetails}</bdi></span>
           {/if}
-          <span class="block tabular-nums" dir="ltr">{address.phoneNumber}</span>
+          <span class="block tabular-nums" dir="ltr">
+            {address.phoneNumber}
+          </span>
         </address>
       </div>
     {/if}
@@ -312,9 +319,6 @@
         <p class="flex items-center gap-2 text-sm">
           <HandCoinsIcon class="size-4 shrink-0" />
           {m.orders_details_cashOnDelivery()}
-        </p>
-        <p class="mt-1 text-sm text-pretty text-muted-foreground">
-          {m.orders_details_codNote()}
         </p>
       {:else}
         <p class="flex items-center gap-2 text-sm">

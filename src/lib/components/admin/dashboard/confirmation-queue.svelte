@@ -1,6 +1,8 @@
 <script lang="ts">
   import { invalidateAll } from "$app/navigation";
+  import { createMutation, useQueryClient } from "@tanstack/svelte-query";
   import CircleCheckIcon from "~icons/lucide/circle-check";
+  import CircleXIcon from "~icons/lucide/circle-x";
   import ClockIcon from "~icons/lucide/clock";
   import PhoneIcon from "~icons/lucide/phone";
   import {
@@ -10,23 +12,41 @@
     isOverdue,
     telLink,
   } from "#lib/admin/dashboard/format.ts";
+  import { refreshOrderViews } from "#lib/admin/list-queries.ts";
+  import ConfirmDialog from "#lib/components/admin/confirm-dialog.svelte";
   import NextStatusButton from "#lib/components/admin/orders/next-status-button.svelte";
   import WhatsappActions from "#lib/components/admin/whatsapp-actions.svelte";
   import { Badge } from "#lib/components/ui/badge/index.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
+  import { toast } from "#lib/components/ui/toast/index.ts";
+  import { trpc, type RouterOutput } from "#lib/trpc.ts";
   import { cn } from "#lib/utils/cn.ts";
-  import type { Dashboard } from "./kpi-cards.svelte";
   import Panel from "./panel.svelte";
   import PanelEmpty from "./panel-empty.svelte";
 
-  type PendingOrder = Dashboard["pending"]["orders"][number];
+  type Pending = RouterOutput["admin"]["dashboard"]["queries"]["pending"];
+  type PendingOrder = Pending["orders"][number];
 
-  /** Pending then contacted orders, oldest first: who to call, what they ordered, and the three things to do about it. */
+  /** Pending then contacted orders, oldest first. */
   let {
     pending,
     now,
     class: className,
-  }: { pending: Dashboard["pending"]; now: Date; class?: string } = $props();
+  }: { pending: Pending; now: Date; class?: string } = $props();
+
+  const queryClient = useQueryClient();
+  let selected = $state<PendingOrder | null>(null);
+  let cancelOpen = $state(false);
+  const cancel = createMutation(() => ({
+    mutationFn: (id: number) =>
+      trpc.admin.orders.mutations.update.mutate({ id, status: "CANCELLED" }),
+    onSuccess: async (_, id) => {
+      toast.success(`Order #${id} cancelled`);
+      await Promise.all([refreshOrderViews(queryClient), invalidateAll()]);
+      cancelOpen = false;
+    },
+    onError: (error) => toast.error(error.message),
+  }));
 
   function itemSummary(order: PendingOrder) {
     const [only] = order.lines;
@@ -44,7 +64,7 @@
 
 <Panel
   title="Needs confirmation"
-  description="Call or WhatsApp each order to confirm it and collect the shipping fee before it ships."
+  description="Before dispatch, verify payment of the shipping fee for cash on delivery or the full amount for prepaid orders."
   link={{ href: "/admin/orders?status=PENDING", label: "View all orders" }}
   class={className}
 >
@@ -69,7 +89,7 @@
         {@const where = area(order)}
         <li class="@container/row py-3">
           <div
-            class="flex flex-col gap-2.5 @xl/row:flex-row @xl/row:items-center @xl/row:gap-4"
+            class="flex flex-col gap-2.5 @3xl/row:flex-row @3xl/row:items-center @3xl/row:gap-4"
           >
             <div class="flex min-w-0 flex-1 items-start gap-3">
               <div class="min-w-0 flex-1">
@@ -81,6 +101,9 @@
                   >
                     #{order.id}
                   </a>
+                  {#if order.paymentMethod === "ONLINE"}
+                    <Badge variant="secondary">Prepay</Badge>
+                  {/if}
                 </p>
                 <p class="flex min-w-0 gap-1 text-xs text-muted-foreground">
                   {#if where}<span class="shrink-0">{where} ·</span>{/if}
@@ -123,8 +146,23 @@
                   Call
                 </Button>
               {/if}
-              <WhatsappActions confirmation={order} />
+              <WhatsappActions confirmation={order} size="icon-sm" />
               <NextStatusButton {order} onUpdated={invalidateAll} />
+              <Button
+                id="cancel-order-{order.id}"
+                variant="destructive-ghost"
+                size="sm"
+                class="text-destructive"
+                aria-label="Cancel order #{order.id}"
+                disabled={cancel.isPending}
+                onclick={() => {
+                  selected = order;
+                  cancelOpen = true;
+                }}
+              >
+                <CircleXIcon data-icon="inline-start" />
+                Cancel order
+              </Button>
             </div>
           </div>
         </li>
@@ -132,3 +170,17 @@
     </ul>
   {/if}
 </Panel>
+
+{#if selected}
+  {@const order = selected}
+  <ConfirmDialog
+    bind:open={cancelOpen}
+    title="Cancel order #{order.id}?"
+    description="This will cancel the order for {order.customerName} and return reserved items to stock."
+    cancelLabel="Keep order"
+    confirmLabel="Cancel order"
+    confirmIcon={CircleXIcon}
+    pending={cancel.isPending}
+    onConfirm={() => cancel.mutate(order.id)}
+  />
+{/if}

@@ -13,7 +13,7 @@
 
   const Icon = $derived(method === "COD" ? HandCoinsIcon : CreditCardIcon);
   const label = $derived(
-    method === "COD" ? "Cash on delivery" : "Online payment",
+    method === "COD" ? "Cash on delivery" : "InstaPay or mobile wallet",
   );
 </script>
 

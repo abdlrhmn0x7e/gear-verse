@@ -57,6 +57,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
       productJsonLd({
         product: {
           ...metadata,
+          variantCount: details.product.variants.length,
           ...openingOffer(details.product),
           allowBackorder: details.product.allowBackorder,
         },

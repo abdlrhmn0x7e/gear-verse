@@ -133,19 +133,29 @@ export const TIMELINE_STATE = {
   stopped: m.orders_timeline_state_stopped,
 };
 
+export const PAYMENT_METHODS = {
+  COD: {
+    title: m.orders_details_cashOnDelivery,
+    body: m.orders_details_codNote,
+  },
+  ONLINE: {
+    title: m.orders_details_onlinePayment,
+    body: m.orders_details_onlineNote,
+  },
+} satisfies Record<
+  OrderPaymentMethod,
+  { title: () => string; body: () => string }
+>;
+
 const STEPS = {
   whatsapp: {
     title: m.orders_steps_whatsapp_title,
     body: m.orders_steps_whatsapp_body,
   },
-  prepay: { title: m.orders_steps_prepay_title, body: m.orders_steps_prepay_body },
-  payRest: {
-    title: m.orders_steps_payRest_title,
-    body: m.orders_steps_payRest_body,
-  },
-  payRestShipped: {
-    title: m.orders_steps_payRestShipped_title,
-    body: m.orders_steps_payRestShipped_body,
+  ...PAYMENT_METHODS,
+  cashBalance: {
+    title: m.orders_details_cashOnDelivery,
+    body: m.orders_nextStep_SHIPPED_COD,
   },
   checkGear: {
     title: m.orders_steps_checkGear_title,
@@ -158,18 +168,22 @@ type NextStep = keyof typeof STEPS;
 export function nextSteps(
   order: Pick<Order, "status" | "paymentMethod">,
 ): { title: string; body: string }[] | string {
-  const cod = order.paymentMethod === "COD";
+  const { paymentMethod } = order;
   const steps = (keys: NextStep[]) =>
     keys.map((key) => ({ title: STEPS[key].title(), body: STEPS[key].body() }));
 
   switch (order.status) {
     case "PENDING":
     case "CONTACTED":
-      return steps(["whatsapp", ...(cod ? (["prepay", "payRest"] as const) : [])]);
+      return steps(["whatsapp", paymentMethod]);
     case "CONFIRMED":
-      return steps([...(cod ? (["payRest"] as const) : []), "checkGear"]);
+      return steps([paymentMethod, "checkGear"]);
     case "SHIPPED":
-      return steps([...(cod ? (["payRestShipped"] as const) : []), "checkGear"]);
+      return steps(
+        paymentMethod === "COD"
+          ? ["cashBalance", "checkGear"]
+          : ["checkGear"],
+      );
     case "DELIVERED":
       return steps(["checkGear"]);
     case "CANCELLED":

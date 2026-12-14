@@ -19,21 +19,22 @@ export const orderMessageVariantLabels: Record<
 > = {
   cod: {
     label: "Cash on delivery",
-    description: "Every item is in stock and the customer pays on delivery.",
+    description:
+      "The customer prepays shipping and pays the courier the rest in cash.",
   },
   codBackorder: {
     label: "Cash on delivery, backorder",
     description:
-      "At least one item is out of stock and sourced for the order, paid on delivery.",
+      "The order includes backordered items. The customer prepays shipping and pays the courier the rest in cash.",
   },
   online: {
-    label: "Paid online",
-    description: "Every item is in stock and the order is already paid.",
+    label: "InstaPay or mobile wallet",
+    description: "Verify full payment before shipping.",
   },
   onlineBackorder: {
-    label: "Paid online, backorder",
+    label: "InstaPay or mobile wallet, backorder",
     description:
-      "At least one item is out of stock and sourced for the order, already paid.",
+      "The order includes backordered items. Verify full payment before shipping.",
   },
 };
 
@@ -62,8 +63,8 @@ export const orderMessagePlaceholders = [
     sample:
       "145 محور طه حسين، التجمع الأول، مبنى 145، الدور 3، شقة 7، مدينة القاهرة الجديدة، القاهرة، أمام أكاديمية الشرطة",
   },
-  { key: "shipping_fee", label: "Shipping fee", sample: "120" },
-  { key: "total", label: "Order total", sample: "1,450" },
+  { key: "shipping_fee", label: "Shipping fee", sample: "125" },
+  { key: "total", label: "Total including shipping", sample: "1,575" },
   { key: "order_id", label: "Order number", sample: "1042" },
 ] as const;
 export type OrderMessagePlaceholder =
@@ -132,7 +133,7 @@ export function orderMessageVariant({
 }
 
 const greeting = `السلام عليكم،
-بتواصل مع حضرتك من GearVerse لتأكيد أوردر:
+بتواصل مع حضرتك من Gear Verse لتأكيد أوردر:
 
 {{items}}`;
 
@@ -147,13 +148,40 @@ const customer = `
 رقم الموبايل: {{phone}}
 العنوان: {{address}}`;
 
+/** Orders that predate fixed fees have no recorded amount to request. */
+export const legacyOrderConfirmation = greeting + customer;
+
 const shippingFee = `
 
 هستأذنك تحول مصاريف الشحن فقط {{shipping_fee}}ج على إنستا باي 01060902778 لتأكيد الأوردر.`;
 
+const cash = shippingFee + " والباقي كاش للمندوب عند الاستلام.";
+const transfer = `
+
+إجمالي الطلب شامل الشحن {{total}}ج. برجاء تحويل المبلغ بالكامل عن طريق إنستا باي أو محفظة موبايل قبل الشحن.`;
+
 export const defaultOrderMessageTemplates: OrderMessageTemplates = {
-  cod: greeting + customer + shippingFee,
-  codBackorder: greeting + backorderNote + customer + shippingFee,
-  online: greeting + customer,
-  onlineBackorder: greeting + backorderNote + customer,
+  cod: greeting + customer + cash,
+  codBackorder: greeting + backorderNote + customer + cash,
+  online: greeting + customer + transfer,
+  onlineBackorder: greeting + backorderNote + customer + transfer,
 };
+
+/** Update saved copies of the old payment instructions while keeping the store's custom backorder message. */
+export function withDefaultTemplates(
+  saved: Partial<OrderMessageTemplates> | null | undefined,
+): OrderMessageTemplates {
+  const templates = { ...defaultOrderMessageTemplates, ...saved };
+  const update = (text: string, payment: string) => {
+    if (text.endsWith(customer + shippingFee)) {
+      return text.slice(0, -shippingFee.length) + payment;
+    }
+    return text.endsWith(customer) ? text + payment : text;
+  };
+  return {
+    cod: update(templates.cod, cash),
+    codBackorder: update(templates.codBackorder, cash),
+    online: update(templates.online, transfer),
+    onlineBackorder: update(templates.onlineBackorder, transfer),
+  };
+}

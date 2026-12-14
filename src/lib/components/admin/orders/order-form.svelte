@@ -53,14 +53,12 @@
     {
       id: "COD",
       title: "Cash on delivery",
-      description: "Paid when the order arrives.",
-      disabled: false,
+      description: "Prepay shipping and pay the courier the rest in cash.",
     },
     {
       id: "ONLINE",
-      title: "Online payment",
-      description: "Coming soon.",
-      disabled: true,
+      title: "InstaPay or mobile wallet",
+      description: "Pay in full before shipping.",
     },
   ] as const;
 
@@ -239,7 +237,6 @@
           <Field.Field
             orientation="horizontal"
             data-invalid={!!errors.paymentMethod}
-            data-disabled={paymentMethod.disabled}
           >
             <Field.Content>
               <Field.Title>{paymentMethod.title}</Field.Title>
@@ -249,7 +246,6 @@
               value={paymentMethod.id}
               id="order-payment-{paymentMethod.id}"
               aria-invalid={!!errors.paymentMethod}
-              disabled={paymentMethod.disabled}
             />
           </Field.Field>
         </Field.Label>

@@ -25,7 +25,12 @@ export async function GET() {
       path: `/guides/${guide.slug}`,
       lastModified: new Date(guide.dateModified),
     })),
+    { path: "/about" },
+    { path: "/contact" },
+    { path: "/shipping" },
     { path: "/returns" },
+    { path: "/privacy" },
+    { path: "/terms" },
     ...categories.map((category) => ({
       path: `/categories/${category.slug}`,
       lastModified: category.updatedAt,

@@ -40,7 +40,8 @@
         cursor: pageParam,
       }),
     initialPageParam: undefined,
-    getNextPageParam: (lastPage: OrdersPage) => lastPage.nextCursor ?? undefined,
+    getNextPageParam: (lastPage: OrdersPage) =>
+      lastPage.nextCursor ?? undefined,
     initialData: { pages: [firstPage], pageParams: [undefined] },
   }));
 
@@ -171,10 +172,10 @@
               <span class="text-base font-medium tabular-nums">
                 {formatCurrency(order.totalPrice)}
               </span>
-              {#if order.status !== "CANCELLED"}
+              {#if order.shippingFee === null && order.status !== "CANCELLED"}
                 <span class="text-muted-foreground">
-                  {m.orders_plusShipping()}</span
-                >
+                  {m.orders_plusShipping()}
+                </span>
               {/if}
             </p>
           </div>

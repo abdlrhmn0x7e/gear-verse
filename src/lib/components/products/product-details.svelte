@@ -367,6 +367,11 @@
       ? m.products_stock_backorderNote({ days: BACKORDER_LEAD_DAYS })
       : m.products_policies_deliveryBody()}
   </p>
+  <p>
+    <a href={localizeHref("/shipping")} class={inlineLinkClass}>
+      {m.info_shipping_title()}
+    </a>
+  </p>
 {/snippet}
 
 {#snippet authenticityBody()}

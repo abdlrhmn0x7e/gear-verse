@@ -39,7 +39,12 @@
   >
     {@render avatar()}
   </DropdownMenu.Trigger>
-  <DropdownMenu.Content class="min-w-56" align="end" sideOffset={8}>
+  <DropdownMenu.Content
+    class="min-w-56"
+    align="end"
+    sideOffset={8}
+    preventScroll={false}
+  >
     <DropdownMenu.Group>
       <DropdownMenu.Label class="p-0 font-normal">
         <div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">

@@ -13,6 +13,7 @@
 			"./messages/{locale}/errors.json",
 			"./messages/{locale}/footer.json",
 			"./messages/{locale}/guides.json",
+			"./messages/{locale}/info.json",
 			"./messages/{locale}/landing.json",
 			"./messages/{locale}/nav.json",
 			"./messages/{locale}/orders.json",

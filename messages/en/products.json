@@ -78,7 +78,7 @@
 	"products_policies_deliveryTitle": "Delivery",
 	"products_policies_deliveryBody": "We deliver anywhere in Egypt. Most areas get their order in 1–2 business days, and you can check the estimate during checkout.",
 	"products_policies_authenticityTitle": "Authenticity & warranty",
-	"products_policies_authenticityBody": "We only sell authentic gear from trusted brands, and most products come with the manufacturer's warranty.",
+	"products_policies_authenticityBody": "All our products are genuine. If the brand offers a warranty, only the manufacturer's warranty applies, under its terms and conditions.",
 	"products_policies_returnsTitle": "Returns & refunds",
 	"products_policies_returnsBody": [
 		{
@@ -89,8 +89,8 @@
 				"hasWhatsApp"
 			],
 			"match": {
-				"hasWhatsApp=true": "We refund a product only if it arrives defective or damaged, or has a problem caused by us. Report it on WhatsApp at {#link/} within 24 hours of opening, with photos or videos of the problem. Once our team inspects it and approves the return, we collect the product and process your refund within 7 days.",
-				"hasWhatsApp=*": "We refund a product only if it arrives defective or damaged, or has a problem caused by us. Report it within 24 hours of opening, with photos or videos of the problem. Once our team inspects it and approves the return, we collect the product and process your refund within 7 days."
+				"hasWhatsApp=true": "You can return unused items in their original condition within 14 days of delivery. For hygiene reasons, this excludes IEMs and ear tips you’ve worn. If an item is defective, even after use, you can request a refund or replacement within 30 days of delivery. Message us on WhatsApp at {#link/}.",
+				"hasWhatsApp=*": "You can return unused items in their original condition within 14 days of delivery. For hygiene reasons, this excludes IEMs and ear tips you’ve worn. If an item is defective, even after use, you can request a refund or replacement within 30 days of delivery."
 			}
 		}
 	],
@@ -116,7 +116,7 @@
 	"products_stock_unselected": "This combination isn't available",
 	"products_stock_backorderNote": "We source it for you in about {days} days on average, counted from when we confirm your order on WhatsApp.",
 	"products_payment_label": "Ways to pay",
-	"products_payment_note": "Cash on delivery available. Shipping depends on your location, and we'll confirm it with you.",
+	"products_payment_note": "Pay us via InstaPay or mobile wallet before dispatch. You can pay in full or pay just the shipping fee and give the courier the rest in cash on delivery.",
 	"products_payment_cash": "Cash",
 	"products_reviews_heading": "What customers are saying",
 	"products_reviews_count": [

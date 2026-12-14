@@ -85,10 +85,17 @@ export function renderOrderPlacedEmail(order: OrderDetails, appUrl: string) {
     (sum, item) => sum + item.price * item.quantity,
     0,
   );
+  if (order.shippingFee === null) {
+    throw new Error(`Missing shipping fee for new order #${order.id}`);
+  }
+  const shipping = formatCurrency(order.shippingFee, "en");
+  const total = formatCurrency(subtotal + order.shippingFee, "en");
   const customer = order.address?.fullName ?? order.user?.name ?? "A customer";
   const payment =
-    order.paymentMethod === "COD" ? "Cash on delivery" : "Online payment";
-  const summary = `${customer} ordered ${itemCount} ${itemCount === 1 ? "item" : "items"} for ${formatCurrency(subtotal, "en")}.`;
+    order.paymentMethod === "COD"
+      ? "Cash on delivery"
+      : "InstaPay or mobile wallet";
+  const summary = `${customer} ordered ${itemCount} ${itemCount === 1 ? "item" : "items"} for ${total}.`;
 
   const addressLines = order.address
     ? [
@@ -99,7 +106,7 @@ export function renderOrderPlacedEmail(order: OrderDetails, appUrl: string) {
       ].filter(Boolean)
     : [];
 
-  const subject = `New order #${order.id} · ${formatCurrency(subtotal, "en")}`;
+  const subject = `New order #${order.id} · ${total}`;
 
   const e = escapeHtml;
   const itemRows = order.items
@@ -180,7 +187,11 @@ export function renderOrderPlacedEmail(order: OrderDetails, appUrl: string) {
               </tr>
               <tr>
                 <td style="padding:4px 0 0;font-size:13px;line-height:18px;color:${COLORS.muted};">Shipping</td>
-                <td align="right" style="padding:4px 0 0;font-size:13px;line-height:18px;color:${COLORS.muted};">Set when you confirm</td>
+                <td align="right" style="padding:4px 0 0;font-size:13px;line-height:18px;color:${COLORS.muted};">${shipping}</td>
+              </tr>
+              <tr>
+                <td style="padding-top:8px;font-weight:600;">Total</td>
+                <td align="right" style="padding-top:8px;font-weight:600;">${total}</td>
               </tr>
             </table>
 
@@ -214,7 +225,8 @@ export function renderOrderPlacedEmail(order: OrderDetails, appUrl: string) {
     }),
     "",
     `Subtotal: ${formatCurrency(subtotal, "en")}`,
-    "Shipping: set when you confirm",
+    `Shipping: ${shipping}`,
+    `Total: ${total}`,
     "",
     ...(addressLines.length ? ["Deliver to:", ...addressLines, ""] : []),
     ...(phone ? [`Phone: ${phone}`] : []),

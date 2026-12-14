@@ -7,7 +7,7 @@ import {
 import { tryCatch } from "#lib/utils/try-catch.ts";
 import {
   defaultOrderMessageTemplates,
-  type OrderMessageTemplates,
+  withDefaultTemplates,
 } from "#lib/order-message.ts";
 import { data } from "#server/data-access/index.ts";
 import { isUndefinedTable } from "#server/data-access/common/errors.ts";
@@ -85,10 +85,3 @@ export const _settings = {
     },
   },
 };
-
-/** Saved templates over the defaults, so a template added later still has text. */
-export function withDefaultTemplates(
-  saved: Partial<OrderMessageTemplates> | null | undefined,
-): OrderMessageTemplates {
-  return { ...defaultOrderMessageTemplates, ...saved };
-}

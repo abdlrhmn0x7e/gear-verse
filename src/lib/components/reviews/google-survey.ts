@@ -13,7 +13,11 @@ type GooglePlatform = {
     load: (module: "surveyoptin", ready: () => void) => void;
     surveyoptin?: {
       render: (
-        options: Survey & { merchant_id: number; delivery_country: "EG" },
+        options: Survey & {
+          merchant_id: number;
+          delivery_country: "EG";
+          opt_in_style: "BOTTOM_TRAY";
+        },
       ) => void;
     };
   };
@@ -41,6 +45,7 @@ export function mountGoogleSurvey(survey: Survey) {
         gapi.surveyoptin.render({
           merchant_id: MERCHANT_ID,
           delivery_country: "EG",
+          opt_in_style: "BOTTOM_TRAY",
           ...survey,
         });
       });

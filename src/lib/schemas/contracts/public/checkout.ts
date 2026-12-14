@@ -1,11 +1,12 @@
 import z from "zod";
+import { orderEntitySchema } from "#lib/schemas/entities/order.ts";
 import { routing } from "#lib/i18n/routing.ts";
 import { createAddressInputSchema } from "../../entities/address";
 
 export const checkoutEmailSchema = z.string().trim().max(254).pipe(z.email());
 
 const checkoutDetails = z.object({
-  paymentMethod: z.enum(["COD"]),
+  paymentMethod: orderEntitySchema.shape.paymentMethod,
   email: checkoutEmailSchema,
   locale: z.enum(routing.locales),
 });

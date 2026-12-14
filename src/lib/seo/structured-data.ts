@@ -1,7 +1,9 @@
 import type { Locale } from "#lib/i18n/routing.ts";
+import { productIdentifiers } from "#lib/products/identifiers.ts";
 import type { StoreSettings } from "#lib/schemas/entities/store-settings.ts";
 import { SHIPPING_RATES } from "#lib/shipping-rates.ts";
 import { localizedPath, SITE_NAME } from "./metadata.ts";
+import { STORE_EMAIL } from "./site.ts";
 import { joinSummary } from "./product.ts";
 
 /** `origin` is the site's origin, e.g. "https://gearverse-eg.com". */
@@ -27,20 +29,15 @@ export function getSameAs(settings: StoreSettings) {
   ].filter((url): url is string => Boolean(url));
 }
 
-/**
- * What schema.org can say about the policy. The rest of it (defects, damage
- * or our mistakes only, reported within 24 hours of opening, inspected before
- * approval, refunded within 7 days, no change-of-mind returns) is on
- * /returns, which `merchantReturnLink` points to. We collect the product at
- * no charge, so it goes back by courier for free.
- */
+/** The standard window is for unused items. The linked policy covers defects separately. */
 function returnPolicy(locale: Locale, origin: string) {
   return {
     "@type": "MerchantReturnPolicy",
     applicableCountry: "EG",
     returnPolicyCountry: "EG",
     returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-    merchantReturnDays: 1,
+    merchantReturnDays: 14,
+    itemCondition: "https://schema.org/NewCondition",
     returnMethod: "https://schema.org/ReturnByMail",
     returnFees: "https://schema.org/FreeReturn",
     refundType: "https://schema.org/FullRefund",
@@ -50,12 +47,7 @@ function returnPolicy(locale: Locale, origin: string) {
 
 const rates = Object.values(SHIPPING_RATES);
 
-/**
- * Google only reads country-level destinations for Egypt, so the range across
- * governorates stands in for the per-governorate rate. The farthest
- * governorates start at the top rate, so the highest "from" is also the
- * highest rate.
- */
+// The storefront lists each governorate's fixed fee. The country-wide offer gives the range.
 const SHIPPING_DETAILS = {
   "@type": "OfferShippingDetails",
   shippingDestination: { "@type": "DefinedRegion", addressCountry: "EG" },
@@ -95,6 +87,7 @@ export function siteJsonLd(
         "@type": "OnlineStore",
         "@id": organizationId(origin),
         name: SITE_NAME,
+        email: STORE_EMAIL,
         url: absoluteUrl("/", origin),
         logo: absoluteUrl("/icon.png", origin),
         sameAs: getSameAs(settings),
@@ -244,6 +237,7 @@ export function productJsonLd({
 }: {
   product: {
     slug: string;
+    variantCount: number;
     title: string;
     summary: string;
     price: number;
@@ -276,6 +270,7 @@ export function productJsonLd({
     "@context": "https://schema.org",
     "@type": "Product",
     "@id": `${url}#product`,
+    ...productIdentifiers(product.slug, product.variantCount),
     name: product.title,
     url,
     image: images,

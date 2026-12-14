@@ -1,5 +1,6 @@
 import { and, desc, eq, isNull, lt, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { SHIPPING_RATES } from "#lib/shipping-rates.ts";
 import { db } from "#server/db/index.ts";
 import {
   addresses,
@@ -15,6 +16,7 @@ import {
   media,
 } from "#server/db/schema/index.ts";
 import { orderedOptionValues } from "../common/cte";
+import { orderTotal, shippingFeeForAddress } from "../common/shipping-fee";
 import type { Pagination } from "../common/types";
 import {
   getCurrentUnitPrices,
@@ -47,10 +49,8 @@ export const _orders = {
           paymentMethod: orders.paymentMethod,
           status: orders.status,
           trackingNumber: orders.trackingNumber,
-          totalPrice:
-            sql<number>`SUM(${orderItems.quantity} * ${orderLineUnitPrice})`.mapWith(
-              Number,
-            ),
+          shippingFee: orders.shippingFee,
+          totalPrice: orderTotal,
           itemCount:
             sql<number>`coalesce(SUM(${orderItems.quantity}), 0)`.mapWith(
               Number,
@@ -245,6 +245,7 @@ export const _orders = {
           paymentMethod: orders.paymentMethod,
           status: orders.status,
           trackingNumber: orders.trackingNumber,
+          shippingFee: orders.shippingFee,
           createdAt: orders.createdAt,
           updatedAt: orders.updatedAt,
 
@@ -296,10 +297,13 @@ export const _orders = {
           throw new Error("Failed to create address");
         }
 
-        // create order
+        const shippingFee =
+          typeof address === "number"
+            ? await shippingFeeForAddress(tx, addressId)
+            : SHIPPING_RATES[address.governorate];
         const [order] = await tx
           .insert(orders)
-          .values({ ...input, addressId })
+          .values({ ...input, addressId, shippingFee })
           .returning({ id: orders.id });
         if (!order) {
           throw new Error("Failed to create order");

@@ -28,6 +28,7 @@ import {
   users,
 } from "#server/db/schema/index.ts";
 import { orderedOptionValues } from "../common/cte";
+import { orderTotal, shippingFeeForAddress } from "../common/shipping-fee";
 import type { Pagination } from "../common/types";
 import { cartLineKey } from "../common/merge-cart-lines";
 import { backorderedAfterEdit, getStockDiff } from "../common/stock-diff";
@@ -136,10 +137,7 @@ export const _orders = {
         db
           .select({
             orderId: orders.id,
-            totalValue:
-              sql<number>`SUM(${orderItems.quantity} * ${orderLineUnitPrice})`
-                .mapWith(Number)
-                .as("totalValue"),
+            totalValue: orderTotal.as("totalValue"),
             itemCount: sql<number>`coalesce(SUM(${orderItems.quantity}), 0)`
               .mapWith(Number)
               .as("itemCount"),
@@ -389,6 +387,7 @@ export const _orders = {
           paymentMethod: orders.paymentMethod,
           status: orders.status,
           trackingNumber: orders.trackingNumber,
+          shippingFee: orders.shippingFee,
           createdAt: orders.createdAt,
           updatedAt: orders.updatedAt,
           address: {
@@ -440,7 +439,10 @@ export const _orders = {
       return db.transaction(async (tx) => {
         const [order] = await tx
           .insert(orders)
-          .values(orderInput)
+          .values({
+            ...orderInput,
+            shippingFee: await shippingFeeForAddress(tx, orderInput.addressId),
+          })
           .returning({ id: orders.id });
 
         if (!order) {
@@ -488,7 +490,11 @@ export const _orders = {
     ) => {
       return db.transaction(async (tx) => {
         const old = await tx
-          .select({ status: orders.status })
+          .select({
+            status: orders.status,
+            addressId: orders.addressId,
+            shippingFee: orders.shippingFee,
+          })
           .from(orders)
           .where(eq(orders.id, id))
           .limit(1)
@@ -499,7 +505,18 @@ export const _orders = {
         }
 
         if (orderInput && Object.keys(orderInput).length > 0) {
-          await tx.update(orders).set(orderInput).where(eq(orders.id, id));
+          const newAddress = orderInput.addressId;
+          const changesDestination =
+            newAddress !== undefined &&
+            newAddress !== old.addressId &&
+            old.shippingFee !== null;
+          const changes = changesDestination
+            ? {
+                ...orderInput,
+                shippingFee: await shippingFeeForAddress(tx, newAddress),
+              }
+            : orderInput;
+          await tx.update(orders).set(changes).where(eq(orders.id, id));
         }
 
         // the form only sends dirty fields, so a missing status means unchanged

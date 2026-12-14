@@ -13,6 +13,7 @@
     title,
     description,
     confirmLabel,
+    cancelLabel = "Cancel",
     confirmIcon: ConfirmIcon,
     variant = "destructive",
     pending = false,
@@ -24,6 +25,7 @@
     title: string;
     description: string;
     confirmLabel: string;
+    cancelLabel?: string;
     confirmIcon?: Component;
     variant?: "destructive" | "default";
     pending?: boolean;
@@ -45,7 +47,7 @@
     <AlertDialog.Footer>
       <AlertDialog.Cancel disabled={pending}>
         <XIcon data-icon="inline-start" />
-        Cancel
+        {cancelLabel}
       </AlertDialog.Cancel>
       <Button {variant} disabled={pending || disabled} onclick={onConfirm}>
         {#if pending}

@@ -15,12 +15,15 @@
   import HomePlusIcon from "~icons/tabler/home-plus";
   import AddressForm from "#lib/components/forms/address-form.svelte";
   import FormItem from "#lib/components/forms/form-item.svelte";
-  import PayOnDelivery from "#lib/components/payment/pay-on-delivery.svelte";
   import { Button } from "#lib/components/ui/button/index.ts";
   import * as Field from "#lib/components/ui/field/index.ts";
   import { Input } from "#lib/components/ui/input/index.ts";
   import * as RadioGroup from "#lib/components/ui/radio-group/index.ts";
   import { toast } from "#lib/components/ui/toast/index.ts";
+  import {
+    PAYMENT_METHODS,
+    type OrderPaymentMethod,
+  } from "#lib/orders/status.ts";
   import { m } from "#lib/paraglide/messages.js";
   import { getLocale } from "#lib/paraglide/runtime.js";
   import {
@@ -38,11 +41,13 @@
   import { formatCurrency } from "#lib/utils/format-currency.ts";
 
   let {
+    paymentMethod = $bindable(),
     initialAddresses,
     initialEmail,
     onSubmit,
     onGovernorateChange,
   }: {
+    paymentMethod: OrderPaymentMethod;
     /** the customer's saved addresses, loaded with the page */
     initialAddresses: SavedAddress[];
     initialEmail: string;
@@ -79,7 +84,7 @@
       return;
     }
     onSubmit({
-      paymentMethod: "COD",
+      paymentMethod,
       email: parsedEmail.data,
       locale: getLocale(),
       ...address,
@@ -205,7 +210,7 @@
                         {address.address}
                       </Field.Description>
                       <Field.Description>
-                        {m.checkout_shippingFrom({
+                        {m.checkout_shippingFee({
                           price: formatCurrency(
                             SHIPPING_RATES[address.governorate],
                           ),
@@ -288,10 +293,27 @@
     <h2 id="checkout-payment-heading" class="text-lg font-medium md:text-xl">
       {m.checkout_payment()}
     </h2>
-    <PayOnDelivery
-      label={m.checkout_cashOnDelivery()}
-      note={m.checkout_paymentNote()}
-    />
+    <p class="text-sm text-muted-foreground">{m.checkout_paymentNote()}</p>
+    <RadioGroup.Root
+      name="paymentMethod"
+      bind:value={paymentMethod}
+      aria-labelledby="checkout-payment-heading"
+    >
+      {#each Object.entries(PAYMENT_METHODS) as [id, method] (id)}
+        <Field.Label
+          for="checkout-payment-{id}"
+          class="has-data-checked:border-primary has-data-checked:bg-brand-subtle/60"
+        >
+          <Field.Field orientation="horizontal">
+            <Field.Content>
+              <Field.Title>{method.title()}</Field.Title>
+              <Field.Description>{method.body()}</Field.Description>
+            </Field.Content>
+            <RadioGroup.Item id="checkout-payment-{id}" value={id} />
+          </Field.Field>
+        </Field.Label>
+      {/each}
+    </RadioGroup.Root>
   </section>
 </div>
 

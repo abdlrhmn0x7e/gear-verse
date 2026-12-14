@@ -105,8 +105,8 @@
 >
   {#snippet definition()}
     Every Pending or Contacted order, however old. Each needs a call or WhatsApp
-    to confirm it and collect the prepaid shipping fee before it ships. Turns
-    amber once the oldest has waited more than 24 hours.
+    to confirm the order and payment method. Turns amber once the oldest has
+    waited more than 24 hours.
   {/snippet}
   {#if pending.oldestCreatedAt}
     <p class={cn(overdue && "font-medium text-warning-foreground")}>
