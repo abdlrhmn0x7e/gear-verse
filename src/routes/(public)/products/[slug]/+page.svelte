@@ -1,10 +1,14 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import ProductDetails from "#lib/components/products/product-details.svelte";
+  import { mountGoogleStoreWidget } from "#lib/components/reviews/google-store-widget.ts";
   import Reviews from "#lib/components/reviews/reviews.svelte";
   import Seo from "#lib/components/seo.svelte";
   import type { PageProps } from "./$types";
 
   let { data, params }: PageProps = $props();
+
+  onMount(mountGoogleStoreWidget);
 </script>
 
 <Seo meta={data.meta} jsonLd={data.jsonLd} />

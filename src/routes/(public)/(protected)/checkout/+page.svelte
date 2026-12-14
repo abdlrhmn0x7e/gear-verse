@@ -1,11 +1,6 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
   import { ParaglideMessage } from "@inlang/paraglide-js-svelte";
-  import {
-    createMutation,
-    createQuery,
-    useQueryClient,
-  } from "@tanstack/svelte-query";
+  import { createMutation, createQuery } from "@tanstack/svelte-query";
   import ClockIcon from "~icons/lucide/clock";
   import LockIcon from "~icons/lucide/lock";
   import { cartQuery } from "#lib/components/cart/cart-query.ts";
@@ -30,10 +25,10 @@
   import { cn } from "#lib/utils/cn.ts";
   import { customerErrorMessage } from "#lib/utils/customer-error-message.ts";
   import { whatsAppLink } from "#lib/whatsapp.ts";
+  import type { PageProps } from "./$types";
 
-  let { data } = $props();
+  let { data }: PageProps = $props();
 
-  const queryClient = useQueryClient();
   // the cart the server loaded, kept in step with the cart drawer and the stock notices' fixes
   const cartResult = createQuery(() => ({
     ...cartQuery,
@@ -56,16 +51,17 @@
   const checkout = createMutation(() => ({
     mutationFn: (input: CompleteCheckoutInput) =>
       trpc.public.checkout.mutations.complete.mutate(input),
-    onSuccess: async (order: { id: number }) => {
-      // the order emptied the cart and starts the order list
-      void queryClient.invalidateQueries({ queryKey: ["public", "carts"] });
-      void queryClient.invalidateQueries({ queryKey: ["public", "orders"] });
-      await goto(localizeHref(`/checkout/success?orderId=${order.id}`));
+    onSuccess: (order: { id: number }) => {
+      // Google's opt-in renders once per document, including when the customer orders again in the same tab.
+      window.location.replace(
+        localizeHref(`/checkout/success?orderId=${order.id}`),
+      );
     },
     onError: (error: Parameters<typeof customerErrorMessage>[0]) => {
       toast.error(customerErrorMessage(error, m.checkout_placeOrderError()));
     },
   }));
+  const placingOrder = $derived(checkout.isPending || checkout.isSuccess);
 </script>
 
 {#snippet backorderList()}
@@ -88,13 +84,15 @@
         <div
           class={cn(
             "space-y-4",
-            checkout.isPending && "pointer-events-none opacity-50",
+            placingOrder && "pointer-events-none opacity-50",
           )}
         >
           <CheckoutForm
             initialAddresses={data.addresses}
-            onSubmit={(input) => checkout.mutate(input)}
-            onGovernorateChange={(next) => (governorate = next)}
+            initialEmail={data.email}
+            onSubmit={(input: CompleteCheckoutInput) => checkout.mutate(input)}
+            onGovernorateChange={(next: AddressGovernoratesEnum | null) =>
+              (governorate = next)}
           />
 
           <div class="block xl:hidden">
@@ -193,9 +191,9 @@
             size="xl"
             type="submit"
             form="checkout-form"
-            disabled={!hasCartItems || hasStockIssues || checkout.isPending}
+            disabled={!hasCartItems || hasStockIssues || placingOrder}
           >
-            {#if checkout.isPending}
+            {#if placingOrder}
               <Spinner data-icon="inline-start" />
             {:else}
               <LockIcon data-icon="inline-start" />

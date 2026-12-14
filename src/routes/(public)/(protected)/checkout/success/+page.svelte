@@ -1,15 +1,22 @@
 <script lang="ts">
   import { ParaglideMessage } from "@inlang/paraglide-js-svelte";
+  import { onMount } from "svelte";
   import ArrowRightIcon from "~icons/lucide/arrow-right";
   import CheckIcon from "~icons/lucide/check";
   import MaxWidthWrapper from "#lib/components/max-width-wrapper.svelte";
   import OrderDetails from "#lib/components/orders/order-details.svelte";
   import SaveOrdersPrompt from "#lib/components/orders/save-orders-prompt.svelte";
+  import { mountGoogleSurvey } from "#lib/components/reviews/google-survey.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
   import { localizeHref } from "#lib/i18n/navigation.ts";
   import { m } from "#lib/paraglide/messages.js";
+  import type { PageProps } from "./$types";
 
-  let { data } = $props();
+  let { data }: PageProps = $props();
+
+  onMount(() => {
+    if (data.survey) return mountGoogleSurvey(data.survey);
+  });
 </script>
 
 <section>

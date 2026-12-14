@@ -1,10 +1,16 @@
 import z from "zod";
+import { routing } from "#lib/i18n/routing.ts";
 import { createAddressInputSchema } from "../../entities/address";
 
-const paymentMethodSchema = z.enum(["COD"]);
+export const checkoutEmailSchema = z.string().trim().max(254).pipe(z.email());
 
-export const checkoutInputSchema = z.object({
-  paymentMethod: paymentMethodSchema,
+const checkoutDetails = z.object({
+  paymentMethod: z.enum(["COD"]),
+  email: checkoutEmailSchema,
+  locale: z.enum(routing.locales),
+});
+
+export const checkoutInputSchema = checkoutDetails.extend({
   addressId: z.coerce
     .number<number>("Address ID must be a number")
     .positive("Please select a valid address"),
@@ -12,8 +18,7 @@ export const checkoutInputSchema = z.object({
 export type CheckoutInput = z.infer<typeof checkoutInputSchema>;
 
 /** A first-time customer places the order with the address they just typed, saved alongside it. */
-export const checkoutWithNewAddressInputSchema = z.object({
-  paymentMethod: paymentMethodSchema,
+export const checkoutWithNewAddressInputSchema = checkoutDetails.extend({
   address: createAddressInputSchema,
 });
 

@@ -13,20 +13,25 @@
   } from "@tanstack/svelte-query";
   import Trash2Icon from "~icons/lucide/trash-2";
   import HomePlusIcon from "~icons/tabler/home-plus";
-  import AddressForm, {
-    type AddressFormValues,
-  } from "#lib/components/forms/address-form.svelte";
+  import AddressForm from "#lib/components/forms/address-form.svelte";
+  import FormItem from "#lib/components/forms/form-item.svelte";
   import PayOnDelivery from "#lib/components/payment/pay-on-delivery.svelte";
   import { Button } from "#lib/components/ui/button/index.ts";
   import * as Field from "#lib/components/ui/field/index.ts";
+  import { Input } from "#lib/components/ui/input/index.ts";
   import * as RadioGroup from "#lib/components/ui/radio-group/index.ts";
   import { toast } from "#lib/components/ui/toast/index.ts";
   import { m } from "#lib/paraglide/messages.js";
+  import { getLocale } from "#lib/paraglide/runtime.js";
   import {
+    checkoutEmailSchema,
     checkoutInputSchema,
     type CompleteCheckoutInput,
   } from "#lib/schemas/contracts/public/checkout.ts";
-  import type { AddressGovernoratesEnum } from "#lib/schemas/entities/address.ts";
+  import type {
+    AddressGovernoratesEnum,
+    CreateAddressInput,
+  } from "#lib/schemas/entities/address.ts";
   import { SHIPPING_RATES } from "#lib/shipping-rates.ts";
   import { trpc } from "#lib/trpc.ts";
   import { customerErrorMessage } from "#lib/utils/customer-error-message.ts";
@@ -34,11 +39,13 @@
 
   let {
     initialAddresses,
+    initialEmail,
     onSubmit,
     onGovernorateChange,
   }: {
     /** the customer's saved addresses, loaded with the page */
     initialAddresses: SavedAddress[];
+    initialEmail: string;
     onSubmit: (input: CompleteCheckoutInput) => void;
     /** the governorate the order would ship to, for the summary's shipping fee */
     onGovernorateChange: (governorate: AddressGovernoratesEnum | null) => void;
@@ -57,6 +64,27 @@
   let addressId = $state(initialAddresses[0]?.id ?? 0);
   let addressError = $state(false);
   let submitted = false;
+  // svelte-ignore state_referenced_locally
+  let email = $state(initialEmail);
+  let emailField = $state<HTMLInputElement | null>(null);
+  let emailChecked = $state(false);
+  const parsedEmail = $derived(checkoutEmailSchema.safeParse(email));
+
+  function submitOrder(
+    address: { addressId: number } | { address: CreateAddressInput },
+  ) {
+    emailChecked = true;
+    if (!parsedEmail.success) {
+      emailField?.focus();
+      return;
+    }
+    onSubmit({
+      paymentMethod: "COD",
+      email: parsedEmail.data,
+      locale: getLocale(),
+      ...address,
+    });
+  }
 
   const selectedGovernorate = $derived(
     list.find((address) => address.id === addressId)?.governorate,
@@ -67,10 +95,7 @@
   });
 
   function validate() {
-    const result = checkoutInputSchema.safeParse({
-      paymentMethod: "COD",
-      addressId,
-    });
+    const result = checkoutInputSchema.shape.addressId.safeParse(addressId);
     addressError = !result.success;
     return result;
   }
@@ -84,11 +109,11 @@
     event.preventDefault();
     submitted = true;
     const result = validate();
-    if (result.success) onSubmit(result.data);
+    if (result.success) submitOrder({ addressId: result.data });
   }
 
   const addAddress = createMutation(() => ({
-    mutationFn: (values: AddressFormValues) =>
+    mutationFn: (values: CreateAddressInput) =>
       trpc.public.checkout.mutations.addAddress.mutate(values),
     onSuccess: (data: { id: number }) => {
       void queryClient.invalidateQueries({ queryKey: ADDRESSES_KEY });
@@ -141,9 +166,10 @@
         <!-- takes the checkout form's id, so place order saves the address with the order -->
         <AddressForm
           id="checkout-form"
-          onGovernorateChange={(governorate) =>
-            onGovernorateChange(governorate ?? null)}
-          onSubmit={(address) => onSubmit({ paymentMethod: "COD", address })}
+          onGovernorateChange={(
+            governorate: AddressGovernoratesEnum | undefined,
+          ) => onGovernorateChange(governorate ?? null)}
+          onSubmit={(address: CreateAddressInput) => submitOrder({ address })}
         />
       </div>
     {:else}
@@ -234,6 +260,30 @@
     {/if}
   </section>
 
+  <FormItem
+    id="checkout-email"
+    label={m.checkout_email()}
+    description={m.checkout_emailSharing()}
+    error={emailChecked && !parsedEmail.success
+      ? m.checkout_emailInvalid()
+      : undefined}
+  >
+    {#snippet children(control)}
+      <Input
+        {...control}
+        bind:ref={emailField}
+        bind:value={email}
+        form="checkout-form"
+        type="email"
+        name="email"
+        autocomplete="email"
+        dir="ltr"
+        required
+        onblur={() => (emailChecked = true)}
+      />
+    {/snippet}
+  </FormItem>
+
   <section aria-labelledby="checkout-payment-heading" class="space-y-3">
     <h2 id="checkout-payment-heading" class="text-lg font-medium md:text-xl">
       {m.checkout_payment()}
@@ -250,7 +300,7 @@
     <AddAddressDialog
       bind:open={addOpen}
       pending={addAddress.isPending}
-      onSubmit={(values) => addAddress.mutate(values)}
+      onSubmit={(values: CreateAddressInput) => addAddress.mutate(values)}
     />
   {/await}
 {/if}

@@ -1,3 +1,6 @@
+import { getRequestEvent } from "$app/server";
+import { localizeHref } from "#lib/i18n/navigation.ts";
+import { surveyCookieName } from "#server/application/helpers/customer-reviews.ts";
 import { createTRPCRouter, protectedProcedure } from "#server/api/init.ts";
 import { TRPCError } from "@trpc/server";
 import { createAddressInputSchema } from "#lib/schemas/entities/address.ts";
@@ -171,6 +174,18 @@ export const userCheckoutRouter = createTRPCRouter({
 
         if (createOrderError) {
           throw errorMap(createOrderError);
+        }
+
+        // Only the confirmation request needs the email. Keep it out of order history and the URL.
+        const { cookies, url } = getRequestEvent();
+        if (url.protocol === "https:") {
+          cookies.set(surveyCookieName(order.id), input.email, {
+            path: localizeHref("/checkout/success", { locale: input.locale }),
+            httpOnly: true,
+            secure: true,
+            sameSite: "strict",
+            maxAge: 120,
+          });
         }
 
         return order;

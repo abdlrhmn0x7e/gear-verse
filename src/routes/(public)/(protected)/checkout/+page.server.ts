@@ -14,5 +14,9 @@ export const load: PageServerLoad = async () => {
     app.public.checkout.queries.getAddresses({ userId }),
   ]);
 
-  return { cart, addresses };
+  return {
+    cart,
+    addresses,
+    email: session.user.isAnonymous ? "" : session.user.email,
+  };
 };
