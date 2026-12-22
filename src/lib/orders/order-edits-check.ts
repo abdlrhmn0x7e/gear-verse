@@ -1,6 +1,5 @@
 // bun src/lib/orders/order-edits-check.ts — pure checks, no database or API calls.
 import assert from "node:assert/strict";
-import { hasReceivedItems, productReviewPath } from "./review-links.ts";
 import {
   defaultOrderMessageTemplates,
   orderMessageAmounts,
@@ -28,29 +27,6 @@ for (const status of orderStatusEnum.options) {
 assert.equal(editedShippingFee(80, "CAIRO", "CAIRO"), 80);
 assert.equal(editedShippingFee(125, "CAIRO", "ASWAN"), SHIPPING_RATES.ASWAN);
 assert.equal(editedShippingFee(null, "CAIRO", "ASWAN"), null);
-
-assert.equal(productReviewPath("example-iem"), "/products/example-iem#review");
-for (const status of orderStatusEnum.options) {
-  assert.equal(
-    hasReceivedItems({ status, items: [{ status: null }] }),
-    status === "DELIVERED" || status === "REFUNDED",
-  );
-}
-assert.equal(
-  hasReceivedItems({
-    status: "SHIPPED",
-    items: [{ status: "DELIVERED" }, { status: null }],
-  }),
-  true,
-);
-assert.equal(
-  hasReceivedItems({ status: "DELIVERED", items: [{ status: "SHIPPED" }] }),
-  false,
-);
-assert.equal(
-  hasReceivedItems({ status: "CANCELLED", items: [{ status: "DELIVERED" }] }),
-  false,
-);
 
 const stock = { title: "A", quantity: 2, backorderedQuantity: 0 };
 const waiting = { title: "B", quantity: 2, backorderedQuantity: 2 };

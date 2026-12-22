@@ -3,7 +3,6 @@
   import ArrowRightIcon from "~icons/lucide/arrow-right";
   import ChevronRightIcon from "~icons/lucide/chevron-right";
   import LogInIcon from "~icons/lucide/log-in";
-  import PencilLineIcon from "~icons/lucide/pencil-line";
   import PackageIcon from "~icons/lucide/package";
   import LoadMore from "#lib/components/load-more.svelte";
   import { Button } from "#lib/components/ui/button/index.ts";
@@ -104,16 +103,6 @@
       <SaveOrdersPrompt callbackURL="/orders" />
     {/if}
 
-    {#if list.some((order) => order.status === "DELIVERED" || order.status === "REFUNDED")}
-      <Button
-        variant="outline"
-        class="self-start"
-        href={localizeHref("/review")}
-      >
-        <PencilLineIcon data-icon="inline-start" />
-        {m.orders_reviewLatest()}
-      </Button>
-    {/if}
     <ul class="flex flex-col gap-3">
       {#each list as order (order.id)}
         {@const thumbnails = order.items.slice(0, MAX_THUMBNAILS)}

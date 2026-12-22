@@ -1,4 +1,3 @@
-import { orderReviewProducts } from "../common/order-review-products";
 import { canEditDeliveryAddress } from "#lib/orders/address.ts";
 import type { OrderAddressEdit } from "#lib/schemas/entities/order.ts";
 import {
@@ -38,7 +37,6 @@ type NewOrderItem = typeof orderItems.$inferInsert;
 
 export const _orders = {
   queries: {
-    orderReviewProducts,
     getPage: async ({
       cursor,
       pageSize,

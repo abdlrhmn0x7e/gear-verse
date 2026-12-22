@@ -27,6 +27,8 @@ export const storeSettings = pgTable(
     discordUrl: text("discord_url"),
     xUrl: text("x_url"),
     youtubeUrl: text("youtube_url"),
+    /** Where the page after a review sends buyers who also want to review the store on Google. */
+    googleReviewUrl: text("google_review_url"),
 
     lowStockThreshold: integer("low_stock_threshold").notNull().default(2),
 

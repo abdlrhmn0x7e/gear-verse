@@ -70,7 +70,7 @@ export async function downloadImage(url: string) {
 }
 
 /** The type from the file's first bytes; the server's Content-Type is only a claim. */
-function imageType(bytes: Buffer) {
+export function imageType(bytes: Buffer) {
   if (bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))) {
     return "image/png";
   }

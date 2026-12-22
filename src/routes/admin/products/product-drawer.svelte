@@ -13,10 +13,6 @@
   import Trash2Icon from "~icons/lucide/trash-2";
   import XIcon from "~icons/lucide/x";
   import { MediaQuery } from "svelte/reactivity";
-  import { Clipboard } from "#lib/admin/clipboard.svelte.ts";
-  import { localizeHref } from "#lib/i18n/navigation.ts";
-  import { routing } from "#lib/i18n/routing.ts";
-  import { productReviewPath } from "#lib/orders/review-links.ts";
   import { invalidateAll } from "$app/navigation";
   import type { productsQuery } from "#lib/admin/list-queries.ts";
   import DeleteProductDialog from "#lib/components/admin/products/delete-product-dialog.svelte";
@@ -109,8 +105,6 @@
           : null,
     };
   });
-
-  const reviewClipboard = new Clipboard();
 
   function copyLink(slug: string) {
     void navigator.clipboard.writeText(
@@ -400,24 +394,6 @@
                 : undefined,
             )}
           </div>
-          {#if product.published}
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm text-muted-foreground">Copy review link</span>
-              {#each routing.locales as locale (locale)}
-                <Button
-                  size="xs"
-                  variant="outline"
-                  onclick={() => reviewClipboard.copy(
-                    new URL(localizeHref(productReviewPath(current.slug), { locale }), window.location.origin).href,
-                    { success: "Review link copied", error: "Couldn’t copy the link. Try again." },
-                  )}
-                >
-                  <CopyIcon />
-                  {locale === "ar" ? "Arabic" : "English"}
-                </Button>
-              {/each}
-            </div>
-          {/if}
           <ProductReviews {reviews} />
         </section>
       </Drawer.Body>

@@ -29,7 +29,6 @@
   import { whatsAppLink } from "#lib/whatsapp.ts";
   import OrderStatusLabel from "./order-status-label.svelte";
   import OrderThumbnail from "./order-thumbnail.svelte";
-  import ReviewProducts from "./review-products.svelte";
 
   /**
    * Everything about one order, as stacked sections: where it is, what happens next, what's in it, and where it goes.
@@ -366,12 +365,6 @@
 
 <div class={cn("flex flex-col gap-3", className)}>
   {@render section(m.orders_details_status(), status)}
-  {#if order.reviewProducts.length}
-    {#snippet productsToReview()}
-      <ReviewProducts products={order.reviewProducts} />
-    {/snippet}
-    {@render section(m.orders_reviewHeading(), productsToReview)}
-  {/if}
   {@render section(m.orders_details_whatsNext(), whatsNext)}
   {@render section(m.orders_details_items(), itemList)}
   {@render section(undefined, whereAndHow)}

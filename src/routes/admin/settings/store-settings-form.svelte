@@ -1,6 +1,7 @@
 <script lang="ts">
   import IconBrandDiscord from "~icons/tabler/brand-discord";
   import IconBrandFacebook from "~icons/tabler/brand-facebook";
+  import IconBrandGoogle from "~icons/tabler/brand-google";
   import IconBrandInstagram from "~icons/tabler/brand-instagram";
   import IconBrandTiktok from "~icons/tabler/brand-tiktok";
   import IconBrandWhatsapp from "~icons/tabler/brand-whatsapp";
@@ -218,6 +219,38 @@
         </Form.Field>
       {/each}
     </div>
+  </SettingsSection>
+
+  <SettingsSection
+    title="Google reviews"
+    description="Buyers see an optional “Also review us on Google” button after they review a product."
+  >
+    <Form.Field {form} name="googleReviewUrl" class="max-w-md">
+      <Form.Control>
+        {#snippet children({ props })}
+          <Form.Label>Review link</Form.Label>
+          <InputGroup.Root>
+            <InputGroup.Addon>
+              <IconBrandGoogle aria-hidden="true" stroke-width="1.75" />
+            </InputGroup.Addon>
+            <InputGroup.Input
+              {...props}
+              bind:value={$values.googleReviewUrl}
+              inputmode="url"
+              autocomplete="off"
+              spellcheck={false}
+              placeholder="g.page/r/…/review"
+              class="focus-visible:outline-none"
+            />
+          </InputGroup.Root>
+        {/snippet}
+      </Form.Control>
+      <Form.Description>
+        In your Google Business Profile, choose “Ask for reviews” and copy the
+        link. Leave it empty to hide the button.
+      </Form.Description>
+      <Form.FieldErrors />
+    </Form.Field>
   </SettingsSection>
 
   <SettingsSection

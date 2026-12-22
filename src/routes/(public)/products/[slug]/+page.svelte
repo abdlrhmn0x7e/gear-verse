@@ -8,9 +8,6 @@
 
   let { data, params }: PageProps = $props();
 
-  // Reviews replaces it after the visitor writes, edits or deletes one; the next product starts from its own
-  let productReviews = $derived(data.reviews);
-
   onMount(mountGoogleStoreWidget);
 </script>
 
@@ -18,14 +15,9 @@
 
 <div class="pt-24 pb-12 md:pt-28">
   {#key data.product.id}
-    <ProductDetails {...data} slug={params.slug} ratings={productReviews}>
-      {#snippet reviews({ productId })}
-        <Reviews
-          {productId}
-          productTitle={data.product.title}
-          bind:reviews={productReviews}
-          otherReviews={data.otherReviews}
-        />
+    <ProductDetails {...data} slug={params.slug} ratings={data.reviews}>
+      {#snippet reviews()}
+        <Reviews reviews={data.reviews} otherReviews={data.otherReviews} />
       {/snippet}
     </ProductDetails>
   {/key}

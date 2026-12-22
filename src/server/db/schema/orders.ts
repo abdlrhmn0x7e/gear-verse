@@ -1,6 +1,7 @@
 import {
   bigint,
   check,
+  date,
   index,
   integer,
   pgEnum,
@@ -48,6 +49,9 @@ export const orders = pgTable(
     status: orderStatusEnum("status").notNull().default("PENDING"),
     // the Aramex shipment number, set once the order ships
     trackingNumber: text("tracking_number"),
+    // the Cairo days the status moved there; null on orders from before these were kept
+    confirmedOn: date("confirmed_on"),
+    deliveredOn: date("delivered_on"),
 
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
@@ -94,6 +98,8 @@ export const orderItems = pgTable(
     backorderedQuantity: integer("backordered_quantity").notNull().default(0),
     // set only on orders with backordered lines, to ship them apart; null follows the order's status
     status: orderStatusEnum("status"),
+    // the day a line with its own status was delivered; null follows the order's
+    deliveredOn: date("delivered_on"),
 
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")

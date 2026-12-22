@@ -1,4 +1,3 @@
-import { hasReceivedItems } from "#lib/orders/review-links.ts";
 import type { OrderAddressEdit } from "#lib/schemas/entities/order.ts";
 import { data } from "#server/data-access/index.ts";
 import { AppError } from "#lib/errors/app-error.ts";
@@ -12,9 +11,6 @@ export const _orders = {
       data.public.orders.mutations.editAddress(id, userId, edit),
   },
   queries: {
-    latestReviewProducts: (userId: number) =>
-      data.public.orders.queries.orderReviewProducts(userId),
-
     getPage: async (input: OrdersGetPageInput & { userId: number }) => {
       return paginate({ input, getPage: data.public.orders.queries.getPage });
     },
@@ -34,10 +30,7 @@ export const _orders = {
         throw new AppError("Order not found", "NOT_FOUND");
       }
 
-      const reviewProducts = hasReceivedItems(order)
-        ? await data.public.orders.queries.orderReviewProducts(userId, id)
-        : [];
-      return { ...order, reviewProducts };
+      return order;
     },
   },
 };

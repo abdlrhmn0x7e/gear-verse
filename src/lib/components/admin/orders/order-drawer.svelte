@@ -4,7 +4,7 @@
   import PencilIcon from "~icons/lucide/pencil";
   import Trash2Icon from "~icons/lucide/trash-2";
   import { createQuery } from "@tanstack/svelte-query";
-  import { format } from "date-fns";
+  import { format, parseISO } from "date-fns";
   import { MediaQuery } from "svelte/reactivity";
   import { Clipboard } from "#lib/admin/clipboard.svelte.ts";
   import { formatAddressLine, telLink } from "#lib/admin/orders/format.ts";
@@ -12,6 +12,7 @@
   import { aramexTrackingUrl } from "#lib/aramex.ts";
   import CopyButton from "#lib/components/admin/copy-button.svelte";
   import CopyIconSwap from "#lib/components/admin/copy-icon-swap.svelte";
+  import OrderReviews from "#lib/components/admin/reviews/order-reviews.svelte";
   import OrderStatusBadge from "#lib/components/admin/order-status-badge.svelte";
   import PaymentMethodBadge from "#lib/components/admin/payment-method-badge.svelte";
   import WhatsappActions from "#lib/components/admin/whatsapp-actions.svelte";
@@ -28,7 +29,6 @@
   import { formatCurrency } from "#lib/utils/format-currency.ts";
   import type { Snippet } from "svelte";
   import DeleteOrderDialog from "./delete-order-dialog.svelte";
-  import ReviewRequest from "./review-request.svelte";
   import ItemStatusSelect from "./item-status-select.svelte";
 
   /**
@@ -85,6 +85,7 @@
   });
 
   const placed = (date: Date) => format(date, "dd MMM yyyy, HH:mm");
+  const day = (date: string) => format(parseISO(date), "dd MMM yyyy");
 </script>
 
 {#snippet detailRow(label: string, value: Snippet)}
@@ -395,6 +396,20 @@
             <span class="tabular-nums">{placed(data.createdAt)}</span>
           {/snippet}
           {@render detailRow("Placed at", placedAt)}
+          {#if data.confirmedOn}
+            {@const date = day(data.confirmedOn)}
+            {#snippet confirmedOn()}
+              <span class="tabular-nums">{date}</span>
+            {/snippet}
+            {@render detailRow("Confirmed on", confirmedOn)}
+          {/if}
+          {#if data.deliveredOn}
+            {@const date = day(data.deliveredOn)}
+            {#snippet deliveredOn()}
+              <span class="tabular-nums">{date}</span>
+            {/snippet}
+            {@render detailRow("Delivered on", deliveredOn)}
+          {/if}
           {#snippet updatedAt()}
             <span class="tabular-nums">{placed(data.updatedAt)}</span>
           {/snippet}
@@ -402,10 +417,7 @@
         </section>
 
         {#key data.id}
-          <ReviewRequest
-            products={data.reviewProducts}
-            phone={address?.phoneNumber}
-          />
+          <OrderReviews orderId={data.id} phone={address?.phoneNumber} />
         {/key}
 
         <section class="space-y-4">

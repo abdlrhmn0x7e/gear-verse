@@ -1,10 +1,8 @@
 import { error } from "@sveltejs/kit";
 import { isAppError } from "#lib/errors/app-error.ts";
 import { getLocale } from "#lib/paraglide/runtime.js";
-import {
-  getProductReviews,
-  loadProductDetails,
-} from "#lib/products/product-page.server.ts";
+import { loadProductDetails } from "#lib/products/product-page.server.ts";
+import { getProductReviews } from "#lib/reviews/reviews.server.ts";
 import { getStoreSettings } from "#lib/store-settings.ts";
 import { requireAdmin } from "#server/auth.ts";
 import type { PageServerLoad } from "./$types";

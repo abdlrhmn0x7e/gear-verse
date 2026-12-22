@@ -102,7 +102,7 @@
     preview?: boolean;
     /** the product's own reviews, summed up under its title with a link to them */
     ratings: { rating: number }[];
-    reviews?: Snippet<[{ productId: number }]>;
+    reviews?: Snippet;
     class?: string;
   } = $props();
 
@@ -303,7 +303,7 @@
 
   {#if reviews}
     <div class="border-t pt-12 md:pt-16">
-      {@render reviews({ productId: product.id })}
+      {@render reviews()}
     </div>
   {/if}
 

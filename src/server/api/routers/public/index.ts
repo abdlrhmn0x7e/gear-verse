@@ -5,7 +5,6 @@ import { userCategoriesRouter } from "./categories";
 import { userCartsRouter } from "./carts";
 import { userCheckoutRouter } from "./checkout";
 import { userOrdersRouter } from "./orders";
-import { userReviewsRouter } from "./reviews";
 import { userGeocodingRouter } from "./geocoding";
 
 export const publicRouter = createTRPCRouter({
@@ -15,6 +14,5 @@ export const publicRouter = createTRPCRouter({
   carts: userCartsRouter,
   checkout: userCheckoutRouter,
   orders: userOrdersRouter,
-  reviews: userReviewsRouter,
   geocoding: userGeocodingRouter,
 });

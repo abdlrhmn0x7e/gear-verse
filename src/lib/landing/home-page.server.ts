@@ -1,9 +1,6 @@
 import type { Locale } from "#lib/i18n/routing.ts";
-import {
-  getFeaturedReviews,
-  shortReviewerName,
-} from "#lib/featured-reviews.ts";
 import { getDiscountPercentage } from "#lib/products/stock.ts";
+import { getFeaturedReviews } from "#lib/reviews/reviews.server.ts";
 import { app } from "#server/application/index.ts";
 import { cached } from "#server/cache.ts";
 
@@ -101,16 +98,10 @@ function getCatalog(locale: Locale) {
 export async function getHomePage(locale: Locale) {
   const [catalog, reviews] = await Promise.all([
     getCatalog(locale),
-    getFeaturedReviews(4),
+    getFeaturedReviews(6),
   ]);
-  return {
-    ...catalog,
-    // "Omar M.", shortened here so a reviewer's full name never reaches the page
-    reviews: reviews.map((review) => ({
-      ...review,
-      name: shortReviewerName(review.name),
-    })),
-  };
+  // one or two reviews make a store look empty, so the section waits for three
+  return { ...catalog, reviews: reviews.length < 3 ? [] : reviews };
 }
 
 export type HomePage = Awaited<ReturnType<typeof getHomePage>>;

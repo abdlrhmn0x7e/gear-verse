@@ -127,6 +127,13 @@
       "when": 1797516315072,
       "tag": "0017_product_features_and_availability",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797955492661,
+      "tag": "0018_buyer_reviews",
+      "breakpoints": true
     }
   ]
 }

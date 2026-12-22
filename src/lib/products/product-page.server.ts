@@ -4,10 +4,6 @@ import { findCategoryPath, getCategoryTree } from "#lib/category-tree.ts";
 import { contentExtensions } from "#lib/editor/content-extensions.ts";
 import { isAppError } from "#lib/errors/app-error.ts";
 import type { Locale } from "#lib/i18n/routing.ts";
-import {
-  getFeaturedReviews,
-  shortReviewerName,
-} from "#lib/featured-reviews.ts";
 import { app } from "#server/application/index.ts";
 import { cached } from "#server/cache.ts";
 
@@ -80,13 +76,13 @@ export async function loadProductDetails(
 /**
  * The live product page's data, or null for unpublished, archived and unknown slugs. Every product write expires
  * "recent-products" (the related products read the newest in the store) and "sitemap" (publishing clears a cached
- * miss), every review write expires "reviews", which the rating in the structured data counts, and moving a category
+ * miss), every moderated review expires "reviews", which the rating in the structured data counts, and moving a category
  * expires "categories-menu", which the breadcrumbs follow.
  */
 export function getProductPage(slug: string, locale: Locale) {
   return cached(
-    // v2: entries cached before products had Arabic SEO fields carry the English override under /ar
-    `product-page:v2:${slug}:${locale}`,
+    // v3: entries cached before buyer reviews carry the rating in another shape
+    `product-page:v3:${slug}:${locale}`,
     ["recent-products", "sitemap", "reviews", "categories-menu"],
     async () => {
       try {
@@ -102,32 +98,6 @@ export function getProductPage(slug: string, locale: Locale) {
         if (isAppError(error) && error.kind === "NOT_FOUND") return null;
         throw error;
       }
-    },
-  );
-}
-
-/**
- * The product's reviews, or when it has none, up to three from across the store, labelled as such, so the section
- * still reassures.
- */
-export function getProductReviews(productId: number) {
-  return cached(
-    `product-reviews:${productId}`,
-    // "recent-products" for the other products' reviews, which must link to products still on the store
-    ["reviews", "recent-products"],
-    async () => {
-      const reviews = await app.public.reviews.queries.findAll(productId);
-      return {
-        reviews,
-        // "Omar M.", shortened here so the full name of someone who reviewed other gear never reaches this page
-        otherReviews:
-          reviews.length === 0
-            ? (await getFeaturedReviews(3)).map((review) => ({
-                ...review,
-                name: shortReviewerName(review.name),
-              }))
-            : [],
-      };
     },
   );
 }

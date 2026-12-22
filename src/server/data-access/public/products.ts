@@ -21,7 +21,6 @@ import {
   media,
   products,
   productsMedia,
-  reviews,
   seo,
 } from "#server/db/schema/index.ts";
 import { getCategoryIdsBySlug } from "../common/category-ids";
@@ -316,16 +315,7 @@ export const _products = {
           },
           thumbnailUrl: sql<string>`${media.url}`,
           media: sql<string[]>`coalesce(${productMedia.urls}, '[]'::jsonb)`,
-          reviews: {
-            count: sql<number>`(
-              select count(*)::int from ${reviews}
-              where ${reviews.productId} = ${products.id}
-            )`,
-            averageRating: sql<number | null>`(
-              select avg(${reviews.rating})::float from ${reviews}
-              where ${reviews.productId} = ${products.id}
-            )`,
-          },
+          rating: productRating,
           seo: {
             pageTitle: locale === "ar" ? seo.pageTitleAr : seo.pageTitle,
             metaDescription:

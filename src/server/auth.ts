@@ -113,8 +113,6 @@ function createAuth() {
             parsedAnonymousUserId,
             parsedNewUserId,
           );
-          // the guest's reviews now carry the account's name
-          await invalidateCache("reviews");
         },
 
         disableDeleteAnonymousUser: true,

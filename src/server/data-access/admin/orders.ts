@@ -36,6 +36,7 @@ import { orderedOptionValues } from "../common/cte";
 import { orderTotal, shippingFeeForAddress } from "../common/shipping-fee";
 import type { Pagination } from "../common/types";
 import { cartLineKey } from "../common/merge-cart-lines";
+import { statusDates } from "../common/status-dates";
 import { backorderedAfterEdit, getStockDiff } from "../common/stock-diff";
 import {
   getCurrentUnitPrices,
@@ -51,6 +52,9 @@ type UpdateOrder = Partial<InsertOrder>;
 type UpdateOrderItem = Omit<InsertOrderItem, "orderId">;
 type OrderStatus = NonNullable<InsertOrder["status"]>;
 type StockLine = { productId: number; productVariantId?: number | null };
+
+/** The store's calendar day, whatever clock the database runs on. */
+const cairoToday = sql<string>`(now() at time zone 'Africa/Cairo')::date`;
 
 const inventoryOf = (line: StockLine) =>
   and(
@@ -401,6 +405,8 @@ export const _orders = {
           status: orders.status,
           trackingNumber: orders.trackingNumber,
           shippingFee: orders.shippingFee,
+          confirmedOn: orders.confirmedOn,
+          deliveredOn: orders.deliveredOn,
           createdAt: orders.createdAt,
           updatedAt: orders.updatedAt,
           address: {
@@ -454,6 +460,9 @@ export const _orders = {
           .insert(orders)
           .values({
             ...orderInput,
+            // a backdated order was confirmed or delivered on a day only the admin knows
+            ...(!orderInput.createdAt &&
+              statusDates(undefined, orderInput.status, cairoToday)),
             shippingFee: await shippingFeeForAddress(tx, orderInput.addressId),
           })
           .returning({ id: orders.id });
@@ -520,6 +529,7 @@ export const _orders = {
           throw new Error("This order does not exist");
         }
 
+        const dates = statusDates(old.status, orderInput?.status, cairoToday);
         if (addressEdit) {
           const changes = await orderAddressChanges(
             tx,
@@ -529,7 +539,7 @@ export const _orders = {
           );
           await tx
             .update(orders)
-            .set({ ...orderInput, ...changes })
+            .set({ ...orderInput, ...changes, ...dates })
             .where(eq(orders.id, id));
         } else if (orderInput && Object.keys(orderInput).length > 0) {
           const newAddress = orderInput.addressId;
@@ -543,7 +553,10 @@ export const _orders = {
                 shippingFee: await shippingFeeForAddress(tx, newAddress),
               }
             : orderInput;
-          await tx.update(orders).set(changes).where(eq(orders.id, id));
+          await tx
+            .update(orders)
+            .set({ ...changes, ...dates })
+            .where(eq(orders.id, id));
         }
 
         // the form only sends dirty fields, so a missing status means unchanged
@@ -624,6 +637,7 @@ export const _orders = {
               unitPrice: orderItems.unitPrice,
               backorderedQuantity: orderItems.backorderedQuantity,
               status: orderItems.status,
+              deliveredOn: orderItems.deliveredOn,
             });
           const previousLines = new Map(
             deleted.map((line) => [cartLineKey(line), line]),
@@ -655,12 +669,14 @@ export const _orders = {
           const created = await tx
             .insert(orderItems)
             .values(
-              lines.map((line) => ({
-                ...line,
-                status: splits
-                  ? (previousLines.get(cartLineKey(line))?.status ?? null)
-                  : null,
-              })),
+              lines.map((line) => {
+                const previous = previousLines.get(cartLineKey(line));
+                return {
+                  ...line,
+                  status: splits ? (previous?.status ?? null) : null,
+                  deliveredOn: splits ? (previous?.deliveredOn ?? null) : null,
+                };
+              }),
             )
             .returning({
               quantity: orderItems.quantity,
@@ -700,7 +716,10 @@ export const _orders = {
       const backordered = alias(orderItems, "backordered");
       return db
         .update(orderItems)
-        .set({ status })
+        .set({
+          status,
+          deliveredOn: status === "DELIVERED" ? cairoToday : null,
+        })
         .where(
           and(
             eq(orderItems.id, itemId),

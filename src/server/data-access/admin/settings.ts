@@ -18,6 +18,7 @@ const columns = {
   discordUrl: storeSettings.discordUrl,
   xUrl: storeSettings.xUrl,
   youtubeUrl: storeSettings.youtubeUrl,
+  googleReviewUrl: storeSettings.googleReviewUrl,
   lowStockThreshold: storeSettings.lowStockThreshold,
   orderNotificationEmails: storeSettings.orderNotificationEmails,
   orderMessageTemplates: storeSettings.orderMessageTemplates,

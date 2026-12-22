@@ -259,7 +259,14 @@ export function productJsonLd({
     thumbnailUrl: string;
     media: string[];
     brand: { name: string | null } | null;
-    reviews: { count: number; averageRating: number | null };
+    /** approved reviews of this product: their average and count, and the reviews themselves, newest first */
+    rating: { average: number; count: number } | null;
+    reviews: {
+      name: string;
+      rating: number;
+      comment: string;
+      submittedAt: Date;
+    }[];
   };
   categoryPath: { name: string }[];
   locale: Locale;
@@ -318,16 +325,27 @@ export function productJsonLd({
           ? backorderReturnPolicy(locale, origin)
           : returnPolicy(locale, origin),
     },
-    // product reviews only: the store testimonials are not about this product
-    ...(product.reviews.count > 0 &&
-      product.reviews.averageRating != null && {
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: product.reviews.averageRating.toFixed(1),
-          reviewCount: product.reviews.count,
+    // this product's reviews only: the ones featured from other products are not about it
+    ...(product.rating && {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: product.rating.average.toFixed(1),
+        reviewCount: product.rating.count,
+        bestRating: 5,
+        worstRating: 1,
+      },
+      review: product.reviews.slice(0, 10).map((review) => ({
+        "@type": "Review",
+        author: { "@type": "Person", name: review.name },
+        datePublished: review.submittedAt.toISOString().slice(0, 10),
+        reviewBody: review.comment,
+        reviewRating: {
+          "@type": "Rating",
+          ratingValue: review.rating,
           bestRating: 5,
           worstRating: 1,
         },
-      }),
+      })),
+    }),
   };
 }

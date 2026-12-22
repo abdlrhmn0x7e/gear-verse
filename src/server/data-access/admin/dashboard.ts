@@ -4,6 +4,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { db } from "#server/db/index.ts";
 import {
   addresses,
+  buyerReviews,
   inventoryItems,
   orderItems,
   orders,
@@ -12,7 +13,6 @@ import {
   productOptionValuesVariants,
   products,
   productVariants,
-  reviews,
   users,
 } from "#server/db/schema/index.ts";
 import { orderedOptionValues } from "../common/cte";
@@ -361,19 +361,22 @@ export const _dashboard = {
     }: Period & { limit: number }) => {
       return db
         .select({
-          id: reviews.id,
-          rating: reviews.rating,
-          comment: reviews.comment,
-          createdAt: reviews.createdAt,
-          productId: products.id,
+          id: buyerReviews.id,
+          status: buyerReviews.status,
+          rating: buyerReviews.rating,
+          comment: buyerReviews.comment,
           productTitle: products.title,
-          authorName: users.name,
+          authorName: buyerReviews.name,
         })
-        .from(reviews)
-        .innerJoin(products, eq(reviews.productId, products.id))
-        .leftJoin(users, eq(reviews.userId, users.id))
-        .where(and(gte(reviews.createdAt, start), lt(reviews.createdAt, end)))
-        .orderBy(desc(reviews.createdAt), desc(reviews.id))
+        .from(buyerReviews)
+        .innerJoin(products, eq(buyerReviews.productId, products.id))
+        .where(
+          and(
+            gte(buyerReviews.submittedAt, start),
+            lt(buyerReviews.submittedAt, end),
+          ),
+        )
+        .orderBy(desc(buyerReviews.submittedAt), desc(buyerReviews.id))
         .limit(limit);
     },
   },

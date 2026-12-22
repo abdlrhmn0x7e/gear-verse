@@ -14,6 +14,7 @@ export const _settings = {
           discordUrl: storeSettings.discordUrl,
           xUrl: storeSettings.xUrl,
           youtubeUrl: storeSettings.youtubeUrl,
+          googleReviewUrl: storeSettings.googleReviewUrl,
           lowStockThreshold: storeSettings.lowStockThreshold,
           updatedAt: storeSettings.updatedAt,
         })

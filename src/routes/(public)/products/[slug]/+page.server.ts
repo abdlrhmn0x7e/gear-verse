@@ -1,11 +1,9 @@
 import { error } from "@sveltejs/kit";
 import { m } from "#lib/paraglide/messages.js";
 import { getLocale } from "#lib/paraglide/runtime.js";
-import {
-  getProductPage,
-  getProductReviews,
-} from "#lib/products/product-page.server.ts";
+import { getProductPage } from "#lib/products/product-page.server.ts";
 import { openingOffer } from "#lib/products/stock.ts";
+import { getProductReviews } from "#lib/reviews/reviews.server.ts";
 import { pageMetadata } from "#lib/seo/metadata.ts";
 import { productMetaDescription, productPageTitle } from "#lib/seo/product.ts";
 import {
@@ -60,6 +58,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
           ...metadata,
           variantCount: details.product.variants.length,
           ...openingOffer(details.product),
+          reviews: reviews.reviews,
         },
         categoryPath: details.categoryPath,
         locale,

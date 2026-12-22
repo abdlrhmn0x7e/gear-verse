@@ -401,9 +401,8 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
   `findCartLine()`. Writes sign a visitor without a session in anonymously first (`withSession`), and add-to-cart
   calls `carts.find` once when the new session has no cart yet.
 - `product-page.server.ts`: `getProductPage(slug, locale)` (cached; null for a missing, draft or archived product),
-  `getProductReviews(productId)` (cached under the `reviews` tag), `loadProductDetails(slug, locale, preview)` for
-  the admin preview, and `renderDescription(json)`, which turns the Tiptap JSON into HTML on the server so no editor
-  code reaches the browser.
+  `loadProductDetails(slug, locale, preview)` for the admin preview, and `renderDescription(json)`, which turns the
+  Tiptap JSON into HTML on the server so no editor code reaches the browser.
 
 ### Components
 
@@ -423,10 +422,11 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
 | `products/add-to-cart-button.svelte`         | `productId`, `productTitle`, `disabled`; becomes a quantity stepper and "View cart" once added |
 | `products/buy-now-button.svelte`             | `productId`, `disabled`, `disabledLabel`, `size`, `class`                                     |
 | `products/quantity-stepper.svelte`           | `quantity`, `itemLabel`, `onDecrement`, `onIncrement`, `canIncrement`, `pending`              |
-| `reviews/reviews.svelte`                     | `productId`, `productTitle`, `reviews` (bindable: a write here replaces it), `otherReviews`                   |
+| `reviews/reviews.svelte`                     | `reviews` (the product's own, newest first), `otherReviews` (featured ones, shown while it has none) |
+| `reviews/review-card.svelte`                 | `review`, `product` (names and links the product), `clamp`, `class`                          |
 | `reviews/review-summary.svelte`              | `reviews` (at least one): the average, its stars and the count                                |
 | `reviews/star-rating.svelte`                 | `rating`, `size`                                                                              |
-| `reviews/review-form.svelte`                 | `id`, `onSubmit`, `defaultValues`; the dialogs around it load on first click                  |
+| `reviews/review-form.svelte`                 | `onSent`; posts to the action of the page it is on                                            |
 | `trust/trust-promises-panel.svelte`          | `backorder` (delivery shows the sourcing time, as the product page does for a backorder item), `class` |
 | `payment/pay-on-delivery.svelte`             | `label`, `note` (`null` hides it), `class`                                                    |
 | `product-description.svelte`                 | `html` (from `renderDescription`), `english`, `class`                                         |
@@ -450,18 +450,33 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
 
 - The product page wraps `ProductDetails` in `{#key data.product.id}`, so following a related product starts a new
   selection.
-- `Reviews` renders the same for every visitor on the server: the sign-in prompt, as legacy did. In the browser it
-  follows the header's account and shows "Write a review", or edit and delete on the visitor's own review. The
-  prompt's "Sign in" opens the login dialog, loaded on the first click.
-- `/products/<slug>#review` opens the add or edit dialog for the current session after hydration. `#reviews-heading`
-  links to the existing reviews. Product cards show a rating and count only when that product has reviews.
-- `/review` and `/ar/review` are private, uncached pages for the latest order with a received, published product.
-  The same query powers review links on individual orders and the admin's WhatsApp review draft. Never include
-  identity or order details in a product review link. Admins can copy a link from a published product's Reviews section.
-- A review is a verified purchase (`isVerifiedPurchase` in `#server/data-access/common/verified-purchase.ts`) once an
-  order line of the reviewer's for that product is delivered or refunded. `findFeatured` picks the home page's reviews:
-  the newest with 4 or 5 stars, 20 characters or more, a signed-in author, a verified purchase and a live product.
+- `#reviews-heading` links to a product's reviews. Product cards show a rating and count only when that product has
+  approved reviews.
 - The policy rows are native `<details name="policies">`, so they ship no JavaScript.
+
+## Buyer reviews
+
+Only a buyer can review, through a single-use link an admin sends them. There is no account in it and nothing is sent
+automatically.
+
+- One `buyer_reviews` row is both the link and the review: created as `INVITED` with a random token and 90 days to run,
+  filled in by the buyer (`PENDING`), then `APPROVED` or `REJECTED`. Checks on the table keep a row past `INVITED`
+  complete and only an approved one featured. The old `reviews` table is unused and stays for a rollback.
+- `(protected)/review/[token]` is the form. Opening it never spends the link, because WhatsApp fetches every link it
+  previews. The action spends it in one transaction with the row locked: a second send finds it used, and a failed
+  photo upload leaves it open. The token is a secret, so keep it and the order out of every public query.
+- Photos are shrunk in the browser (`#lib/reviews/shrink-photo.ts`), which also drops the location in them, and checked
+  by their bytes on the server. Limits are in `#lib/reviews/review.ts`.
+- `#lib/reviews/reviews.server.ts` has the cached public reads, all under the `reviews` tag and approved only. The admin
+  mutations expire it.
+- A backorder review shows the days from confirmation to delivery, or just "Backorder" when a date is missing. Orders
+  save both dates as their status changes (`#server/data-access/common/status-dates.ts`, checked by
+  `status-dates-check.ts`), a link copies them, and an admin can correct them on the review.
+- An order gets one link per product, once the customer has received it. A chat order's link is made at
+  `/admin/reviews` with no order.
+- Reject takes only spam or abuse. Never add a rating as a reason, and show the Google button to everyone after a
+  review: Google forbids picking happy customers. It appears once its link is saved in Store settings.
+- The home page shows up to 6 featured reviews and hides the section under 3 (`landing/testimonials.svelte`).
 
 ## Storefront chrome
 
@@ -632,7 +647,7 @@ one file per legacy component: `hero`, `more-products`, `category-bento`, `why-u
 
 - `getHomePage(locale)` in `#lib/landing/home-page.server.ts` loads everything in one cached entry,
   `home-page:<locale>`, under the `recent-products`, `categories-menu` and `brands` tags, plus the featured reviews
-  (`reviews` tag) with reviewer names already shortened. Components take its slices as props, typed with `HomePage`.
+  (`reviews` tag). Components take its slices as props, typed with `HomePage`.
 - The page passes no JSON-LD; production's home page has only the layout's `OnlineStore` block. The title is absolute.
 - The FAQ is native `<details name="faq">` with the accordion's classes, as the product page's policy rows are, so it
   ships no accordion code. Answers are message functions mapped in `FAQ_ITEMS`; their `request`, `policy` and
@@ -744,8 +759,7 @@ dialogs load when first opened.
 - `/admin` renders every panel on the server from one load that calls `app.admin.dashboard.queries.*`. The range is
   `?range=today|7d|30d` (7d when absent) and the switch navigates (`queryState(dashboardQuery, { shallow: false })`),
   so the load runs again and Back and Forward restore it. The confirmation queue uses the orders section's
-  `NextStatusButton` with `onUpdated={invalidateAll}`. The review delete imports the tRPC client on click and calls
-  `invalidateAll()` after the write.
+  `NextStatusButton` with `onUpdated={invalidateAll}`.
 - `#lib/admin/dashboard/format.ts` holds legacy's formatters and labels. Each names its locale and time zone, so the
   Worker in UTC and a browser anywhere render the same text. Bucket keys come from the server on Cairo's clock and are
   read back as UTC. The load passes `now`, so order ages match between server and browser.

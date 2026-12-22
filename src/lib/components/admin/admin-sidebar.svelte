@@ -5,6 +5,7 @@
   import Layers01Icon from "~icons/hugeicons/layers-01";
   import Settings01Icon from "~icons/hugeicons/settings-01";
   import ShoppingCart01Icon from "~icons/hugeicons/shopping-cart-01";
+  import StarIcon from "~icons/hugeicons/star";
   import Tag01Icon from "~icons/hugeicons/tag-01";
   import TradeMarkIcon from "~icons/hugeicons/trade-mark";
   import UserMultipleIcon from "~icons/hugeicons/user-multiple";
@@ -36,6 +37,7 @@
       label: "Sales",
       items: [
         { title: "Orders", href: "/admin/orders", icon: ShoppingCart01Icon },
+        { title: "Reviews", href: "/admin/reviews", icon: StarIcon },
       ],
     },
     {

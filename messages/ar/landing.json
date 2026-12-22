@@ -24,7 +24,6 @@
 	"landing_whyUs_categoriesLabel": "الأقسام",
 	"landing_testimonials_title": "العملاء بيقولوا إيه",
 	"landing_testimonials_description": "تقييمات كتبوها على المنتجات اللي اشتروها، من غير أي تعديل.",
-	"landing_testimonials_byline": "{#name/} عن {#product/}",
 	"landing_faq_title": "أسئلة وإجابات",
 	"landing_faq_askWhatsApp": "عندك سؤال تاني؟ كلّمنا على واتساب على رقم {#number/}.",
 	"landing_faq_askDiscord": "عندك سؤال تاني؟ كلّمنا على {#discord}Discord{/discord}.",

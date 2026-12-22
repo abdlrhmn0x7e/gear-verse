@@ -64,12 +64,13 @@ export function toOrdersFilter({
 
 /**
  * Refetches everything an order change can move: the order lists and details, stock (orders reserve it and cancelling
- * restocks), the dashboard's queue and totals, and each user's order count.
+ * restocks), the dashboard's queue and totals, each user's order count, and which items can be reviewed.
  */
 export function refreshOrderViews(queryClient: QueryClient) {
   return Promise.all(
-    ["orders", "inventoryItems", "dashboard", "users"].map((router) =>
-      queryClient.invalidateQueries({ queryKey: ["admin", router] }),
+    ["orders", "inventoryItems", "dashboard", "users", "reviews"].map(
+      (router) =>
+        queryClient.invalidateQueries({ queryKey: ["admin", router] }),
     ),
   );
 }

@@ -1,4 +1,5 @@
 import { routing, type Locale } from "#lib/i18n/routing.ts";
+import { getReviewsPage } from "#lib/reviews/reviews.server.ts";
 import { GUIDE_LIST } from "#lib/seo/guides.ts";
 import { findSitemapEntries } from "#lib/seo/sitemap-entries.ts";
 import { absoluteUrl } from "#lib/seo/site.ts";
@@ -13,7 +14,10 @@ const escapeXml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export async function GET() {
-  const { products, categories } = await findSitemapEntries();
+  const [{ products, categories }, { reviews }] = await Promise.all([
+    findSitemapEntries(),
+    getReviewsPage(1),
+  ]);
   // the home page and the store list the newest products
   const newest = products[0]?.updatedAt;
 
@@ -25,6 +29,10 @@ export async function GET() {
       path: `/guides/${guide.slug}`,
       lastModified: new Date(guide.dateModified),
     })),
+    // noindex until the first review is approved
+    ...(reviews[0]
+      ? [{ path: "/reviews", lastModified: reviews[0].submittedAt }]
+      : []),
     { path: "/about" },
     { path: "/contact" },
     { path: "/shipping" },

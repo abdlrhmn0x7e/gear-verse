@@ -11,6 +11,8 @@ export type StoreSettings = {
   discordUrl: string | null;
   xUrl: string | null;
   youtubeUrl: string | null;
+  /** Where buyers can also review the store on Google; the button for it is hidden without one. */
+  googleReviewUrl: string | null;
   /** A variant at or below this many units counts as low on stock. */
   lowStockThreshold: number;
   /** `null` until the settings are first saved. */
@@ -29,6 +31,7 @@ export const defaultStoreSettings: StoreSettings = {
   discordUrl: "https://discord.gg/CRDZxAD35N",
   xUrl: null,
   youtubeUrl: null,
+  googleReviewUrl: null,
   lowStockThreshold: 2,
   updatedAt: null,
 };
@@ -75,6 +78,12 @@ export const socialHosts = {
 } as const;
 export type SocialField = keyof typeof socialHosts;
 
+/** What Google's own "Get more reviews" and Maps share buttons hand out. */
+const googleReviewLink = {
+  label: "Google reviews",
+  hosts: ["g.page", "google.com", "maps.app.goo.gl", "goo.gl", "share.google"],
+};
+
 /**
  * An https link to a page on one of `hosts`, or empty for none. A link typed
  * without a scheme gets https://.
@@ -113,7 +122,7 @@ function socialUrlSchema({
       if (!hosts.some((base) => host === base || host.endsWith(`.${base}`))) {
         ctx.addIssue({
           code: "custom",
-          message: `Link to ${hosts.join(" or ")} for ${label}`,
+          message: `Link to ${new Intl.ListFormat("en", { type: "disjunction" }).format(hosts)} for ${label}`,
         });
         return z.NEVER;
       }
@@ -205,6 +214,7 @@ export const updateStoreSettingsInputSchema = z.object({
   discordUrl: socialUrlSchema(socialHosts.discordUrl),
   xUrl: socialUrlSchema(socialHosts.xUrl),
   youtubeUrl: socialUrlSchema(socialHosts.youtubeUrl),
+  googleReviewUrl: socialUrlSchema(googleReviewLink),
   lowStockThreshold: lowStockThresholdSchema,
   orderNotificationEmails: orderNotificationEmailsSchema,
   orderMessageTemplates: orderMessageTemplatesSchema,

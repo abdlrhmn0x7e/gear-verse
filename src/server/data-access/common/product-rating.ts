@@ -1,10 +1,10 @@
 import { sql } from "drizzle-orm";
-import { products, reviews } from "#server/db/schema/index.ts";
+import { buyerReviews, products } from "#server/db/schema/index.ts";
 
-/** An indexed lookup per card, without loading comments or reviewer identities. */
+/** The average and count of the product's approved reviews, or null without any. An indexed lookup per card. */
 export const productRating = sql<{ average: number; count: number } | null>`(
-  select json_build_object('average', round(avg(${reviews.rating}), 1), 'count', count(*))
-  from ${reviews}
-  where ${reviews.productId} = ${products.id}
+  select json_build_object('average', round(avg(${buyerReviews.rating}), 1), 'count', count(*))
+  from ${buyerReviews}
+  where ${buyerReviews.productId} = ${products.id} and ${buyerReviews.status} = 'APPROVED'
   having count(*) > 0
 )`;

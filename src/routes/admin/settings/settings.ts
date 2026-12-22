@@ -15,6 +15,7 @@ export function toFormValues(
     discordUrl: settings.discordUrl ?? "",
     xUrl: settings.xUrl ?? "",
     youtubeUrl: settings.youtubeUrl ?? "",
+    googleReviewUrl: settings.googleReviewUrl ?? "",
     lowStockThreshold: settings.lowStockThreshold,
     orderNotificationEmails: settings.orderNotificationEmails.join("\n"),
     orderMessageTemplates: settings.orderMessageTemplates,

@@ -52,6 +52,15 @@ function createRatelimit() {
       limiter: Ratelimit.slidingWindow(30, "1 m"),
       prefix: "@upstash/ratelimit:auth",
     }),
+
+    /**
+     * Rate limit for sending a review: 10 tries per 10 minutes, as each may carry photos
+     */
+    review: new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(10, "10 m"),
+      prefix: "@upstash/ratelimit:review",
+    }),
   };
 }
 

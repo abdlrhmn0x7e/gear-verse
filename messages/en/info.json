@@ -40,7 +40,7 @@
 	"info_privacy_orderData": "We use your name, phone number, address, order details and payment method to confirm and fulfil your order and handle support requests. We share the delivery details the courier needs to deliver your order and collect any balance due.",
 	"info_privacy_location": "If you use the map, we send the pin coordinates to OpenStreetMap’s Nominatim service to look up the address. We save the coordinates with your address if you submit the pin.",
 	"info_privacy_reviews": "Reviews and surveys",
-	"info_privacy_public": "If you write a product review, your name, rating and comments can appear publicly on the site.",
+	"info_privacy_public": "If you send a product review, your first name, governorate, rating, comments, photos, and whether your order was in stock or on backorder can appear publicly on the site. We ask for your consent on the form. Message us to have your review taken down.",
 	"info_privacy_contact": "Your data and choices",
 	"info_privacy_requests": "For questions about your data or to request a copy, correction or deletion, email us. Include enough information to identify your account or order. We may need to verify your identity and retain records required by law."
 }

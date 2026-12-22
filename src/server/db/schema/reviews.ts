@@ -11,6 +11,11 @@ import { sql } from "drizzle-orm";
 import { products } from "./products";
 import { users } from "./users";
 
+/**
+ * The account-based reviews the store had before buyer review links (`buyer_reviews`). It was empty when they replaced
+ * it and nothing shows it now. It stays so the release before keeps working; drop it, and its merge in
+ * `data-access/public/users.ts`, in a later migration.
+ */
 export const reviews = pgTable(
   "reviews",
   {
