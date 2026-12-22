@@ -9,7 +9,7 @@ import { cached } from "#server/cache.ts";
 export function getStorePage(input: ProductsGetPageInput) {
   return cached(
     `store-products:${JSON.stringify(input)}`,
-    ["recent-products", "sitemap"],
+    ["recent-products", "sitemap", "reviews"],
     () => app.public.products.queries.getPage(input),
   );
 }
@@ -17,7 +17,7 @@ export function getStorePage(input: ProductsGetPageInput) {
 export function getCategoryPage(input: CategoryProductsInput) {
   return cached(
     `category-products:${JSON.stringify(input)}`,
-    ["recent-products", "sitemap", "categories-menu"],
+    ["recent-products", "sitemap", "categories-menu", "reviews"],
     () => app.public.categories.queries.getProductsPage(input),
   );
 }

@@ -4,39 +4,41 @@
  * settings, with `{{placeholder}}` tokens filled in per order.
  */
 
-export const orderMessageVariants = [
-  "cod",
-  "codBackorder",
-  "online",
-  "onlineBackorder",
+export const orderMessageGroups = [
+  {
+    label: "Cash on delivery",
+    variants: ["cod", "codBackorder", "codBackorderOnly"],
+  },
+  {
+    label: "InstaPay or mobile wallet",
+    variants: ["online", "onlineBackorder", "onlineBackorderOnly"],
+  },
 ] as const;
-export type OrderMessageVariant = (typeof orderMessageVariants)[number];
+export type OrderMessageVariant =
+  (typeof orderMessageGroups)[number]["variants"][number];
 export type OrderMessageTemplates = Record<OrderMessageVariant, string>;
 
-export const orderMessageVariantLabels: Record<
-  OrderMessageVariant,
-  { label: string; description: string }
-> = {
-  cod: {
-    label: "Cash on delivery",
-    description:
-      "The customer prepays shipping and pays the courier the rest in cash.",
-  },
-  codBackorder: {
-    label: "Cash on delivery, backorder",
-    description:
-      "The order includes backordered items. The customer prepays shipping and pays the courier the rest in cash.",
-  },
-  online: {
-    label: "InstaPay or mobile wallet",
-    description: "Verify full payment before shipping.",
-  },
-  onlineBackorder: {
-    label: "InstaPay or mobile wallet, backorder",
-    description:
-      "The order includes backordered items. Verify full payment before shipping.",
-  },
+const stockOnly = {
+  label: "In stock",
+  description: "All items are in stock.",
 };
+const mixed = {
+  label: "Mixed",
+  description:
+    "Some units are in stock and the rest are on backorder. A single item can appear in both lists.",
+};
+const backorderOnly = {
+  label: "Backorder only",
+  description: "Every item is on backorder. There are no in-stock items.",
+};
+export const orderMessageVariantLabels = {
+  cod: stockOnly,
+  codBackorder: mixed,
+  codBackorderOnly: backorderOnly,
+  online: stockOnly,
+  onlineBackorder: mixed,
+  onlineBackorderOnly: backorderOnly,
+} satisfies Record<OrderMessageVariant, { label: string; description: string }>;
 
 export const orderMessagePlaceholders = [
   {
@@ -64,6 +66,7 @@ export const orderMessagePlaceholders = [
       "145 محور طه حسين، التجمع الأول، مبنى 145، الدور 3، شقة 7، مدينة القاهرة الجديدة، القاهرة، أمام أكاديمية الشرطة",
   },
   { key: "shipping_fee", label: "Shipping fee", sample: "125" },
+  { key: "subtotal", label: "Total excluding shipping", sample: "1,450" },
   { key: "total", label: "Total including shipping", sample: "1,575" },
   { key: "order_id", label: "Order number", sample: "1042" },
 ] as const;
@@ -71,9 +74,30 @@ export type OrderMessagePlaceholder =
   (typeof orderMessagePlaceholders)[number]["key"];
 export type OrderMessageValues = Record<OrderMessagePlaceholder, string>;
 
-export const orderMessageSampleValues = Object.fromEntries(
+const sampleValues = Object.fromEntries(
   orderMessagePlaceholders.map(({ key, sample }) => [key, sample]),
 ) as OrderMessageValues;
+
+export function orderMessageSampleValues(
+  variant: OrderMessageVariant,
+): OrderMessageValues {
+  const type = orderMessageVariantLabels[variant];
+  return {
+    ...sampleValues,
+    in_stock_items:
+      type === stockOnly
+        ? sampleValues.items
+        : type === mixed
+          ? sampleValues.in_stock_items
+          : "",
+    backordered_items:
+      type === backorderOnly
+        ? sampleValues.items
+        : type === mixed
+          ? sampleValues.backordered_items
+          : "",
+  };
+}
 
 /** `{{key}}`; a key outside the placeholder list is left as typed. */
 export const PLACEHOLDER_PATTERN = /\{\{(\w+)\}\}/g;
@@ -121,26 +145,31 @@ export function orderMessageItems(lines: MessageLine[]) {
   };
 }
 
-export function orderMessageVariant({
-  paymentMethod,
-  backordered,
-}: {
-  paymentMethod: "COD" | "ONLINE";
-  backordered: boolean;
-}): OrderMessageVariant {
+export function orderMessageVariant(
+  paymentMethod: "COD" | "ONLINE",
+  { in_stock_items, backordered_items }: ReturnType<typeof orderMessageItems>,
+): OrderMessageVariant {
   const base = paymentMethod === "COD" ? "cod" : "online";
-  return backordered ? `${base}Backorder` : base;
+  if (!backordered_items) return base;
+  return in_stock_items ? `${base}Backorder` : `${base}BackorderOnly`;
 }
 
-const greeting = `السلام عليكم،
-بتواصل مع حضرتك من Gear Verse لتأكيد أوردر:
+export function orderMessageAmounts(total: number, shippingFee: number | null) {
+  return {
+    shipping_fee: shippingFee?.toString() ?? "",
+    subtotal: (total - (shippingFee ?? 0)).toLocaleString("en"),
+    total: total.toLocaleString("en"),
+  };
+}
 
-{{items}}`;
-
-const backorderNote = `
-
-دول مش متوفرين في المخزن حالياً، بس نقدر نوفّرهملك. هنبلغ حضرتك بميعاد التوصيل المتوقع:
-{{backordered_items}}`;
+const intro = `السلام عليكم،
+بتواصل مع حضرتك من Gear Verse لتأكيد أوردر:`;
+const greeting = intro + "\n\n{{items}}";
+const available = "المنتجات المتوفرة في المخزن:\n{{in_stock_items}}";
+const waiting = "المنتجات اللي بالطلب:\n{{backordered_items}}";
+const timing = "هنبلغ حضرتك بميعاد التوصيل المتوقع.";
+const mixedGreeting = [intro, available, waiting, timing].join("\n\n");
+const backorderGreeting = [intro, waiting, timing].join("\n\n");
 
 const customer = `
 
@@ -162,9 +191,11 @@ const transfer = `
 
 export const defaultOrderMessageTemplates: OrderMessageTemplates = {
   cod: greeting + customer + cash,
-  codBackorder: greeting + backorderNote + customer + cash,
+  codBackorder: mixedGreeting + customer + cash,
+  codBackorderOnly: backorderGreeting + customer + cash,
   online: greeting + customer + transfer,
-  onlineBackorder: greeting + backorderNote + customer + transfer,
+  onlineBackorder: mixedGreeting + customer + transfer,
+  onlineBackorderOnly: backorderGreeting + customer + transfer,
 };
 
 /** Update saved copies of the old payment instructions while keeping the store's custom backorder message. */
@@ -178,10 +209,40 @@ export function withDefaultTemplates(
     }
     return text.endsWith(customer) ? text + payment : text;
   };
+  // Older settings had one custom backorder message per payment method.
+  // Keep payment instructions intact when splitting its stock lists on first load.
+  function split(method: "cod" | "online", payment: string) {
+    const mixedKey = `${method}Backorder` as const;
+    const onlyKey = `${method}BackorderOnly` as const;
+    if (saved?.[onlyKey] !== undefined || !saved?.[mixedKey]) {
+      return { both: templates[mixedKey], only: templates[onlyKey] };
+    }
+    const previous = update(saved[mixedKey], payment);
+    const both =
+      previous.includes("{{in_stock_items}}") || previous.includes("{{items}}")
+        ? previous
+        : previous.replace(
+            "{{backordered_items}}",
+            available + "\n\n" + waiting,
+          );
+    const only = previous
+      .replace(
+        /^(?:[^{}\n]*[:：]\s*\n)?[ \t]*\{\{in_stock_items\}\}[ \t]*(?:\n+|$)/gm,
+        "",
+      )
+      .replaceAll("{{in_stock_items}}", "")
+      .trim();
+    return { both, only };
+  }
+  const cod = split("cod", cash);
+  const online = split("online", transfer);
   return {
     cod: update(templates.cod, cash),
-    codBackorder: update(templates.codBackorder, cash),
+    codBackorder: cod.both,
+    codBackorderOnly: cod.only || defaultOrderMessageTemplates.codBackorderOnly,
     online: update(templates.online, transfer),
-    onlineBackorder: update(templates.onlineBackorder, transfer),
+    onlineBackorder: online.both,
+    onlineBackorderOnly:
+      online.only || defaultOrderMessageTemplates.onlineBackorderOnly,
   };
 }

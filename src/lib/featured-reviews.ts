@@ -7,11 +7,14 @@ export type FeaturedReview = Awaited<
 
 /**
  * Real reviews from across the store for the home page, and for products that have none of their own yet.
- * Writing, editing or deleting a review expires the "reviews" tag.
+ * Writing, editing or deleting a review expires the "reviews" tag, as does an order reaching or leaving delivery.
+ * Every product write expires "recent-products", so a review never links to a product taken off the store.
  */
 export function getFeaturedReviews(limit: number) {
-  return cached(`featured-reviews:${limit}`, ["reviews"], () =>
-    app.public.reviews.queries.findFeatured(limit),
+  return cached(
+    `featured-reviews:${limit}`,
+    ["reviews", "recent-products"],
+    () => app.public.reviews.queries.findFeatured(limit),
   );
 }
 

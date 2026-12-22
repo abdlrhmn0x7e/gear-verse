@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ParaglideMessage } from "@inlang/paraglide-js-svelte";
+  import { invalidateAll } from "$app/navigation";
   import { onMount } from "svelte";
   import ArrowRightIcon from "~icons/lucide/arrow-right";
   import CheckIcon from "~icons/lucide/check";
@@ -38,9 +39,9 @@
             inputs={{ id: String(data.order.id) }}
           >
             {#snippet number({ children })}
-              <span class="font-medium text-foreground tabular-nums"
-                >{@render children?.()}</span
-              >
+              <span class="font-medium text-foreground tabular-nums">
+                {@render children?.()}
+              </span>
             {/snippet}
           </ParaglideMessage>
         </p>
@@ -49,6 +50,7 @@
 
     <OrderDetails
       order={data.order}
+      onRefresh={invalidateAll}
       whatsappNumber={data.whatsappNumber}
       headingLevel={2}
       class="mt-10"

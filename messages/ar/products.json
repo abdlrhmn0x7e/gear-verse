@@ -1,5 +1,8 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"products_stock_comingSoonNote": "المنتج في الطريق لمصر. احجزه دلوقتي وهنشحنهولك أول ما يوصلنا.",
+	"products_purchase_reserveNow": "احجز دلوقتي",
+	"products_metadata_productDescriptionComingSoon": "احجز {title} بسعر {price}. المنتج في الطريق لمصر.",
 	"products_metadata_storeTitle": "اشتري سماعات IEM ومنتجات جيمنج مستوردة في مصر",
 	"products_metadata_storeDescription": "اشتري سماعات IEM (إن إير مونيتور) ودونجلات DAC وكابلات وأطراف أذن ومنتجات جيمنج مستوردة في مصر. الأسعار بالجنيه والدفع عند الاستلام.",
 	"products_metadata_productTitle": "سعر {title} في مصر | Gear Verse",
@@ -95,8 +98,8 @@
 				"hasWhatsApp"
 			],
 			"match": {
-				"hasWhatsApp=true": "تقدر ترجّع المنتج خلال 14 يوم من الاستلام لو ما استخدمتوش ولسه بحالته الأصلية. عشان النظافة الشخصية، ده ما يشملش سماعات الـIEM وأطراف السماعات اللي لبستها. لو المنتج فيه عيب، حتى لو استخدمته، تقدر تطلب استبداله أو استرداد فلوسك خلال 30 يوم من الاستلام. كلّمنا على واتساب على رقم {#link/}.",
-				"hasWhatsApp=*": "تقدر ترجّع المنتج خلال 14 يوم من الاستلام لو ما استخدمتوش ولسه بحالته الأصلية. عشان النظافة الشخصية، ده ما يشملش سماعات الـIEM وأطراف السماعات اللي لبستها. لو المنتج فيه عيب، حتى لو استخدمته، تقدر تطلب استبداله أو استرداد فلوسك خلال 30 يوم من الاستلام."
+				"hasWhatsApp=true": "غيّرت رأيك؟ تقدر ترجّع المنتج خلال 14 يوم من الاستلام لو ما استخدمتوش وعلبته الأصلية لسه مقفولة، ومصاريف شحن المرتجع عليك. لو المنتج فيه عيب أو تالف أو مش اللي طلبته، تقدر تستبدله أو تسترد فلوسك خلال 30 يوم من الاستلام، حتى لو فتحته أو استخدمته. كلّمنا على واتساب على رقم {#link/}.",
+				"hasWhatsApp=*": "غيّرت رأيك؟ تقدر ترجّع المنتج خلال 14 يوم من الاستلام لو ما استخدمتوش وعلبته الأصلية لسه مقفولة، ومصاريف شحن المرتجع عليك. لو المنتج فيه عيب أو تالف أو مش اللي طلبته، تقدر تستبدله أو تسترد فلوسك خلال 30 يوم من الاستلام، حتى لو فتحته أو استخدمته."
 			}
 		}
 	],
@@ -135,6 +138,7 @@
 	],
 	"products_stock_out": "خلصان",
 	"products_stock_backorder": "خلصان، بس متاح بالطلب",
+	"products_stock_comingSoon": "هينزل قريب",
 	"products_stock_unselected": "الاختيار ده مش متاح",
 	"products_stock_backorderNote": [
 		{
@@ -184,6 +188,7 @@
 	"products_reviews_onProduct": "عن {#link}{title}{/link}",
 	"products_reviews_signInPrompt": "{#signIn}سجّل دخول{/signIn} عشان تقيّم المنتج ده.",
 	"products_reviews_write": "اكتب تقييم",
+	"products_reviews_matchPurchase": "طلبت بحساب جوجل؟ سجّل دخولك بنفس الحساب قبل ما تكتب تقييمك عشان نقدر نأكد إنك اشتريت المنتج.",
 	"products_reviews_writeDescription": "قول لباقي العملاء رأيك فيه.",
 	"products_reviews_post": "انشر التقييم",
 	"products_reviews_created": "تقييمك اتنشر",
@@ -200,6 +205,12 @@
 	"products_reviews_placeholder": "إيه رأيك فيه؟",
 	"products_reviews_rating": "التقييم",
 	"products_reviews_stars": "{rating} من 5 نجوم",
+	"products_reviews_guest": "عميل",
+	"products_reviews_saveError": "معرفناش نحفظ تقييمك. جرّب تاني.",
+	"products_reviews_deleteError": "معرفناش نمسح تقييمك. جرّب تاني.",
+	"products_reviews_refreshError": "معرفناش نحدّث التقييمات. اعمل ريفريش للصفحة عشان تشوف آخر التغييرات.",
+	"products_reviews_ratingRequired": "اختار عدد النجوم.",
+	"products_reviews_commentRequired": "اكتب رأيك الأول.",
 	"products_search_title": "دوّر على منتج",
 	"products_search_drawerPlaceholder": "كيبوردات، ماوسات، IEMs…",
 	"products_search_errorTitle": "معرفناش نحمّل المنتجات",

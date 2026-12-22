@@ -1,5 +1,6 @@
 import type { JSONContent } from "@tiptap/core";
 import { relations } from "drizzle-orm";
+import type { FeatureTag } from "#lib/schemas/entities/product.ts";
 import {
   bigint,
   boolean,
@@ -57,6 +58,13 @@ export const products = pgTable(
     condition: productConditionEnum("condition").notNull().default("NEW"),
     // stays on sale while out of stock; the missing units are sourced per order
     allowBackorder: boolean("allow_backorder").notNull().default(false),
+    // short labels on the product's card, in the admin's order
+    featureTags: jsonb("feature_tags")
+      .$type<FeatureTag[]>()
+      .notNull()
+      .default([]),
+    // In transit to Egypt. Reservations go on backorder regardless of local stock.
+    comingSoon: boolean("coming_soon").notNull().default(false),
 
     thumbnailMediaId: bigint("thumbnail_media_id", {
       mode: "number",

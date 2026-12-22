@@ -1,6 +1,7 @@
 <script lang="ts" module>
   import type { Component } from "svelte";
   import type { SVGAttributes } from "svelte/elements";
+  import CalendarClockIcon from "~icons/lucide/calendar-clock";
   import CircleAlertIcon from "~icons/lucide/circle-alert";
   import CircleCheckIcon from "~icons/lucide/circle-check";
   import CircleXIcon from "~icons/lucide/circle-x";
@@ -28,6 +29,12 @@
       icon: ClockIcon,
       class: "text-amber-700 dark:text-amber-400",
       message: m.products_stock_backorder,
+    },
+    "coming-soon": {
+      icon: CalendarClockIcon,
+      // a badge, as on the product's card
+      class: "w-fit rounded-3xl bg-brand-subtle px-3 py-1 text-brand-text",
+      message: m.products_stock_comingSoon,
     },
     unselected: {
       icon: CircleXIcon,
@@ -58,7 +65,11 @@
     <copy.icon class="size-4" stroke-width="2" />
     {copy.message({ count: "count" in state ? state.count : 0 })}
   </p>
-  {#if state.kind === "backorder"}
+  {#if state.kind === "coming-soon"}
+    <p class="text-sm text-pretty text-muted-foreground">
+      {m.products_stock_comingSoonNote()}
+    </p>
+  {:else if state.kind === "backorder"}
     <p class="text-sm text-pretty text-muted-foreground">
       {m.products_stock_backorderNote({ days: BACKORDER_LEAD_DAYS })}
     </p>

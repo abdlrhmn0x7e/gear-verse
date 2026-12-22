@@ -1,3 +1,4 @@
+import { hasReceivedItems } from "#lib/orders/review-links.ts";
 import { data } from "#server/data-access/index.ts";
 import { paginate } from "../helpers/pagination";
 import { confirmationsById } from "../helpers/order-message";
@@ -17,7 +18,7 @@ import type {
   UpdateFullOrderInput,
 } from "#lib/schemas/entities/index.ts";
 import { tryCatch } from "#lib/utils/try-catch.ts";
-import { invalidateProducts } from "#server/actions/cache.ts";
+import { invalidateCache, invalidateProducts } from "#server/actions/cache.ts";
 
 const EMPTY_ORDER_MESSAGE =
   "An order needs at least one item. Cancel the order instead.";
@@ -105,7 +106,18 @@ export const _orders = {
         throw new AppError("Order not found", "NOT_FOUND");
       }
 
-      return { ...order, confirmation: confirmations.get(id) ?? null };
+      const reviewProducts =
+        order.user && hasReceivedItems(order)
+          ? await data.public.orders.queries.orderReviewProducts(
+              order.user.id,
+              id,
+            )
+          : [];
+      return {
+        ...order,
+        reviewProducts,
+        confirmation: confirmations.get(id) ?? null,
+      };
     },
   },
 
@@ -137,7 +149,7 @@ export const _orders = {
     },
 
     update: async (input: UpdateFullOrderInput & { id: number }) => {
-      const { id, items, ...order } = input;
+      const { id, items, addressEdit, ...order } = input;
       if (items?.length === 0) {
         throw new AppError(EMPTY_ORDER_MESSAGE, "BAD_REQUEST");
       }
@@ -157,9 +169,10 @@ export const _orders = {
       }
 
       const { data: updatedOrder, error } = await tryCatch(
-        data.admin.orders.mutations.update(id, order, items),
+        data.admin.orders.mutations.update(id, order, items, addressEdit),
       );
       if (error) {
+        if (error instanceof AppError) throw error;
         console.error("ERROR: ", error);
         throw new AppError("Failed to update order", "INTERNAL", {
           cause: error,
@@ -169,6 +182,8 @@ export const _orders = {
       if (items) {
         await invalidateProducts(items.map((item) => item.productId));
       }
+      // a review counts as a verified purchase once its order is delivered
+      await invalidateCache("reviews");
       return updatedOrder;
     },
 
@@ -180,6 +195,7 @@ export const _orders = {
           "BAD_REQUEST",
         );
       }
+      await invalidateCache("reviews");
       return item;
     },
 

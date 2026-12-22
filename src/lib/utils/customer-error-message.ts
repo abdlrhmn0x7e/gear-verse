@@ -39,6 +39,10 @@ const SERVER_ERRORS = [
     m.cart_serverErrors_itemUnavailable,
   ],
   [
+    /^Availability changed\. Refresh checkout and review your cart\.$/,
+    m.cart_serverErrors_availabilityChanged,
+  ],
+  [
     /^Insufficient stock for (?<title>.+): only (?<stock>\d+) left$/,
     m.cart_serverErrors_itemShort,
   ],

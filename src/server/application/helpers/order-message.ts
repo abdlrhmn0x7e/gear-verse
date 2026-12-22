@@ -1,5 +1,6 @@
 import {
   legacyOrderConfirmation,
+  orderMessageAmounts,
   orderMessageItems,
   orderMessageVariant,
   renderOrderMessage,
@@ -31,26 +32,21 @@ export async function withWhatsApp(
     ),
   ]);
 
-  return orders.map(({ backordered, ...order }) => {
+  return orders.map((order) => {
+    const items = orderMessageItems(order.lines);
     const number = order.phoneNumber
       ? toWhatsAppNumber(order.phoneNumber)
       : null;
     const message = renderOrderMessage(
       order.shippingFee === null
         ? legacyOrderConfirmation
-        : templates[
-            orderMessageVariant({
-              paymentMethod: order.paymentMethod,
-              backordered,
-            })
-          ],
+        : templates[orderMessageVariant(order.paymentMethod, items)],
       {
-        ...orderMessageItems(order.lines),
+        ...items,
+        ...orderMessageAmounts(order.total, order.shippingFee),
         name: order.customerName,
         phone: number ? `+${number}` : (order.phoneNumber ?? ""),
         address: arabicAddressLine(order),
-        shipping_fee: order.shippingFee?.toString() ?? "",
-        total: order.total.toLocaleString("en"),
         order_id: String(order.id),
       },
     );

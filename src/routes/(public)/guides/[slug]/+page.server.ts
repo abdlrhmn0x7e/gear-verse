@@ -11,14 +11,15 @@ import { app } from "#server/application/index.ts";
 import { cached } from "#server/cache.ts";
 import type { PageServerLoad } from "./$types";
 
-/** The category's newest four products, for the "in stock" row under a guide. */
+/** The category's newest four products already on sale, for the "in stock" row under a guide. */
 function getFeaturedProducts(categorySlug: string, locale: Locale) {
   return cached(
     `guide-products:${categorySlug}:${locale}`,
-    ["recent-products", "sitemap", "categories-menu"],
+    ["recent-products", "sitemap", "categories-menu", "reviews"],
     async () => {
       const page = await app.public.categories.queries.getProductsPage({
         pageSize: 4,
+        excludeComingSoon: true,
         slug: categorySlug,
         filters: { brands: undefined, attributes: [], price: undefined },
         locale,

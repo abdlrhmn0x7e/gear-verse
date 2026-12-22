@@ -279,7 +279,7 @@ export const tools: McpTool[] = [
     name: "create_product",
     title: "Create a draft product",
     description:
-      "Creates a product as an unpublished draft; publish it with publish_product once the admin has checked it. Needs a categoryId (list_categories), a brandId (list_brands) and at least one media id from list_media or upload_images. Prices are in EGP. Arabic copy (summaryAr, descriptionAr) is optional. For a product without variants set its stock with inventory.quantity. Returns the new product's id.",
+      "Creates a product as an unpublished draft; publish it with publish_product once the admin has checked it. Needs a categoryId (list_categories), a brandId (list_brands) and at least one media id from list_media or upload_images. Prices are in EGP. Arabic copy (summaryAr, descriptionAr) is optional. featureTags are short labels on the product's card, each in English (en) and Arabic (ar, \"\" to show the English). For a product without variants set its stock with inventory.quantity. Returns the new product's id.",
     input: createProductInputSchema.omit({ published: true }).extend({
       description: descriptionText.min(1, "Description is required"),
       descriptionAr: descriptionText.nullish(),
@@ -298,7 +298,7 @@ export const tools: McpTool[] = [
     name: "update_product",
     title: "Update a product",
     description:
-      "Changes a product's fields; leave out what stays the same. media replaces every image (the first is the thumbnail). description replaces the whole description; get_product returns it in Markdown, and centering set in the admin isn't kept, so only rewrite it when the admin asks. Variants and options are edited together, in the shape get_product returns them. Publishing goes through publish_product and stock alone through set_stock; unpublishing is done in the admin. Returns the product as saved.",
+      "Changes a product's fields; leave out what stays the same. media replaces every image (the first is the thumbnail). featureTags replaces every tag. description replaces the whole description; get_product returns it in Markdown, and centering set in the admin isn't kept, so only rewrite it when the admin asks. Variants and options are edited together, in the shape get_product returns them. Publishing goes through publish_product and stock alone through set_stock; unpublishing is done in the admin. Returns the product as saved.",
     input: z.object({ id: productId, data: productFields }),
     annotations: write,
     handler: async ({ id, data: { description, descriptionAr, ...data } }) => {

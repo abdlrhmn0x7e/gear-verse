@@ -1,5 +1,9 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"checkout_breakdown_shippingIncluded": "شامل {price} مصاريف شحن",
+	"checkout_deliveryAfterDispatch": "التوصيل بياخد يوم أو اتنين شغل من وقت الشحن.",
+	"checkout_incomingDelivery": "هنشحن المنتجات المحجوزة أول ما توصل مصر.",
+	"checkout_stockIssues": "فيه منتجات خلصت أو الكمية المتاحة منها أقل من اللي طالبه. عدّلها في ملخص الطلب عشان تقدر تأكد طلبك.",
 	"checkout_title": "كمّل طلبك",
 	"checkout_yourDetails": "بياناتك",
 	"checkout_email": "الإيميل (مطلوب)",
@@ -12,12 +16,16 @@
 	"checkout_selectAddress": "اختار عنوان من عناوينك",
 	"checkout_addAnotherAddress": "ضيف عنوان تاني",
 	"checkout_shippingFee": "الشحن {price}",
-	"checkout_payUpfront": "هتدفع قبل الشحن",
-	"checkout_payCourier": "هتدفع للمندوب",
+	"checkout_codNote": "ادفع مصاريف الشحن بس مقدّمًا عن طريق InstaPay أو محفظة موبايل، والباقي ادفعه كاش لما طلبك يوصلك. هنبعتلك تفاصيل الدفع على واتساب.",
+	"checkout_onlineNote": "ادفع المبلغ كله شامل الشحن قبل ما نبعت طلبك، ومش هتدفع حاجة عند الاستلام. هنبعتلك تفاصيل الدفع على واتساب.",
+	"checkout_breakdown_total": "إجمالي الطلب",
+	"checkout_breakdown_deposit": "ديبوزيت الشحن، تدفعه قبل ما نبعت طلبك",
+	"checkout_breakdown_depositIncluded": "محسوب ضمن إجمالي الطلب",
+	"checkout_breakdown_fullPayment": "إجمالي الطلب، تدفعه كله قبل الشحن",
+	"checkout_breakdown_onDelivery": "هتدفع كاش عند الاستلام",
 	"checkout_payment": "الدفع",
-	"checkout_paymentNote": "هنكلّمك على واتساب عشان نأكد طلبك ونبعتلك تفاصيل الدفع.",
+	"checkout_paymentNote": "هنكلّمك على واتساب عشان نأكد طلبك.",
 	"checkout_emptyCart": "سلتك فاضية. {#link}اتفرّج على المتجر{/link} وضيف اللي يعجبك.",
-	"checkout_stockIssues": "فيه منتجات خلصت أو الكمية المتاحة منها أقل من اللي طالبه. عدّلها في ملخص الطلب عشان تقدر تأكد طلبك.",
 	"checkout_backorder_title": [
 		{
 			"declarations": [

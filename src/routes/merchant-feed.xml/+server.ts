@@ -17,9 +17,9 @@ export const GET: RequestHandler = async () => {
   const items: string[] = [];
 
   for (const product of products) {
-    const { price, inStock } = openingOffer(product);
+    const { price, inStock, allowBackorder } = openingOffer(product);
     // The storefront gives a lead time for backorders. Google requires a ship date on the landing page.
-    if (!inStock && product.allowBackorder) continue;
+    if (!inStock && allowBackorder) continue;
 
     const title = Array.from(product.title).slice(0, 150).join("");
     const summary = Array.from(product.summary).slice(0, 5000).join("");

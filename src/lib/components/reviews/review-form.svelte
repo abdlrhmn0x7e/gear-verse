@@ -20,21 +20,20 @@
 
   const formId = $derived(id ? `review-form-${id}` : "review-form");
   // svelte-ignore state_referenced_locally
-  let rating = $state(defaultValues?.rating ?? 5);
+  let rating = $state(defaultValues?.rating ?? 0);
   // svelte-ignore state_referenced_locally
   let comment = $state(defaultValues?.comment ?? "");
   let hoveredRating = $state<number | null>(null);
-  let errors = $state<{ rating?: string; comment?: string }>({});
+  let ratingMissing = $state(false);
+  let commentMissing = $state(false);
   const shown = $derived(hoveredRating ?? rating);
 
   function submit() {
-    errors = {
-      ...(!(rating >= 1 && rating <= 5) && { rating: "Rating is required" }),
-      ...(!comment.trim() && { comment: "Comment is required" }),
-    };
-    if (errors.rating || errors.comment) return;
+    commentMissing = !comment.trim();
+    ratingMissing = !rating;
+    if (commentMissing || ratingMissing) return;
+    // the text stays until the save succeeds and closes the dialog, so a failed one loses nothing
     onSubmit({ rating, comment });
-    if (!defaultValues) comment = "";
   }
 </script>
 
@@ -48,8 +47,8 @@
   <div class="surface-control flex flex-col rounded-[24px] surface-field">
     <textarea
       aria-label={m.products_reviews_yourReview()}
-      aria-invalid={errors.comment ? true : undefined}
-      aria-describedby={errors.comment ? `${formId}-comment-error` : undefined}
+      aria-invalid={commentMissing ? true : undefined}
+      aria-describedby={commentMissing ? `${formId}-comment-error` : undefined}
       class="flex field-sizing-content min-h-20 w-full resize-none bg-transparent px-5 pt-4 pb-2 text-base outline-none placeholder:text-muted-foreground md:text-sm"
       placeholder={m.products_reviews_placeholder()}
       bind:value={comment}
@@ -59,15 +58,24 @@
           submit();
         }
       }}></textarea>
-    {#if errors.comment}
-      <p id="{formId}-comment-error" class="px-5 pb-1 text-sm text-destructive">
-        {errors.comment}
+    {#if commentMissing}
+      <p
+        id="{formId}-comment-error"
+        role="alert"
+        class="px-5 pb-1 text-sm text-destructive"
+      >
+        {m.products_reviews_commentRequired()}
       </p>
     {/if}
 
     <div class="px-3.5 pb-3.5">
       <div
         role="radiogroup"
+        aria-required="true"
+        aria-invalid={ratingMissing && !rating}
+        aria-describedby={ratingMissing && !rating
+          ? `${formId}-rating-error`
+          : undefined}
         aria-label={m.products_reviews_rating()}
         tabindex="-1"
         class="flex items-center"
@@ -97,7 +105,7 @@
                 class={cn(
                   "size-5 transition-colors duration-100 select-none",
                   shown >= star
-                    ? "fill-rating text-rating-edge"
+                    ? "text-rating-edge *:fill-rating"
                     : "text-muted-foreground",
                 )}
               />
@@ -105,8 +113,14 @@
           </div>
         {/each}
       </div>
-      {#if errors.rating}
-        <p class="text-sm text-destructive">{errors.rating}</p>
+      {#if ratingMissing && !rating}
+        <p
+          id="{formId}-rating-error"
+          role="alert"
+          class="px-2 pb-2 text-sm text-destructive"
+        >
+          {m.products_reviews_ratingRequired()}
+        </p>
       {/if}
     </div>
   </div>

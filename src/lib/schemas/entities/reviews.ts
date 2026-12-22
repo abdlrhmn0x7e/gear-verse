@@ -8,7 +8,7 @@ export const reviewSchema = z.object({
     .int("Rating must be a whole number")
     .min(1, "Rating must be between 1 and 5")
     .max(5, "Rating must be between 1 and 5"),
-  comment: z.string(),
+  comment: z.string().trim().min(1, "Comment is required"),
 
   createdAt: z.date(),
   updatedAt: z.date(),

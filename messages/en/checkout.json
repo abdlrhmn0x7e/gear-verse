@@ -1,5 +1,9 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"checkout_breakdown_shippingIncluded": "Includes {price} for shipping",
+	"checkout_deliveryAfterDispatch": "Delivery takes 1–2 business days after dispatch.",
+	"checkout_incomingDelivery": "Reserved items ship after they arrive in Egypt.",
+	"checkout_stockIssues": "Some items are out of stock or short. Update them in your order summary to place your order.",
 	"checkout_title": "Checkout",
 	"checkout_yourDetails": "Your details",
 	"checkout_email": "Email address (required)",
@@ -12,12 +16,16 @@
 	"checkout_selectAddress": "Please select a valid address",
 	"checkout_addAnotherAddress": "Add another address",
 	"checkout_shippingFee": "Shipping {price}",
-	"checkout_payUpfront": "Pay before dispatch",
-	"checkout_payCourier": "Pay the courier",
+	"checkout_codNote": "Pay only the shipping fee upfront through InstaPay or a mobile wallet. Pay the remaining balance in cash when your order arrives. We’ll send payment instructions on WhatsApp.",
+	"checkout_onlineNote": "Pay the full amount, including shipping, before we dispatch your order. Nothing is due on delivery. We’ll send payment instructions on WhatsApp.",
+	"checkout_breakdown_total": "Order total",
+	"checkout_breakdown_deposit": "Shipping deposit due before dispatch",
+	"checkout_breakdown_depositIncluded": "Included in your order total",
+	"checkout_breakdown_fullPayment": "Order total due before dispatch",
+	"checkout_breakdown_onDelivery": "Cash due on delivery",
 	"checkout_payment": "Payment",
-	"checkout_paymentNote": "We'll contact you on WhatsApp to confirm your order and send payment instructions.",
+	"checkout_paymentNote": "We’ll contact you on WhatsApp to confirm your order.",
 	"checkout_emptyCart": "Your cart is empty. {#link}Browse the store{/link} to add something.",
-	"checkout_stockIssues": "Some items are out of stock or short. Update them in your order summary to place your order.",
 	"checkout_backorder_title": [
 		{
 			"declarations": [

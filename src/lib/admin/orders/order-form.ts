@@ -1,6 +1,7 @@
 import z from "zod";
 import {
   createFullOrderInputSchema,
+  orderAddressEditSchema,
   type UpdateFullOrderInput,
 } from "#lib/schemas/entities/order.ts";
 
@@ -20,12 +21,13 @@ export const createOrderFormSchema = baseOrderFormSchema.extend({
   items: itemsSchema.min(1, "Add at least one item to the order."),
 });
 export const editOrderFormSchema = baseOrderFormSchema.extend({
+  addressEdit: orderAddressEditSchema.optional(),
   items: itemsSchema.min(
     1,
     "An order needs at least one item. Cancel the order instead.",
   ),
 });
-export type OrderFormValues = z.infer<typeof createOrderFormSchema>;
+export type OrderFormValues = z.infer<typeof editOrderFormSchema>;
 
 /** One line as the form holds it. An existing line keeps the `id` it was loaded with. */
 export type OrderFormItem = {
@@ -41,6 +43,7 @@ export type OrderFormInput = {
   status: OrderFormValues["status"];
   userId: number;
   addressId: number;
+  addressEdit?: OrderFormValues["addressEdit"];
   items: OrderFormItem[];
   trackingNumber?: string | null;
   createdAt?: Date;

@@ -1,6 +1,10 @@
 <script lang="ts">
   import type { Component } from "svelte";
   import type { SVGAttributes } from "svelte/elements";
+  import { page } from "$app/state";
+  import { account } from "#lib/components/auth/account.svelte.ts";
+  import GoogleSignInButton from "#lib/components/auth/google-sign-in-button.svelte";
+  import { m } from "#lib/paraglide/messages.js";
   import Spinner from "#lib/components/spinner.svelte";
   import { Button } from "#lib/components/ui/button/index.ts";
   import * as DrawerDialog from "#lib/components/ui/drawer-dialog/index.ts";
@@ -38,7 +42,25 @@
     </DrawerDialog.Header>
 
     <DrawerDialog.Body>
-      <ReviewForm {id} {defaultValues} {onSubmit} />
+      {#if !id && account.user?.isAnonymous}
+        <div class="mb-4 flex flex-col gap-2">
+          <p class="text-sm text-pretty text-muted-foreground">
+            {m.products_reviews_matchPurchase()}
+          </p>
+          <GoogleSignInButton
+            size="sm"
+            callbackURL={page.url.pathname + "#review"}
+          />
+        </div>
+      {/if}
+      <!-- Enter in the text submits too, past the disabled button, so a second press must not send it twice -->
+      <ReviewForm
+        {id}
+        {defaultValues}
+        onSubmit={(values) => {
+          if (!pending) onSubmit(values);
+        }}
+      />
     </DrawerDialog.Body>
 
     <DrawerDialog.Footer>

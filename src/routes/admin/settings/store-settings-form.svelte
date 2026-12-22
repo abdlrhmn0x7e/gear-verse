@@ -8,7 +8,7 @@
   import IconBrandYoutube from "~icons/tabler/brand-youtube";
   import ArrowUpRightIcon from "~icons/lucide/arrow-up-right";
   import DatabaseIcon from "~icons/lucide/database";
-  import { createMutation } from "@tanstack/svelte-query";
+  import { createMutation, useQueryClient } from "@tanstack/svelte-query";
   import { untrack } from "svelte";
   import { defaults, superForm } from "sveltekit-superforms";
   import { zod4 } from "sveltekit-superforms/adapters";
@@ -22,14 +22,13 @@
   import type { Icon } from "#lib/icons-map.ts";
   import {
     orderMessageVariantLabels,
-    orderMessageVariants,
+    orderMessageGroups,
   } from "#lib/order-message.ts";
   import {
     socialHosts,
     updateStoreSettingsInputSchema,
     whatsappNumberSchema,
     type SocialField,
-    type UpdateStoreSettingsFormValues,
     type UpdateStoreSettingsInput,
   } from "#lib/schemas/entities/store-settings.ts";
   import { trpc } from "#lib/trpc.ts";
@@ -75,11 +74,15 @@
   // what the inputs went back to after the last save; the save bar shows while they differ
   let saved = $state(untrack(() => toFormValues(settings)));
 
+  const queryClient = useQueryClient();
   const save = createMutation(() => ({
     mutationFn: (values: UpdateStoreSettingsInput) =>
       trpc.admin.settings.mutations.update.mutate(values),
     onSuccess: (stored) => {
-      // back to clean, showing the values as stored (e.g. 010… as +2010…)
+      // Order rows and the dashboard queue include the rendered WhatsApp text.
+      for (const router of ["orders", "dashboard"]) {
+        void queryClient.invalidateQueries({ queryKey: ["admin", router] });
+      }
       saved = toFormValues(stored);
       form.reset({ data: saved, newState: saved });
       toast.success("Store settings saved");
@@ -132,13 +135,7 @@
 
 <!-- zod gives the messages, and a link may be typed without https://. `contents`: the sections lay out in the page's
      column, so the save bar, ordered last, sticks to the bottom of the whole page and not to the end of this form. -->
-<form
-  id={formId}
-  method="POST"
-  novalidate
-  use:enhance
-  class="contents"
->
+<form id={formId} method="POST" novalidate use:enhance class="contents">
   {#if !settings.ready}
     <Alert.Root>
       <DatabaseIcon />
@@ -286,29 +283,56 @@
     title="WhatsApp messages"
     description="What the dashboard's WhatsApp button types in to confirm an order. Each kind of order has its own message."
   >
-    <Tabs.Root value={orderMessageVariants[0]} class="gap-4">
-      <Tabs.List class="max-w-full [scrollbar-width:none] overflow-x-auto">
-        {#each orderMessageVariants as variant (variant)}
-          <Tabs.Trigger value={variant} class="flex-none">
-            {orderMessageVariantLabels[variant].label}
+    <Tabs.Root value={orderMessageGroups[0].variants[0]} class="gap-3">
+      <Tabs.List
+        aria-label="Payment method"
+        class="w-full group-data-horizontal/tabs:h-auto sm:w-fit"
+      >
+        {#each orderMessageGroups as group (group.label)}
+          <Tabs.Trigger
+            value={group.variants[0]}
+            class="h-auto min-h-8 whitespace-normal sm:flex-none"
+          >
+            {group.label}
           </Tabs.Trigger>
         {/each}
       </Tabs.List>
-      {#each orderMessageVariants as variant (variant)}
-        <Tabs.Content value={variant}>
-          <Form.Field {form} name={`orderMessageTemplates.${variant}`}>
-            <Form.Description>
-              {orderMessageVariantLabels[variant].description}
-            </Form.Description>
-            <MessageTemplateEditor
-              value={$values.orderMessageTemplates[variant]}
-              onChange={(text) =>
-                ($values.orderMessageTemplates[variant] = text)}
-              label={`${orderMessageVariantLabels[variant].label} message`}
-              invalid={!!$errors.orderMessageTemplates?.[variant]}
-            />
-            <Form.FieldErrors />
-          </Form.Field>
+      {#each orderMessageGroups as group (group.label)}
+        <Tabs.Content value={group.variants[0]}>
+          <Tabs.Root value={group.variants[0]} class="gap-3">
+            <Tabs.List
+              aria-label="Stock availability"
+              variant="line"
+              class="w-full group-data-horizontal/tabs:h-auto sm:w-fit"
+            >
+              {#each group.variants as variant (variant)}
+                <Tabs.Trigger
+                  value={variant}
+                  class="h-auto min-h-8 px-2 whitespace-normal sm:flex-none"
+                >
+                  {orderMessageVariantLabels[variant].label}
+                </Tabs.Trigger>
+              {/each}
+            </Tabs.List>
+            {#each group.variants as variant (variant)}
+              <Tabs.Content value={variant}>
+                <Form.Field {form} name={`orderMessageTemplates.${variant}`}>
+                  <Form.Description>
+                    {orderMessageVariantLabels[variant].description}
+                  </Form.Description>
+                  <MessageTemplateEditor
+                    {variant}
+                    value={$values.orderMessageTemplates[variant]}
+                    onChange={(text: string) =>
+                      ($values.orderMessageTemplates[variant] = text)}
+                    label={`${group.label}, ${orderMessageVariantLabels[variant].label} message`}
+                    invalid={!!$errors.orderMessageTemplates?.[variant]}
+                  />
+                  <Form.FieldErrors />
+                </Form.Field>
+              </Tabs.Content>
+            {/each}
+          </Tabs.Root>
         </Tabs.Content>
       {/each}
     </Tabs.Root>

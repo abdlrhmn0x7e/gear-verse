@@ -15,6 +15,7 @@ export type SelectableProduct = {
   /** the product's own stock, used when it has no variants */
   stock: number | null;
   allowBackorder: boolean;
+  comingSoon: boolean;
   variants: SelectableVariant[];
   /** the product's options and their values, in the admin's order */
   options: { name: string; values: string[] }[];
@@ -80,12 +81,13 @@ export class ProductSelection {
   );
 
   readonly stock = $derived.by((): StockState => {
-    const { allowBackorder } = this.#product;
-    if (!this.hasVariants) {
-      return getStockState(this.#product.stock ?? 0, allowBackorder);
-    }
-    if (!this.variant) return { kind: "unselected" };
-    return getStockState(this.variant.stock, allowBackorder);
+    const { allowBackorder, comingSoon } = this.#product;
+    if (this.hasVariants && !this.variant) return { kind: "unselected" };
+    return getStockState(
+      this.variant?.stock ?? this.#product.stock ?? 0,
+      allowBackorder,
+      comingSoon,
+    );
   });
 
   select(optionIndex: number, value: string) {

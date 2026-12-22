@@ -1,5 +1,8 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"products_stock_comingSoonNote": "Already on its way to Egypt. Reserve yours now and we’ll ship it to you once it arrives.",
+	"products_purchase_reserveNow": "Reserve now",
+	"products_metadata_productDescriptionComingSoon": "Reserve {title} for {price}. It’s already on its way to Egypt.",
 	"products_metadata_storeTitle": "Buy IEMs & Imported Gaming Gear in Egypt",
 	"products_metadata_storeDescription": "Shop hand-picked in-ear monitors (IEMs), USB-C DACs, cables, ear tips and gaming peripherals in stock in Egypt. Prices in EGP, cash on delivery.",
 	"products_metadata_productTitle": "{title}: Price in Egypt | Gear Verse",
@@ -89,8 +92,8 @@
 				"hasWhatsApp"
 			],
 			"match": {
-				"hasWhatsApp=true": "You can return unused items in their original condition within 14 days of delivery. For hygiene reasons, this excludes IEMs and ear tips you’ve worn. If an item is defective, even after use, you can request a refund or replacement within 30 days of delivery. Message us on WhatsApp at {#link/}.",
-				"hasWhatsApp=*": "You can return unused items in their original condition within 14 days of delivery. For hygiene reasons, this excludes IEMs and ear tips you’ve worn. If an item is defective, even after use, you can request a refund or replacement within 30 days of delivery."
+				"hasWhatsApp=true": "Changed your mind? You can return an unused item within 14 days of delivery if its original box is still sealed. You pay for return shipping. If an item is faulty, damaged or not what you ordered, you can get a refund or replacement within 30 days of delivery, even if you’ve opened or used it. Message us on WhatsApp at {#link/}.",
+				"hasWhatsApp=*": "Changed your mind? You can return an unused item within 14 days of delivery if its original box is still sealed. You pay for return shipping. If an item is faulty, damaged or not what you ordered, you can get a refund or replacement within 30 days of delivery, even if you’ve opened or used it."
 			}
 		}
 	],
@@ -113,6 +116,7 @@
 	"products_stock_low": "Only {count} left in stock",
 	"products_stock_out": "Out of stock",
 	"products_stock_backorder": "Out of stock, available on backorder",
+	"products_stock_comingSoon": "Coming soon",
 	"products_stock_unselected": "This combination isn't available",
 	"products_stock_backorderNote": "We source it for you in about {days} days on average, counted from when we confirm your order on WhatsApp.",
 	"products_payment_label": "Ways to pay",
@@ -140,6 +144,7 @@
 	"products_reviews_onProduct": "on {#link}{title}{/link}",
 	"products_reviews_signInPrompt": "{#signIn}Sign in{/signIn} to review this product.",
 	"products_reviews_write": "Write a review",
+	"products_reviews_matchPurchase": "Ordered with Google? Sign in with the same account before writing so we can verify your purchase.",
 	"products_reviews_writeDescription": "Tell other customers what you thought of it.",
 	"products_reviews_post": "Post review",
 	"products_reviews_created": "Review created successfully",
@@ -156,6 +161,12 @@
 	"products_reviews_placeholder": "What did you think of it?",
 	"products_reviews_rating": "Rating",
 	"products_reviews_stars": "{rating} out of 5 stars",
+	"products_reviews_guest": "Customer",
+	"products_reviews_saveError": "We couldn't save your review. Try again.",
+	"products_reviews_deleteError": "We couldn't delete your review. Try again.",
+	"products_reviews_refreshError": "We couldn’t refresh the reviews. Reload the page to see the latest changes.",
+	"products_reviews_ratingRequired": "Choose a star rating.",
+	"products_reviews_commentRequired": "Write your review first.",
 	"products_search_title": "Search products",
 	"products_search_drawerPlaceholder": "Keyboards, mice, IEMs…",
 	"products_search_errorTitle": "Unable to load products",

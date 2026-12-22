@@ -1,6 +1,16 @@
-// Self-check for openingVariant: `bun src/lib/products/stock-check.ts` exits non-zero on a regression.
+// Self-check for stock.ts and cart-stock.ts: `bun src/lib/products/stock-check.ts` exits non-zero on a regression.
 import assert from "node:assert/strict";
-import { openingOffer, openingVariant } from "./stock.ts";
+import {
+  blocksCheckout,
+  canAddUnit,
+  getStockIssue,
+} from "#lib/utils/cart-stock.ts";
+import {
+  canPurchase,
+  getStockState,
+  openingOffer,
+  openingVariant,
+} from "./stock.ts";
 
 const options = [
   { name: "Plug", values: ["3.5mm", "Type-C"] },
@@ -61,17 +71,68 @@ assert.deepEqual(
   openingOffer({
     price: 1000,
     stock: 5,
+    allowBackorder: false,
+    comingSoon: false,
     options,
     variants: [
       variant(1, "3.5mm", "No", 1200, 5),
       variant(2, "Type-C", "No", 900, 0),
     ],
   }),
-  { price: 900, inStock: false },
+  { price: 900, inStock: false, allowBackorder: false },
 );
+const simple = {
+  price: 1000,
+  stock: 3,
+  allowBackorder: true,
+  comingSoon: false,
+  options: [],
+  variants: [],
+};
+assert.deepEqual(openingOffer(simple), {
+  price: 1000,
+  inStock: true,
+  allowBackorder: true,
+});
+// An incoming shipment is reservable but never advertised as on hand.
 assert.deepEqual(
-  openingOffer({ price: 1000, stock: 3, options: [], variants: [] }),
-  { price: 1000, inStock: true },
+  openingOffer({ ...simple, allowBackorder: false, comingSoon: true }),
+  {
+    price: 1000,
+    inStock: false,
+    allowBackorder: true,
+  },
 );
+
+assert.equal(canPurchase({ kind: "unselected" }), false);
+assert.equal(canPurchase({ kind: "out" }), false);
+// Reservations work independently of on-hand stock and ordinary backorder settings.
+for (const stock of [0, 1, 5]) {
+  for (const allowBackorder of [true, false]) {
+    const line = { quantity: 2, stock, allowBackorder, comingSoon: true };
+    assert.equal(getStockIssue(line), "coming-soon");
+    const state = getStockState(stock, allowBackorder, true);
+    assert.equal(state.kind, "coming-soon");
+    assert.equal(canPurchase(state), true);
+    assert.equal(blocksCheckout(line), false);
+    assert.equal(canAddUnit(line), true);
+    const archived = { ...line, available: false };
+    assert.equal(canAddUnit(archived), false);
+    assert.equal(blocksCheckout(archived), true);
+    const onSale = { ...line, comingSoon: false };
+    assert.equal(
+      getStockIssue(onSale),
+      stock >= 2
+        ? null
+        : allowBackorder
+          ? "backorder"
+          : stock
+            ? "short"
+            : "out",
+    );
+    assert.equal(canAddUnit(onSale), allowBackorder || stock > 2);
+    assert.equal(blocksCheckout(onSale), stock < 2 && !allowBackorder);
+  }
+}
 
 console.log("stock-check: ok");

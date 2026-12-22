@@ -136,6 +136,7 @@ export const userCheckoutRouter = createTRPCRouter({
         for (const item of itemsStock) {
           const key = `${item.productId}-${item.productVariantId}`;
           const cartItem = cartItemsMap.get(key);
+          if (cartItem?.comingSoon) continue;
           if (cartItem?.allowBackorder && cartItem.quantity > item.stock) {
             backorderKeys.add(key);
             continue;
@@ -165,6 +166,7 @@ export const userCheckoutRouter = createTRPCRouter({
               productId: item.productId,
               productVariantId: item.productVariantId,
               quantity: item.quantity,
+              comingSoon: item.comingSoon,
               allowBackorder: backorderKeys.has(
                 `${item.productId}-${item.productVariantId}`,
               ),

@@ -56,7 +56,9 @@ export const _categories = {
       return children.filter((category) => live.has(category.slug));
     },
 
-    getProductsPage: async (input: CategoryProductsInput) => {
+    getProductsPage: async (
+      input: CategoryProductsInput & { excludeComingSoon?: boolean },
+    ) => {
       return paginate({
         input,
         getPage: data.public.categories.queries.getProductsPage,

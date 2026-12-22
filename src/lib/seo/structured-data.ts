@@ -29,7 +29,7 @@ export function getSameAs(settings: StoreSettings) {
   ].filter((url): url is string => Boolean(url));
 }
 
-/** The standard window is for unused items. The linked policy covers defects separately. */
+/** For a change of mind, on unused items in a sealed box. The linked policy covers defects separately. */
 function returnPolicy(locale: Locale, origin: string) {
   return {
     "@type": "MerchantReturnPolicy",
@@ -39,8 +39,19 @@ function returnPolicy(locale: Locale, origin: string) {
     merchantReturnDays: 14,
     itemCondition: "https://schema.org/NewCondition",
     returnMethod: "https://schema.org/ReturnByMail",
-    returnFees: "https://schema.org/FreeReturn",
+    returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+    itemDefectReturnFees: "https://schema.org/FreeReturn",
     refundType: "https://schema.org/FullRefund",
+    merchantReturnLink: absoluteUrl(localizedPath("/returns", locale), origin),
+  };
+}
+
+/** A backorder item can't be returned for a change of mind: it was ordered from the supplier for the customer. */
+function backorderReturnPolicy(locale: Locale, origin: string) {
+  return {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: "EG",
+    returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
     merchantReturnLink: absoluteUrl(localizedPath("/returns", locale), origin),
   };
 }
@@ -302,7 +313,10 @@ export function productJsonLd({
       itemCondition: ITEM_CONDITIONS[product.condition],
       seller: { "@id": organizationId(origin) },
       shippingDetails: SHIPPING_DETAILS,
-      hasMerchantReturnPolicy: returnPolicy(locale, origin),
+      hasMerchantReturnPolicy:
+        !product.inStock && product.allowBackorder
+          ? backorderReturnPolicy(locale, origin)
+          : returnPolicy(locale, origin),
     },
     // product reviews only: the store testimonials are not about this product
     ...(product.reviews.count > 0 &&

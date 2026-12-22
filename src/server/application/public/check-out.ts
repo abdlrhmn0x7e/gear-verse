@@ -90,13 +90,17 @@ export const _checkout = {
       input: Omit<CreateOrderInput, "addressId"> & {
         address: number | CreateAddressInput;
       };
-      items: (CreateOrderItemInput & { allowBackorder: boolean })[];
+      items: (CreateOrderItemInput & {
+        allowBackorder: boolean;
+        comingSoon: boolean;
+      })[];
     }) => {
       const { data: order, error } = await tryCatch(
         data.public.orders.mutations.create(input, items, cartId),
       );
 
       if (error) {
+        if (error instanceof AppError) throw error;
         throw new AppError("Failed to create order", "INTERNAL", {
           cause: error,
         });

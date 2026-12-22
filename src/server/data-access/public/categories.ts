@@ -1,3 +1,4 @@
+import { productRating } from "../common/product-rating";
 import {
   isNull,
   sql,
@@ -29,7 +30,7 @@ import type { Pagination } from "../common/types";
 import type { CategoryProductsFilters } from "#lib/schemas/contracts/public/categories.ts";
 import { getCategoryIdsBySlug } from "../common/category-ids";
 import { variantsCTE } from "../common/cte";
-import { listedPriceSql, purchasableSql } from "../common/purchasable";
+import { listedPriceSql, listedSql } from "../common/purchasable";
 import {
   getProductsOrdering,
   type ProductsSortBy,
@@ -168,8 +169,8 @@ export const _categories = {
 
     /**
      * Categories, at any depth, whose page lists at least one product: one
-     * that is published, not archived and in stock or on backorder, in the category or any
-     * of its sub-categories.
+     * that is published, not archived and in stock, on backorder or coming soon, in the
+     * category or any of its sub-categories.
      */
     async findWithLiveProducts() {
       return db.execute<{ id: string; slug: string; updatedAt: string }>(sql`
@@ -196,7 +197,7 @@ export const _categories = {
           WHERE subtree.root_id = c.id
             AND ${products.published} = true
             AND ${products.archived} = false
-            AND ${purchasableSql()}
+            AND ${listedSql()}
         )
         ORDER BY c.id
       `);
@@ -247,10 +248,12 @@ export const _categories = {
       slug,
       sortBy,
       locale,
+      excludeComingSoon,
     }: Pagination<Record<string, unknown>, ProductsSortBy> & {
       filters?: CategoryProductsFilters;
       slug: string;
       locale: Locale;
+      excludeComingSoon?: boolean;
     }) => {
       const copy = localizedCopy(locale);
       const brandsMedia = alias(media, "brands_media");
@@ -278,12 +281,15 @@ export const _categories = {
         cursorWhere,
         eq(products.published, true),
         eq(products.archived, false),
+        excludeComingSoon ? eq(products.comingSoon, false) : undefined,
         inArray(categories.id, categoryIds),
         ...fragments,
       ];
 
       const availabilityPredicate = sql`(
         ${products.allowBackorder}
+        OR
+        ${products.comingSoon}
         OR
         coalesce(${inventoryItems.quantity}, 0) > 0
         OR
@@ -315,6 +321,9 @@ export const _categories = {
             locale,
           ),
           trending: sql<boolean>`${products.pinnedPosition} is not null`,
+          rating: productRating,
+          featureTags: products.featureTags,
+          comingSoon: products.comingSoon,
           thumbnailUrl: media.url,
           stock: inventoryItems.quantity,
           category: {

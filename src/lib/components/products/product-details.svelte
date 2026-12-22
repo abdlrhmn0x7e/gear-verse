@@ -12,6 +12,7 @@
       published: boolean;
       condition: "NEW" | "USED" | "REFURBISHED";
       allowBackorder: boolean;
+      comingSoon: boolean;
       stock: number | null;
       brand: { name: string | null; logoUrl: string | null };
       variants: SelectableVariant[];
@@ -54,6 +55,7 @@
   import MaxWidthWrapper from "#lib/components/max-width-wrapper.svelte";
   import PayOnDelivery from "#lib/components/payment/pay-on-delivery.svelte";
   import ProductDescription from "#lib/components/product-description.svelte";
+  import ReviewSummary from "#lib/components/reviews/review-summary.svelte";
   import TrustPromisesPanel from "#lib/components/trust/trust-promises-panel.svelte";
   import * as Alert from "#lib/components/ui/alert/index.ts";
   import { Badge } from "#lib/components/ui/badge/index.ts";
@@ -90,6 +92,7 @@
     slug,
     whatsappNumber,
     preview = false,
+    ratings,
     reviews,
     class: className,
   }: ProductDetailsData & {
@@ -97,6 +100,8 @@
     whatsappNumber: string | null;
     /** The admin preview: drafts render too, without the buying controls. */
     preview?: boolean;
+    /** the product's own reviews, summed up under its title with a link to them */
+    ratings: { rating: number }[];
     reviews?: Snippet<[{ productId: number }]>;
     class?: string;
   } = $props();
@@ -200,6 +205,14 @@
         >
           <bdi>{product.title}</bdi>
         </h1>
+        {#if ratings.length > 0}
+          <a
+            href="#reviews-heading"
+            class="flex w-fit items-center gap-2 rounded-sm py-1 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            <ReviewSummary reviews={ratings} />
+          </a>
+        {/if}
         <!-- Google wants a used or refurbished item's condition on the page too -->
         {#if product.condition !== "NEW"}
           <Badge variant="secondary">
@@ -273,7 +286,7 @@
     </div>
   </div>
 
-  <TrustPromisesPanel {backorder} />
+  <TrustPromisesPanel {backorder} comingSoon={product.comingSoon} />
 
   <section
     aria-labelledby="details-heading"
@@ -363,9 +376,11 @@
 
 {#snippet deliveryBody()}
   <p>
-    {backorder
-      ? m.products_stock_backorderNote({ days: BACKORDER_LEAD_DAYS })
-      : m.products_policies_deliveryBody()}
+    {product.comingSoon
+      ? m.products_stock_comingSoonNote()
+      : backorder
+        ? m.products_stock_backorderNote({ days: BACKORDER_LEAD_DAYS })
+        : m.products_policies_deliveryBody()}
   </p>
   <p>
     <a href={localizeHref("/shipping")} class={inlineLinkClass}>
@@ -392,6 +407,9 @@
       {/snippet}
     </ParaglideMessage>
   </p>
+  {#if backorder || product.comingSoon}
+    <p>{m.returns_backorder()}</p>
+  {/if}
   <p>
     <a href={localizeHref("/returns")} class={inlineLinkClass}>
       {m.products_policies_returnsLink()}

@@ -242,6 +242,11 @@
   --rating: oklch(0.84 0.16 84);
   --rating-edge: oklch(0.62 0.14 62);
 
+  --feature-tag: oklch(0.97 0.032 166);
+  --feature-tag-border: oklch(0.81 0.11 166);
+  --feature-tag-text: oklch(0.4 0.085 166);
+  --feature-tag-dot: oklch(0.59 0.13 166);
+
   /* the footer's contrast tile, the page's dark end after the plum brand panel mid-page: deep plum on the light page.
      Its content renders with the dark tokens (.dark.contrast-tile below): text 15.72:1, muted text 7.41:1, muted on its
      cards 6.43:1 */
@@ -359,6 +364,11 @@
   /* the yellow alone reads on every dark surface and the plum tiles (7.59:1 to 10.85:1) */
   --rating-edge: var(--rating);
 
+  --feature-tag: oklch(0.29 0.046 166);
+  --feature-tag-border: oklch(0.55 0.09 166);
+  --feature-tag-text: oklch(0.91 0.083 166);
+  --feature-tag-dot: oklch(0.8 0.14 166);
+
   /* plum-400 measures 6.29:1 on the card; hovered, plum-300 9.17:1 */
   --chart-bar: var(--plum-400);
   --chart-bar-hover: var(--plum-300);
@@ -433,6 +443,10 @@
   --color-tile-hover: var(--tile-hover);
   --color-raised: var(--raised);
   --color-contrast-tile: var(--contrast-tile);
+  --color-feature-tag: var(--feature-tag);
+  --color-feature-tag-border: var(--feature-tag-border);
+  --color-feature-tag-text: var(--feature-tag-text);
+  --color-feature-tag-dot: var(--feature-tag-dot);
   --color-rating: var(--rating);
   --color-rating-edge: var(--rating-edge);
   --color-logo-tile: var(--logo-tile);

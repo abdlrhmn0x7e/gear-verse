@@ -111,18 +111,23 @@ export function getProductPage(slug: string, locale: Locale) {
  * still reassures.
  */
 export function getProductReviews(productId: number) {
-  return cached(`product-reviews:${productId}`, ["reviews"], async () => {
-    const reviews = await app.public.reviews.queries.findAll(productId);
-    return {
-      reviews,
-      // "Omar M.", shortened here so the full name of someone who reviewed other gear never reaches this page
-      otherReviews:
-        reviews.length === 0
-          ? (await getFeaturedReviews(3)).map((review) => ({
-              ...review,
-              name: shortReviewerName(review.name),
-            }))
-          : [],
-    };
-  });
+  return cached(
+    `product-reviews:${productId}`,
+    // "recent-products" for the other products' reviews, which must link to products still on the store
+    ["reviews", "recent-products"],
+    async () => {
+      const reviews = await app.public.reviews.queries.findAll(productId);
+      return {
+        reviews,
+        // "Omar M.", shortened here so the full name of someone who reviewed other gear never reaches this page
+        otherReviews:
+          reviews.length === 0
+            ? (await getFeaturedReviews(3)).map((review) => ({
+                ...review,
+                name: shortReviewerName(review.name),
+              }))
+            : [],
+      };
+    },
+  );
 }

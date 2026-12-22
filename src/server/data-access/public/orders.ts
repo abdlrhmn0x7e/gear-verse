@@ -1,5 +1,13 @@
-import { and, desc, eq, isNull, lt, sql } from "drizzle-orm";
+import { orderReviewProducts } from "../common/order-review-products";
+import { canEditDeliveryAddress } from "#lib/orders/address.ts";
+import type { OrderAddressEdit } from "#lib/schemas/entities/order.ts";
+import {
+  orderAddressChanges,
+  orderAddressFields,
+} from "../common/order-address";
+import { and, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { AppError } from "#lib/errors/app-error.ts";
 import { SHIPPING_RATES } from "#lib/shipping-rates.ts";
 import { db } from "#server/db/index.ts";
 import {
@@ -30,6 +38,7 @@ type NewOrderItem = typeof orderItems.$inferInsert;
 
 export const _orders = {
   queries: {
+    orderReviewProducts,
     getPage: async ({
       cursor,
       pageSize,
@@ -250,17 +259,7 @@ export const _orders = {
           updatedAt: orders.updatedAt,
 
           items: itemsJson.json,
-          address: {
-            fullName: addresses.fullName,
-            phoneNumber: addresses.phoneNumber,
-            address: addresses.address,
-            buildingNameOrNumber: addresses.buildingNameOrNumber,
-            floor: addresses.floor,
-            apartment: addresses.apartment,
-            additionalDetails: addresses.additionalDetails,
-            city: addresses.city,
-            governorate: addresses.governorate,
-          },
+          address: orderAddressFields,
         })
         .from(orders)
         .leftJoin(itemsJson, eq(orders.id, itemsJson.orderId))
@@ -272,6 +271,31 @@ export const _orders = {
   },
 
   mutations: {
+    editAddress: async (id: number, userId: number, edit: OrderAddressEdit) =>
+      db.transaction(async (tx) => {
+        const [order] = await tx
+          .select({
+            status: orders.status,
+            addressId: orders.addressId,
+            shippingFee: orders.shippingFee,
+          })
+          .from(orders)
+          .where(and(eq(orders.id, id), eq(orders.userId, userId)))
+          .for("update");
+        if (!order) throw new AppError("Order not found", "NOT_FOUND");
+
+        const items = await tx
+          .select({ status: orderItems.status })
+          .from(orderItems)
+          .where(eq(orderItems.orderId, id))
+          .for("update");
+        if (!canEditDeliveryAddress(order.status, items)) {
+          throw new AppError("This order can no longer be edited.", "CONFLICT");
+        }
+        const changes = await orderAddressChanges(tx, order, userId, edit);
+        await tx.update(orders).set(changes).where(eq(orders.id, id));
+      }),
+
     create: async (
       {
         address,
@@ -280,10 +304,35 @@ export const _orders = {
       items: (Omit<NewOrderItem, "orderId"> & {
         /** only for lines already short at the stock check; other lines must be fully in stock */
         allowBackorder?: boolean;
+        comingSoon: boolean;
       })[],
       cartId: number,
     ) => {
       return db.transaction(async (tx) => {
+        // A product can be marked coming soon after the router reads the cart.
+        // Hold the status steady until checkout commits, including for backorders.
+        const lines = await tx
+          .select({ id: products.id, comingSoon: products.comingSoon })
+          .from(products)
+          .where(
+            inArray(
+              products.id,
+              items.map((item) => item.productId),
+            ),
+          )
+          .for("share");
+        const incoming = new Map(
+          lines.map((line) => [line.id, line.comingSoon]),
+        );
+        if (
+          items.some((item) => incoming.get(item.productId) !== item.comingSoon)
+        ) {
+          throw new AppError(
+            "Availability changed. Refresh checkout and review your cart.",
+            "BAD_REQUEST",
+          );
+        }
+
         // a first-time customer's address is saved with the order, or not at all
         const addressId =
           typeof address === "number"
@@ -313,7 +362,12 @@ export const _orders = {
         // there and sources the rest, any other line must be fully in stock
         // (the inventory check constraint rejects the order otherwise)
         const placed = [];
-        for (const { allowBackorder, ...item } of items) {
+        for (const { allowBackorder, comingSoon, ...item } of items) {
+          // Every reservation belongs to the incoming shipment, even if local stock is positive.
+          if (comingSoon) {
+            placed.push({ ...item, backorderedQuantity: item.quantity });
+            continue;
+          }
           const inventoryWhere = and(
             eq(inventoryItems.productId, item.productId),
             item.productVariantId

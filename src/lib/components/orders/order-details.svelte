@@ -5,6 +5,8 @@
   import CheckIcon from "~icons/lucide/check";
   import CreditCardIcon from "~icons/lucide/credit-card";
   import HandCoinsIcon from "~icons/lucide/hand-coins";
+  import PencilIcon from "~icons/lucide/pencil";
+  import { canEditDeliveryAddress } from "#lib/orders/address.ts";
   import TruckIcon from "~icons/lucide/truck";
   import XIcon from "~icons/lucide/x";
   import BrandWhatsappIcon from "~icons/tabler/brand-whatsapp";
@@ -27,26 +29,31 @@
   import { whatsAppLink } from "#lib/whatsapp.ts";
   import OrderStatusLabel from "./order-status-label.svelte";
   import OrderThumbnail from "./order-thumbnail.svelte";
+  import ReviewProducts from "./review-products.svelte";
 
   /**
    * Everything about one order, as stacked sections: where it is, what happens next, what's in it, and where it goes.
-   * Shared by the orders drawer and the order success page, so it holds no state. Sections fill with
+   * Shared by the orders drawer and the order success page. Sections fill with
    * --input-background, which is the card gray on the page and white inside a drawer.
    */
   let {
     order,
     whatsappNumber,
+    onRefresh,
     headingLevel = 3,
     class: className,
   }: {
     order: Order;
     /** E.164 from the store settings; without one the contact link is left out */
     whatsappNumber: string | null;
+    /** Refresh the server-loaded checkout confirmation after an address change. */
+    onRefresh?: () => Promise<void>;
     /** the section headings' level, one below the heading the details sit under */
     headingLevel?: 2 | 3;
     class?: string;
   } = $props();
 
+  let editing = $state(false);
   const heading = $derived(`h${headingLevel}`);
   const subheading = $derived(headingLevel === 2 ? "h3" : "h4");
   const address = $derived(order.address);
@@ -308,6 +315,30 @@
             {address.phoneNumber}
           </span>
         </address>
+        {#if canEditDeliveryAddress(order.status, items)}
+          <Button
+            variant="outline"
+            size="sm"
+            class="mt-3"
+            onclick={() => (editing = true)}
+          >
+            <PencilIcon data-icon="inline-start" />
+            {m.orders_details_editAddress()}
+          </Button>
+          {#if editing}
+            {#await import("./edit-address.svelte") then { default: EditAddress }}
+              {#key address.id}
+                <EditAddress
+                  bind:open={editing}
+                  orderId={order.id}
+                  {address}
+                  shippingFee={order.shippingFee}
+                  {onRefresh}
+                />
+              {/key}
+            {/await}
+          {/if}
+        {/if}
       </div>
     {/if}
 
@@ -332,6 +363,12 @@
 
 <div class={cn("flex flex-col gap-3", className)}>
   {@render section(m.orders_details_status(), status)}
+  {#if order.reviewProducts.length}
+    {#snippet productsToReview()}
+      <ReviewProducts products={order.reviewProducts} />
+    {/snippet}
+    {@render section(m.orders_reviewHeading(), productsToReview)}
+  {/if}
   {@render section(m.orders_details_whatsNext(), whatsNext)}
   {@render section(m.orders_details_items(), itemList)}
   {@render section(undefined, whereAndHow)}

@@ -2,6 +2,7 @@
   import { createMutation } from "@tanstack/svelte-query";
   import TrashIcon from "~icons/tabler/trash";
   import { Button } from "#lib/components/ui/button/index.ts";
+  import { toast } from "#lib/components/ui/toast/index.ts";
   import { m } from "#lib/paraglide/messages.js";
   import { trpc } from "#lib/trpc.ts";
 
@@ -16,6 +17,7 @@
       open = false;
       onChange();
     },
+    onError: () => toast.error(m.products_reviews_deleteError()),
   }));
 </script>
 

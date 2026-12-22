@@ -120,6 +120,13 @@
       "when": 1797251712767,
       "tag": "0016_fixed_shipping_fee",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797516315072,
+      "tag": "0017_product_features_and_availability",
+      "breakpoints": true
     }
   ]
 }

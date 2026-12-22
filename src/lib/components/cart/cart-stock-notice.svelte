@@ -12,11 +12,7 @@
   import { cn } from "#lib/utils/cn.ts";
   import { BACKORDER_LEAD_DAYS, getStockIssue } from "#lib/utils/cart-stock.ts";
 
-  /**
-   * Flags a cart line that can't be bought as is and offers the fix: remove it when none is left, or bring it down to
-   * what is left. The cart only removes one unit per call, so the fix repeats it. A backorder line can be bought, so it
-   * only says how many units wait on sourcing.
-   */
+  /** Reservations and backorders explain the wait. Only stock shortages need a fix. */
   let {
     item,
     class: className,
@@ -27,6 +23,7 @@
       quantity: number;
       stock: number | null;
       allowBackorder: boolean;
+      comingSoon: boolean;
     };
     class?: string;
   } = $props();
@@ -36,11 +33,12 @@
 
   const issue = $derived(getStockIssue(item));
   const stock = $derived(item.stock ?? 0);
+  const remove = $derived(issue === "out");
 
   async function fix() {
     pending = true;
     try {
-      const excess = issue === "out" ? item.quantity : item.quantity - stock;
+      const excess = remove ? item.quantity : item.quantity - stock;
       for (let i = 0; i < excess; i++) {
         await trpc.public.carts.mutations.removeItem.mutate({
           productId: item.productId,
@@ -60,7 +58,15 @@
   <span class="font-medium text-foreground">{@render children?.()}</span>
 {/snippet}
 
-{#if issue === "backorder"}
+{#if issue === "coming-soon"}
+  <p class={cn("text-sm text-pretty text-muted-foreground", className)}>
+    <ParaglideMessage message={m.cart_stock_comingSoon}>
+      {#snippet strong({ children }: { children?: Snippet })}{@render emphasis(
+          children,
+        )}{/snippet}
+    </ParaglideMessage>
+  </p>
+{:else if issue === "backorder"}
   <p class={cn("text-sm text-pretty text-muted-foreground", className)}>
     {#if stock > 0}
       <ParaglideMessage
@@ -71,21 +77,29 @@
           days: BACKORDER_LEAD_DAYS,
         }}
       >
-        {#snippet strong({ children })}{@render emphasis(children)}{/snippet}
+        {#snippet strong({
+          children,
+        }: {
+          children?: Snippet;
+        })}{@render emphasis(children)}{/snippet}
       </ParaglideMessage>
     {:else}
       <ParaglideMessage
         message={m.cart_stock_backorderAll}
         inputs={{ days: BACKORDER_LEAD_DAYS }}
       >
-        {#snippet strong({ children })}{@render emphasis(children)}{/snippet}
+        {#snippet strong({
+          children,
+        }: {
+          children?: Snippet;
+        })}{@render emphasis(children)}{/snippet}
       </ParaglideMessage>
     {/if}
   </p>
 {:else if issue}
   <div class={cn("flex flex-wrap items-center gap-x-3 gap-y-1", className)}>
     <p class="text-sm font-medium text-destructive">
-      {issue === "out" ? m.cart_stock_out() : m.cart_stock_short({ stock })}
+      {remove ? m.cart_stock_out() : m.cart_stock_short({ stock })}
     </p>
     <Button
       type="button"
@@ -96,14 +110,12 @@
     >
       {#if pending}
         <LoaderIcon data-icon="inline-start" class="animate-spin" />
-      {:else if issue === "out"}
+      {:else if remove}
         <Trash2Icon data-icon="inline-start" />
       {:else}
         <MinusIcon data-icon="inline-start" />
       {/if}
-      {issue === "out"
-        ? m.cart_stock_remove()
-        : m.cart_stock_changeTo({ stock })}
+      {remove ? m.cart_stock_remove() : m.cart_stock_changeTo({ stock })}
     </Button>
   </div>
 {/if}

@@ -387,8 +387,11 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
   the first, in the admin's option order. It derives `variant`, `price` and `stock`. Share it
   with `setProductSelection(new ProductSelection(product))`; `getProductSelection()` and `hasProductSelection()` read
   it. The selection is not in the URL, as in legacy.
-- `stock.ts`: `getStockState(stock, allowBackorder)` returns `in-stock`, `low` (under 4), `out`, `backorder` or
+- `stock.ts`: `getStockState(stock, allowBackorder, comingSoon)` returns `in-stock`, `low` (under 4), `out`, `backorder`, `coming-soon` or
   `unselected`; `canPurchase(state)`; `getDiscountPercentage(price, strikeThroughPrice)`.
+- `comingSoon` means a shipment is already on its way to Egypt. Customers can reserve valid variants through normal
+  checkout regardless of stock or `allowBackorder`. The full line is recorded in `backorderedQuantity` without taking
+  local stock. Removing the flag restores normal behavior. Do not quote the regular sourcing time for reservations.
 - `cart.ts`: `createCartQuery()` (key `["public", "carts", "find"]`), `createAddToCart()`, `createRemoveFromCart()`,
   `findCartLine()`. Writes sign a visitor without a session in anonymously first (`withSession`), and add-to-cart
   calls `carts.find` once when the new session has no cart yet.
@@ -406,7 +409,7 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
 | `products/product-row.svelte`, `-item`       | `class`, `children`: a scrolling row of cards                                                 |
 | `products/product-carousel.svelte`, `-item`  | `label`, `rows` (1 or 2), `class`, `children`                                                 |
 | `products/store-tile.svelte`                 | `class`: the "shop everything" tile at the end of a grid                                      |
-| `products/product-details.svelte`            | `product`, `categoryPath`, `descriptionHtml`, `related` (from `getProductPage`), `slug`, `whatsappNumber`, `preview`, `reviews` snippet |
+| `products/product-details.svelte`            | `product`, `categoryPath`, `descriptionHtml`, `related` (from `getProductPage`), `slug`, `whatsappNumber`, `preview`, `ratings` (the product's own reviews, summed up under the title), `reviews` snippet |
 | `products/product-gallery.svelte`            | `media`, `variantPhotos`, `title`; leads with the opening variant's photo and scrolls to the selected one's |
 | `products/product-variant-selector.svelte`   | none; reads the selection                                                                     |
 | `products/product-price.svelte`              | `originalPrice`, `strikeThroughPrice`, `size` (`lg`, `sm`); uses the selection's price when one is set |
@@ -415,7 +418,8 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
 | `products/add-to-cart-button.svelte`         | `productId`, `productTitle`, `disabled`; becomes a quantity stepper and "View cart" once added |
 | `products/buy-now-button.svelte`             | `productId`, `disabled`, `disabledLabel`, `size`, `class`                                     |
 | `products/quantity-stepper.svelte`           | `quantity`, `itemLabel`, `onDecrement`, `onIncrement`, `canIncrement`, `pending`              |
-| `reviews/reviews.svelte`                     | `productId`, `reviews`, `otherReviews`                                                        |
+| `reviews/reviews.svelte`                     | `productId`, `productTitle`, `reviews` (bindable: a write here replaces it), `otherReviews`                   |
+| `reviews/review-summary.svelte`              | `reviews` (at least one): the average, its stars and the count                                |
 | `reviews/star-rating.svelte`                 | `rating`, `size`                                                                              |
 | `reviews/review-form.svelte`                 | `id`, `onSubmit`, `defaultValues`; the dialogs around it load on first click                  |
 | `trust/trust-promises-panel.svelte`          | `backorder` (delivery shows the sourcing time, as the product page does for a backorder item), `class` |
@@ -442,8 +446,16 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
 - The product page wraps `ProductDetails` in `{#key data.product.id}`, so following a related product starts a new
   selection.
 - `Reviews` renders the same for every visitor on the server: the sign-in prompt, as legacy did. In the browser it
-  reads `/api/auth/get-session` and shows "Write a review", or edit and delete on the visitor's own review. The
+  follows the header's account and shows "Write a review", or edit and delete on the visitor's own review. The
   prompt's "Sign in" opens the login dialog, loaded on the first click.
+- `/products/<slug>#review` opens the add or edit dialog for the current session after hydration. `#reviews-heading`
+  links to the existing reviews. Product cards show a rating and count only when that product has reviews.
+- `/review` and `/ar/review` are private, uncached pages for the latest order with a received, published product.
+  The same query powers review links on individual orders and the admin's WhatsApp review draft. Never include
+  identity or order details in a product review link. Admins can copy a link from a published product's Reviews section.
+- A review is a verified purchase (`isVerifiedPurchase` in `#server/data-access/common/verified-purchase.ts`) once an
+  order line of the reviewer's for that product is delivered or refunded. `findFeatured` picks the home page's reviews:
+  the newest with 4 or 5 stars, 20 characters or more, a signed-in author, a verified purchase and a live product.
 - The policy rows are native `<details name="policies">`, so they ship no JavaScript.
 
 ## Storefront chrome
@@ -641,6 +653,10 @@ addresses and the first page of orders on the server, as production does.
   error page, as on production.
 - `/orders?orderId=37` opens that order's drawer. `openOrder(id)` and `closeOrder()` in `#lib/orders/order-drawer.ts`
   push and pop a shallow history entry, so Back closes it; one opened from a link closes in place.
+- Customers can edit their own delivery address on the success page and in the orders drawer while the order is
+  PENDING or CONTACTED and no line is confirmed separately. The server checks ownership and status under lock.
+  Admins can edit at any status in Edit order. The new address is hidden from the address book with `deletedAt`
+  and belongs to this order only. Changing governorate reprices shipping unless the order predates fixed fees.
 - `#lib/orders/status.ts` has the order types, `ORDER_STATUS`, `orderNextStep`, `orderTimeline` and `nextSteps`.
   `#lib/checkout/governorates.ts` maps each governorate to its message.
 
@@ -649,10 +665,11 @@ addresses and the first page of orders on the server, as production does.
 | `forms/address-form.svelte`             | `id` (default `address-form`), `onSubmit(values)`, `onGovernorateChange(governorate)`, `class`    |
 | `forms/form-item.svelte`                | `id`, `label`, `error`, `description`, `class`; `children` gets the control's `id` and aria props |
 | `forms/location-field.svelte`           | `value`, `onChange(coordinates)`, `onAddressFound(result)`; the map loads on first open           |
-| `checkout/checkout-form.svelte`         | `initialAddresses`, `onSubmit(input)`, `onGovernorateChange(governorate)`                         |
+| `checkout/checkout-form.svelte`         | `paymentMethod` (bindable), `initialAddresses`, `initialEmail`, `onSubmit(input)`, `onGovernorateChange(governorate)` |
 | `checkout/add-address-dialog.svelte`    | `open` (bindable), `pending`, `onSubmit(values)`                                                  |
 | `checkout/delete-address-dialog.svelte` | `address`, `open` (bindable), `onConfirm`                                                         |
-| `checkout/order-summary.svelte`         | `cart`, `governorate`, `isMobile`                                                                 |
+| `checkout/order-summary.svelte`         | `cart`, `subtotal`, `governorate`, `paymentMethod`, `isMobile`                                    |
+| `checkout/order-totals.svelte`          | `subtotal`, `governorate`, `paymentMethod`, `deliveryNote` show one payment breakdown and delivery estimate |
 | `orders/order-cards.svelte`             | `isGuest`, `firstPage`                                                                            |
 | `orders/order-details.svelte`           | `order`, `whatsappNumber`, `headingLevel`, `class`                                                |
 | `orders/orders-drawer.svelte`           | `whatsappNumber`; reads `?orderId`                                                                |
@@ -778,7 +795,9 @@ dialogs load when first opened.
   and delete dialogs through `getAttributeActions()`.
 - `/admin/settings` saves the whole form with `settings.mutations.update`. The WhatsApp template editor is Tiptap,
   imported when the page mounts, with `{{key}}` placeholders as atom chips; its preview is
-  `renderOrderMessage` from `#lib/order-message.ts` on the sample values.
+  `renderOrderMessage` from `#lib/order-message.ts` on the sample values. Each payment method has in-stock, mixed
+  and backorder-only templates. A partly backordered line counts as mixed. `{{subtotal}}` excludes shipping and
+  `{{total}}` includes it. Run `bun src/lib/orders/order-edits-check.ts` for address and template checks.
 
 ## Admin products
 
@@ -796,8 +815,10 @@ free of Svelte where they can be, so a script can replay a save.
   `trigger(path)`. These forms don't use superforms, because the payload has to match legacy's exactly.
 - Price fields hold the input's text once typed and are coerced by the schema, as in legacy: a cleared price is `""`,
   which becomes 0.
+- `featureTags` are up to five `{ en, ar }` labels of 40 characters on a product, shown at the foot of its card. An
+  empty `ar` shows the English. They say nothing about availability.
 - New-product drafts use `Drafts` under `gear-verse-product-drafts`, autosaved 1.5 s after a change once the title,
-  summary, media or options have content. The page opens empty, and the Drafts menu restores a draft.
+  summary, media, options or feature tags have content. The page opens empty, and the Drafts menu restores a draft.
 - Product SEO has an English and an Arabic page title and meta description (`seo.pageTitle`, `seo.metaDescription`,
   `seo.pageTitleAr`, `seo.metaDescriptionAr`) and one URL handler for both languages. Each locale's product page reads
   its own pair, and an empty field falls back to that locale's automatic title or description, with no fallback to

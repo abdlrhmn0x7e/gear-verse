@@ -1,3 +1,8 @@
+import type { OrderAddressEdit } from "#lib/schemas/entities/order.ts";
+import {
+  orderAddressChanges,
+  orderAddressFields,
+} from "../common/order-address";
 import {
   sql,
   eq,
@@ -64,11 +69,16 @@ async function lockStock(tx: Tx, lines: StockLine[]) {
   const stock = new Map<string, number>();
   for (const key of [...byKey.keys()].sort()) {
     const [inventory] = await tx
-      .select({ quantity: inventoryItems.quantity })
+      .select({
+        quantity: inventoryItems.quantity,
+        comingSoon: products.comingSoon,
+      })
       .from(inventoryItems)
+      .innerJoin(products, eq(products.id, inventoryItems.productId))
       .where(inventoryOf(byKey.get(key)!))
-      .for("update");
-    stock.set(key, inventory?.quantity ?? 0);
+      .for("update", { of: inventoryItems });
+    // New units on an incoming shipment are reserved, even on manual orders.
+    stock.set(key, inventory?.comingSoon ? 0 : (inventory?.quantity ?? 0));
   }
   return stock;
 }
@@ -242,10 +252,13 @@ export const _orders = {
           trackingNumber: orders.trackingNumber,
           userId: orders.userId,
           addressId: orders.addressId,
+          shippingFee: orders.shippingFee,
+          address: orderAddressFields,
           items: orderItemsJsonCTE.json,
         })
         .from(orders)
         .where(eq(orders.id, id))
+        .innerJoin(addresses, eq(orders.addressId, addresses.id))
         .leftJoin(orderItemsJsonCTE, eq(orders.id, orderItemsJsonCTE.orderId))
         .limit(1)
         .then(([res]) => res);
@@ -487,16 +500,19 @@ export const _orders = {
       id: number,
       orderInput?: UpdateOrder,
       itemsInput?: UpdateOrderItem[],
+      addressEdit?: OrderAddressEdit,
     ) => {
       return db.transaction(async (tx) => {
         const old = await tx
           .select({
             status: orders.status,
+            userId: orders.userId,
             addressId: orders.addressId,
             shippingFee: orders.shippingFee,
           })
           .from(orders)
           .where(eq(orders.id, id))
+          .for("update")
           .limit(1)
           .then(([res]) => res);
 
@@ -504,7 +520,18 @@ export const _orders = {
           throw new Error("This order does not exist");
         }
 
-        if (orderInput && Object.keys(orderInput).length > 0) {
+        if (addressEdit) {
+          const changes = await orderAddressChanges(
+            tx,
+            old,
+            orderInput?.userId ?? old.userId,
+            addressEdit,
+          );
+          await tx
+            .update(orders)
+            .set({ ...orderInput, ...changes })
+            .where(eq(orders.id, id));
+        } else if (orderInput && Object.keys(orderInput).length > 0) {
           const newAddress = orderInput.addressId;
           const changesDestination =
             newAddress !== undefined &&

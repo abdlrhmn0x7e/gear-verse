@@ -4,6 +4,7 @@
   import ShoppingBagXIcon from "~icons/tabler/shopping-bag-x";
   import { localizedCopyProps } from "#lib/arabic.ts";
   import StoreImage from "#lib/components/store-image.svelte";
+  import { Badge } from "#lib/components/ui/badge/index.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
   import * as Empty from "#lib/components/ui/empty/index.ts";
   import { Skeleton } from "#lib/components/ui/skeleton/index.ts";
@@ -112,6 +113,9 @@
                 {formatCurrency(product.price)}
               </p>
             </div>
+            {#if product.comingSoon}
+              <Badge variant="brand">{m.products_stock_comingSoon()}</Badge>
+            {/if}
             <p
               dir="auto"
               class="line-clamp-2 flex-1 overflow-hidden text-sm text-muted-foreground"

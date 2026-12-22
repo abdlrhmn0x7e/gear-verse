@@ -8,7 +8,7 @@ export const _sitemap = {
     /**
      * Every page worth indexing: published products (in stock or not, their
      * page still sells them), and the categories that list at least one
-     * product that can be bought.
+     * product.
      */
     findEntries: async () => {
       const [productRows, categoryRows] = await Promise.all([

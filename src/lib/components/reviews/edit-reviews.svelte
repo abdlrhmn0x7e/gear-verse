@@ -10,14 +10,20 @@
 
   let {
     review,
+    productTitle,
+    open = $bindable(false),
     onChange,
   }: {
+    productTitle: string;
+    open?: boolean;
     review: { id: number; rating: number; comment: string };
     onChange: () => void;
   } = $props();
 
-  let open = $state(false);
   let opened = $state(false);
+  $effect(() => {
+    if (open) opened = true;
+  });
 
   const updateReview = createMutation(() => ({
     mutationFn: (values: ReviewFormValues) =>
@@ -27,6 +33,7 @@
       onChange();
       toast.success(m.products_reviews_updated());
     },
+    onError: () => toast.error(m.products_reviews_saveError()),
   }));
 </script>
 
@@ -36,10 +43,7 @@
   aria-label={m.products_reviews_edit()}
   aria-haspopup="dialog"
   aria-expanded={open}
-  onclick={() => {
-    opened = true;
-    open = true;
-  }}
+  onclick={() => (open = true)}
 >
   <PencilIcon />
 </Button>
@@ -51,7 +55,7 @@
       id={review.id}
       defaultValues={{ rating: review.rating, comment: review.comment }}
       title={m.products_reviews_editTitle()}
-      description=""
+      description={productTitle}
       submitLabel={m.products_reviews_save()}
       submitIcon={SaveIcon}
       pending={updateReview.isPending}

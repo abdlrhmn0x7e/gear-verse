@@ -114,7 +114,7 @@ const place = async (
           governorate: "CAIRO",
         },
       },
-      [{ productId, productVariantId: null, quantity, allowBackorder }],
+      [{ productId, productVariantId: null, quantity, allowBackorder, comingSoon: false }],
       cart.id,
     );
   } finally {

@@ -1,5 +1,7 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"cart_serverErrors_availabilityChanged": "حالة التوفر اتغيّرت. حدّث صفحة الدفع وراجع سلّتك.",
+	"cart_stock_comingSoon": "{#strong}حجز مسبق{/strong}. المنتج في الطريق لمصر وهنشحنهولك أول ما يوصلنا.",
 	"cart_title": "سلتك",
 	"cart_close": "اقفل السلة",
 	"cart_loading": "بنحمّل سلتك…",

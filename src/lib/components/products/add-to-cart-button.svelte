@@ -12,6 +12,7 @@
   } from "#lib/products/cart.ts";
   import { getProductSelection } from "#lib/products/selection.svelte.ts";
   import { customerErrorMessage } from "#lib/utils/customer-error-message.ts";
+  import { canAddUnit } from "#lib/utils/cart-stock.ts";
   import QuantityStepper from "./quantity-stepper.svelte";
 
   let {
@@ -53,7 +54,7 @@
       quantity={line.quantity}
       itemLabel={productTitle}
       pending={addToCart.isPending || removeFromCart.isPending}
-      canIncrement={line.allowBackorder || line.stock > line.quantity}
+      canIncrement={canAddUnit(line)}
       onDecrement={() => removeFromCart.mutate(item)}
       onIncrement={() => addToCart.mutate(item)}
       class="h-12 px-1"

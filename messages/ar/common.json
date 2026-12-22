@@ -34,7 +34,7 @@
 	"common_whatsapp_question": "أهلًا Gear Verse، عندي سؤال.",
 	"common_whatsapp_orderQuestion": "أهلًا Gear Verse، عندي سؤال عن طلبي.",
 	"common_whatsapp_orderQuestionNumbered": "أهلًا Gear Verse، عندي سؤال عن طلبي رقم {id}.",
-	"common_whatsapp_reportIssue": "أهلًا Gear Verse، فيه مشكلة في منتج من طلبي.",
+	"common_whatsapp_reportIssue": "أهلًا Gear Verse، محتاج مساعدة في استرجاع أو إلغاء أو مشكلة في طلبي. رقم الطلب: ",
 	"common_whatsapp_requestItem": "أهلًا Gear Verse، ممكن تجيبولي ده؟ {item}",
 	"common_whatsapp_requestAnything": "أهلًا Gear Verse، بدوّر على حاجة مش موجودة في تشكيلتكم."
 }

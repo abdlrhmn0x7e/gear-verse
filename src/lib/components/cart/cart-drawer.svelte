@@ -18,7 +18,7 @@
   import { localizeHref } from "#lib/i18n/navigation.ts";
   import { m } from "#lib/paraglide/messages.js";
   import { trpc, type RouterInput } from "#lib/trpc.ts";
-  import { blocksCheckout } from "#lib/utils/cart-stock.ts";
+  import { blocksCheckout, canAddUnit } from "#lib/utils/cart-stock.ts";
   import { customerErrorMessage } from "#lib/utils/customer-error-message.ts";
   import { formatCurrency } from "#lib/utils/format-currency.ts";
   import CartStockNotice from "./cart-stock-notice.svelte";
@@ -65,6 +65,7 @@
   );
   const pending = $derived(removeItem.isPending || addItem.isPending);
   // checkout would fail on these lines, so the way there stays shut until each one is fixed
+  const hasIncoming = $derived(items.some((item) => item.comingSoon));
   const hasStockIssues = $derived(items.some(blocksCheckout));
 </script>
 
@@ -137,8 +138,7 @@
                   quantity={item.quantity}
                   itemLabel={item.title ?? m.cart_itemFallback()}
                   {pending}
-                  canIncrement={item.allowBackorder ||
-                    (item.stock ?? 0) > item.quantity}
+                  canIncrement={canAddUnit(item)}
                   onDecrement={() => removeItem.mutate(line)}
                   onIncrement={() => addItem.mutate(line)}
                 />
@@ -199,7 +199,9 @@
           {#each TRUST_PROMISES as promise (promise.id)}
             <li class="flex items-center gap-2">
               <promise.icon class="size-4 shrink-0" stroke-width="1.5" />
-              {promise.title()}
+              {promise.id === "delivery" && hasIncoming
+                ? m.checkout_incomingDelivery()
+                : promise.title()}
             </li>
           {/each}
         </ul>

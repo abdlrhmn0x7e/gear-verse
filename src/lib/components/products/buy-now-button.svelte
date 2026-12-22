@@ -44,7 +44,8 @@
   });
 </script>
 
-{#if findCartLine(cart.data, productId, selection.variant?.id)}
+<!-- checkout refuses a coming soon line left in the cart, so it gets no link there -->
+{#if !disabled && findCartLine(cart.data, productId, selection.variant?.id)}
   <Button
     {size}
     class={cn("w-full", className)}
@@ -69,6 +70,10 @@
     {:else if !disabled}
       <ZapIcon data-icon="inline-start" />
     {/if}
-    {disabled ? disabledLabel : m.products_purchase_buyNow()}
+    {disabled
+      ? disabledLabel
+      : selection.stock.kind === "coming-soon"
+        ? m.products_purchase_reserveNow()
+        : m.products_purchase_buyNow()}
   </Button>
 {/if}

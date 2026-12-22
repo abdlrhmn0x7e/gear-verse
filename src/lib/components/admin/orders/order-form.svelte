@@ -8,6 +8,7 @@
   import PackageOffIcon from "~icons/tabler/package-off";
   import PlusIcon from "~icons/lucide/plus";
   import Trash2Icon from "~icons/lucide/trash-2";
+  import type { CreateAddressInput } from "#lib/schemas/entities/address.ts";
   import { untrack } from "svelte";
   import {
     changedFields,
@@ -17,6 +18,7 @@
     type OrderFormInput,
     type OrderFormValues,
   } from "#lib/admin/orders/order-form.ts";
+  import AddressDialog from "#lib/components/checkout/add-address-dialog.svelte";
   import { Button } from "#lib/components/ui/button/index.ts";
   import * as Field from "#lib/components/ui/field/index.ts";
   import { Input, NumberInput } from "#lib/components/ui/input/index.ts";
@@ -42,7 +44,10 @@
   }: {
     formId: string;
     /** The order being edited, as `findById` returns it; leave out for a new order. */
-    initial?: OrderFormInput;
+    initial?: OrderFormInput & {
+      address: CreateAddressInput & { id: number };
+      shippingFee: number | null;
+    };
     /** How the order's current customer and items read, for the pickers that page through the full lists. */
     selected?: { customer?: CustomerOption | null; items?: ProductOption[] };
     onSubmit?: (values: OrderFormValues) => void;
@@ -62,10 +67,13 @@
     },
   ] as const;
 
-  const editing = untrack(() => !!initial);
+  const original = untrack(() => initial);
+  const editing = !!original;
   const values = $state<OrderFormInput>(
     untrack(() => structuredClone($state.snapshot(initial) ?? newOrderInput())),
   );
+  let editingAddress = $state<CreateAddressInput>();
+  let addressOpen = $state(false);
   let createdAt = $state("");
   let submitted = $state(false);
 
@@ -82,7 +90,7 @@
     event.preventDefault();
     submitted = true;
     if (!result.success) return;
-    if (initial) onEdit?.(changedFields(result.data, values, initial));
+    if (original) onEdit?.(changedFields(result.data, values, original));
     else onSubmit?.(result.data);
   }
 </script>
@@ -96,7 +104,12 @@
         <CustomersCombobox
           id="order-customer"
           value={values.userId}
-          onValueChange={(userId) => (values.userId = userId)}
+          onValueChange={(userId: number) => {
+            if (values.userId === userId) return;
+            values.userId = userId;
+            values.addressId = 0;
+            values.addressEdit = undefined;
+          }}
           selected={selected?.customer}
           aria-invalid={!!errors.userId}
         />
@@ -108,7 +121,16 @@
           id="order-address"
           userId={values.userId}
           value={values.addressId}
-          onValueChange={(addressId) => (values.addressId = addressId)}
+          order={original}
+          bind:edit={values.addressEdit}
+          onEditAddress={(address: CreateAddressInput) => {
+            editingAddress = address;
+            addressOpen = true;
+          }}
+          onValueChange={(addressId: number) => {
+            values.addressId = addressId;
+            values.addressEdit = undefined;
+          }}
           aria-invalid={!!errors.addressId}
         />
         <Field.Error errors={fieldErrors("addressId")} />
@@ -297,3 +319,22 @@
     <Field.Error errors={fieldErrors("trackingNumber")} />
   </Field.Field>
 </form>
+
+<!-- A mobile drawer renders in place, so keep its form outside the order form. -->
+{#if original && editingAddress}
+  <AddressDialog
+    bind:open={addressOpen}
+    initial={editingAddress}
+    destination={{
+      governorate: original.address.governorate,
+      shippingFee: original.shippingFee,
+    }}
+    description="Changes apply only to this order when you save it. The customer’s saved addresses stay the same."
+    submitLabel="Apply to order"
+    pending={false}
+    onSubmit={(address: CreateAddressInput) => {
+      values.addressEdit = { expectedAddressId: original.address.id, address };
+      addressOpen = false;
+    }}
+  />
+{/if}

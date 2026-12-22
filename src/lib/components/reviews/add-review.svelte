@@ -10,11 +10,22 @@
   import type { ReviewFormValues } from "./review-form.svelte";
 
   /** The review form waits behind a button, so it never crowds the reviews themselves; its code loads on first open. */
-  let { productId, onChange }: { productId: number; onChange: () => void } =
-    $props();
+  let {
+    productId,
+    productTitle,
+    open = $bindable(false),
+    onChange,
+  }: {
+    productId: number;
+    productTitle: string;
+    open?: boolean;
+    onChange: () => void;
+  } = $props();
 
-  let open = $state(false);
   let opened = $state(false);
+  $effect(() => {
+    if (open) opened = true;
+  });
 
   const createReview = createMutation(() => ({
     mutationFn: (values: ReviewFormValues) =>
@@ -26,6 +37,7 @@
       onChange();
       toast.success(m.products_reviews_created());
     },
+    onError: () => toast.error(m.products_reviews_saveError()),
   }));
 </script>
 
@@ -34,10 +46,7 @@
   size="lg"
   aria-haspopup="dialog"
   aria-expanded={open}
-  onclick={() => {
-    opened = true;
-    open = true;
-  }}
+  onclick={() => (open = true)}
 >
   <PencilLineIcon data-icon="inline-start" />
   {m.products_reviews_write()}
@@ -48,7 +57,7 @@
     <ReviewFormDialog
       bind:open
       title={m.products_reviews_write()}
-      description={m.products_reviews_writeDescription()}
+      description={productTitle}
       submitLabel={m.products_reviews_post()}
       submitIcon={SendIcon}
       pending={createReview.isPending}

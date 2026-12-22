@@ -7,6 +7,7 @@
   import {
     orderMessagePlaceholders,
     orderMessageSampleValues,
+    type OrderMessageVariant,
     renderOrderMessage,
   } from "#lib/order-message.ts";
   import { cn } from "#lib/utils/cn.ts";
@@ -18,11 +19,13 @@
    */
   let {
     value,
+    variant,
     onChange,
     label,
     invalid = false,
   }: {
     value: string;
+    variant: OrderMessageVariant;
     onChange: (value: string) => void;
     label: string;
     invalid?: boolean;
@@ -102,7 +105,7 @@
       dir="auto"
       class="rounded-lg bg-muted/60 px-3 py-2.5 text-sm/6 whitespace-pre-wrap"
     >
-      {renderOrderMessage(value, orderMessageSampleValues)}
+      {renderOrderMessage(value, orderMessageSampleValues(variant))}
     </p>
   </div>
 </div>

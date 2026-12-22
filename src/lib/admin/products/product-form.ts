@@ -18,6 +18,8 @@ import { formDirtyFields } from "./dirty.ts";
 export const productFormSchema = createProductInputSchema
   .omit({ media: true })
   .extend({
+    // the form always holds the list
+    featureTags: createProductInputSchema.shape.featureTags.unwrap(),
     media: z
       .array(createProductMediaInputSchema.extend({ url: z.url() }))
       .min(1, "At least one media is required"),
@@ -71,6 +73,8 @@ export const newProductValues = (): ProductFormValues => ({
   published: false,
   condition: "NEW",
   allowBackorder: false,
+  featureTags: [],
+  comingSoon: false,
   price: 0,
   categoryId: 0,
   brandId: 0,
@@ -88,6 +92,8 @@ export const emptyDraftValues = (): ProductFormValues => ({
   published: false,
   condition: "NEW",
   allowBackorder: false,
+  featureTags: [],
+  comingSoon: false,
   price: 0,
   categoryId: 0,
   brandId: 0,
@@ -103,7 +109,8 @@ export function hasDraftContent(values: Partial<ProductFormValues>) {
     Boolean(values.title?.trim()) ||
     Boolean(values.summary?.trim()) ||
     (values.media?.length ?? 0) > 0 ||
-    (values.options?.length ?? 0) > 0
+    (values.options?.length ?? 0) > 0 ||
+    (values.featureTags?.length ?? 0) > 0
   );
 }
 
@@ -119,6 +126,8 @@ export function productFormValues(product: ProductDetails): ProductFormValues {
     published: product.published,
     condition: product.condition,
     allowBackorder: product.allowBackorder,
+    featureTags: product.featureTags,
+    comingSoon: product.comingSoon,
 
     price: product.price,
     strikeThroughPrice: product.strikeThroughPrice ?? 0,
@@ -170,6 +179,8 @@ export const fieldLabels: Record<keyof ProductFormValues, string> = {
   published: "Status",
   condition: "Condition",
   allowBackorder: "Allow backorders",
+  featureTags: "Feature tags",
+  comingSoon: "Coming soon",
   price: "Price",
   strikeThroughPrice: "Strike through price",
   originalCost: "Original cost",

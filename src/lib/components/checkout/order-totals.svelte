@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Separator } from "#lib/components/ui/separator/index.ts";
+  import { paymentBreakdown } from "#lib/checkout/payment-breakdown.ts";
   import { localizeHref } from "#lib/i18n/navigation.ts";
   import type { OrderPaymentMethod } from "#lib/orders/status.ts";
   import { m } from "#lib/paraglide/messages.js";
@@ -11,55 +11,82 @@
     subtotal,
     governorate,
     paymentMethod,
+    deliveryNote,
   }: {
     subtotal: number;
     governorate: AddressGovernoratesEnum | null;
     paymentMethod: OrderPaymentMethod;
+    deliveryNote: string;
   } = $props();
 
   const shipping = $derived(governorate ? SHIPPING_RATES[governorate] : null);
+  const amounts = $derived(paymentBreakdown(subtotal, shipping, paymentMethod));
+  const prepaid = $derived(paymentMethod === "ONLINE");
 </script>
 
-<div class="space-y-4">
-  <div class="flex items-center justify-between">
-    <p class="font-medium text-muted-foreground">{m.orders_subtotal()}</p>
-    <p class="text-lg font-medium">{formatCurrency(subtotal)}</p>
-  </div>
-  <div class="flex items-start justify-between gap-4">
-    <div>
-      <a
-        href={localizeHref("/shipping")}
-        class="font-medium text-muted-foreground underline underline-offset-4"
-      >
-        {m.orders_shipping()}
-      </a>
-      <p class="text-xs text-muted-foreground">{m.orders_totals_estimate()}</p>
+<div
+  aria-live="polite"
+  class="space-y-3 rounded-2xl border bg-background p-4 text-sm leading-snug text-foreground"
+>
+  <dl
+    class="space-y-3 tabular-nums [&_dd]:max-w-1/2 [&_dd]:shrink-0 [&_dd]:text-end [&_dd]:text-base [&_dd]:font-semibold [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-4"
+  >
+    <div class="border-b pb-3" class:text-brand-text={prepaid}>
+      <dt class="font-semibold">
+        {prepaid
+          ? m.checkout_breakdown_fullPayment()
+          : m.checkout_breakdown_total()}
+        {#if prepaid}
+          <span class="block text-xs font-normal text-muted-foreground">
+            {shipping === null
+              ? m.orders_totals_pickGovernorate()
+              : m.checkout_breakdown_shippingIncluded({
+                  price: formatCurrency(shipping),
+                })}
+          </span>
+        {/if}
+      </dt>
+      <dd>
+        <span class:text-lg={prepaid}>
+          {formatCurrency(amounts.total ?? subtotal)}
+        </span>
+        {#if amounts.total === null}
+          <span class="text-sm font-normal text-muted-foreground">
+            {m.orders_plusShipping()}
+          </span>
+        {/if}
+      </dd>
     </div>
-    <p class="text-end text-lg font-medium">
-      {shipping === null
-        ? m.orders_totals_pickGovernorate()
-        : formatCurrency(shipping)}
-    </p>
-  </div>
-</div>
-
-{#if shipping !== null}
-  {@const total = subtotal + shipping}
-  <Separator />
-  <div class="space-y-2 tabular-nums" aria-live="polite">
-    <div class="flex items-center justify-between gap-4 text-lg font-medium">
-      <span>{m.orders_total()}</span>
-      <span>{formatCurrency(total)}</span>
-    </div>
-    <div class="flex justify-between gap-4 text-sm text-muted-foreground">
-      <span>{m.checkout_payUpfront()}</span>
-      <span>{formatCurrency(paymentMethod === "COD" ? shipping : total)}</span>
-    </div>
-    {#if paymentMethod === "COD"}
-      <div class="flex justify-between gap-4 text-sm text-muted-foreground">
-        <span>{m.checkout_payCourier()}</span>
-        <span>{formatCurrency(subtotal)}</span>
+    {#if !prepaid}
+      <div class="text-brand-text">
+        <dt class="font-semibold">
+          {m.checkout_breakdown_deposit()}
+          <span class="block text-xs font-normal text-muted-foreground">
+            {m.checkout_breakdown_depositIncluded()}
+          </span>
+        </dt>
+        <dd>
+          {#if amounts.beforeDispatch === null}
+            <span class="text-sm font-normal text-muted-foreground">
+              {m.orders_totals_pickGovernorate()}
+            </span>
+          {:else}
+            <span class="text-lg">
+              {formatCurrency(amounts.beforeDispatch)}
+            </span>
+          {/if}
+        </dd>
       </div>
     {/if}
-  </div>
-{/if}
+    <div>
+      <dt class="font-medium">{m.checkout_breakdown_onDelivery()}</dt>
+      <dd>{formatCurrency(amounts.onDelivery)}</dd>
+    </div>
+  </dl>
+  <a
+    href={localizeHref("/shipping")}
+    class="block border-t pt-3 text-xs text-muted-foreground underline underline-offset-4"
+  >
+    {deliveryNote}
+  </a>
+</div>

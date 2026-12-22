@@ -1,3 +1,4 @@
+import { orderAddressEditSchema } from "#lib/schemas/entities/order.ts";
 import z from "zod";
 import { createTRPCRouter, protectedProcedure } from "#server/api/init.ts";
 import { tryCatch } from "#lib/utils/try-catch.ts";
@@ -5,6 +6,16 @@ import { errorMap } from "../../error-map";
 import { ordersGetPageInputSchema } from "#lib/schemas/contracts/public/orders.ts";
 
 export const userOrdersRouter = createTRPCRouter({
+  mutations: {
+    editAddress: protectedProcedure
+      .input(orderAddressEditSchema.extend({ id: z.number().int().positive() }))
+      .mutation(async ({ ctx, input: { id, ...edit } }) => {
+        const { error } = await tryCatch(
+          ctx.app.public.orders.mutations.editAddress(id, ctx.user.id, edit),
+        );
+        if (error) throw errorMap(error);
+      }),
+  },
   queries: {
     getPage: protectedProcedure
       .input(ordersGetPageInputSchema)

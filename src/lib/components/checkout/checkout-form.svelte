@@ -40,6 +40,11 @@
   import { customerErrorMessage } from "#lib/utils/customer-error-message.ts";
   import { formatCurrency } from "#lib/utils/format-currency.ts";
 
+  const PAYMENT_OPTIONS = [
+    { id: "COD", note: m.checkout_codNote },
+    { id: "ONLINE", note: m.checkout_onlineNote },
+  ] as const;
+
   let {
     paymentMethod = $bindable(),
     initialAddresses,
@@ -299,17 +304,26 @@
       bind:value={paymentMethod}
       aria-labelledby="checkout-payment-heading"
     >
-      {#each Object.entries(PAYMENT_METHODS) as [id, method] (id)}
+      {#each PAYMENT_OPTIONS as { id, note } (id)}
         <Field.Label
           for="checkout-payment-{id}"
           class="has-data-checked:border-primary has-data-checked:bg-brand-subtle/60"
         >
           <Field.Field orientation="horizontal">
             <Field.Content>
-              <Field.Title>{method.title()}</Field.Title>
-              <Field.Description>{method.body()}</Field.Description>
+              <Field.Title id="checkout-payment-{id}-title">
+                {PAYMENT_METHODS[id].title()}
+              </Field.Title>
+              <Field.Description id="checkout-payment-{id}-note">
+                {note()}
+              </Field.Description>
             </Field.Content>
-            <RadioGroup.Item id="checkout-payment-{id}" value={id} />
+            <RadioGroup.Item
+              id="checkout-payment-{id}"
+              value={id}
+              aria-labelledby="checkout-payment-{id}-title"
+              aria-describedby="checkout-payment-{id}-note"
+            />
           </Field.Field>
         </Field.Label>
       {/each}

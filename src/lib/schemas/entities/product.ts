@@ -3,6 +3,23 @@ import z from "zod";
 import { hasContent } from "#lib/arabic.ts";
 import { inventoryItemSchema } from "./inventory-item";
 
+export const MAX_FEATURE_TAGS = 5;
+export const FEATURE_TAG_MAX_LENGTH = 40;
+const featureTagLabel = z
+  .string()
+  .trim()
+  .max(
+    FEATURE_TAG_MAX_LENGTH,
+    `Keep it to ${FEATURE_TAG_MAX_LENGTH} characters or fewer`,
+  );
+
+/** A short label on the product's card, such as "USB-C DAC Included"; an empty Arabic one shows the English. */
+export const featureTagSchema = z.object({
+  en: featureTagLabel.min(1, "English label is required"),
+  ar: featureTagLabel,
+});
+export type FeatureTag = z.infer<typeof featureTagSchema>;
+
 export const productEntitySchema = z.object({
   id: z.number("ID must be a number").positive("ID must be positive"),
 
@@ -30,6 +47,13 @@ export const productEntitySchema = z.object({
   published: z.boolean("Published is required"),
   condition: z.enum(["NEW", "USED", "REFURBISHED"], "Condition is required"),
   allowBackorder: z.boolean("Allow backorders is required"),
+  // optional rather than defaulted, or an update that leaves it out would clear the stored tags
+  featureTags: z
+    .array(featureTagSchema)
+    .max(MAX_FEATURE_TAGS, `Use ${MAX_FEATURE_TAGS} feature tags or fewer`)
+    .optional(),
+  // left out, a new product gets the column's default and an edit keeps what is stored
+  comingSoon: z.boolean().optional(),
 
   categoryId: z
     .number("Category Id Must be a Number")

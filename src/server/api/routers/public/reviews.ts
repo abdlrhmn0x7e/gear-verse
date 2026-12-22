@@ -52,10 +52,8 @@ export const userReviewsRouter = createTRPCRouter({
 
     update: protectedProcedure
       .input(
-        z.object({
+        createReviewInputSchema.extend({
           id: z.number(),
-          rating: z.number(),
-          comment: z.string(),
         }),
       )
       .mutation(async ({ ctx, input }) => {

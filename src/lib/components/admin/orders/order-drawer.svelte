@@ -28,6 +28,7 @@
   import { formatCurrency } from "#lib/utils/format-currency.ts";
   import type { Snippet } from "svelte";
   import DeleteOrderDialog from "./delete-order-dialog.svelte";
+  import ReviewRequest from "./review-request.svelte";
   import ItemStatusSelect from "./item-status-select.svelte";
 
   /**
@@ -399,6 +400,13 @@
           {/snippet}
           {@render detailRow("Last updated", updatedAt)}
         </section>
+
+        {#key data.id}
+          <ReviewRequest
+            products={data.reviewProducts}
+            phone={address?.phoneNumber}
+          />
+        {/key}
 
         <section class="space-y-4">
           <div class="flex items-center justify-between gap-2">

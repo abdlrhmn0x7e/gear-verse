@@ -46,9 +46,17 @@
       .map((item) => item.title),
   );
 
-  // Both summaries follow the address and payment method selected in the form.
+  const subtotal = $derived(
+    cart.items.reduce((acc, item) => acc + item.price * item.quantity, 0),
+  );
+
+  // The order summary follows the address and payment method selected in the form.
   let paymentMethod = $state<OrderPaymentMethod>("COD");
-  let governorate = $state<AddressGovernoratesEnum | null>(null);
+  // the form opens on the first saved address, so the server already renders its fee
+  // svelte-ignore state_referenced_locally
+  let governorate = $state<AddressGovernoratesEnum | null>(
+    data.addresses[0]?.governorate ?? null,
+  );
 
   const checkout = createMutation(() => ({
     mutationFn: (input: CompleteCheckoutInput) =>
@@ -99,7 +107,13 @@
           />
 
           <div class="block xl:hidden">
-            <OrderSummary {cart} {governorate} {paymentMethod} isMobile />
+            <OrderSummary
+              {cart}
+              {subtotal}
+              {governorate}
+              {paymentMethod}
+              isMobile
+            />
           </div>
         </div>
 
@@ -168,6 +182,7 @@
                     {/if}
                   {/snippet}
                 </ParaglideMessage>
+                {m.returns_backorder()}
               </Item.Description>
             </Item.Content>
           </Item.Root>
@@ -226,7 +241,7 @@
     <div
       class="hidden [scrollbar-width:none] xl:sticky xl:top-24 xl:block xl:max-h-[calc(100dvh-7rem)] xl:self-start xl:overflow-y-auto xl:rounded-3xl"
     >
-      <OrderSummary {cart} {governorate} {paymentMethod} />
+      <OrderSummary {cart} {subtotal} {governorate} {paymentMethod} />
     </div>
   </MaxWidthWrapper>
 </section>

@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { tick, untrack } from "svelte";
+  import { editedShippingFee } from "#lib/orders/address.ts";
   import { GOVERNORATES } from "#lib/checkout/governorates.ts";
   import { Input } from "#lib/components/ui/input/index.ts";
   import * as Select from "#lib/components/ui/select/index.ts";
@@ -34,11 +35,18 @@
    */
   let {
     id = "address-form",
+    initial,
+    destination,
     onSubmit,
     onGovernorateChange,
     class: className,
   }: {
     id?: string;
+    initial?: AddressFormValues;
+    destination?: {
+      governorate: AddressGovernoratesEnum;
+      shippingFee: number | null;
+    };
     onSubmit: (values: AddressFormValues) => void;
     /** hears the governorate as it changes, `undefined` until one is picked */
     onGovernorateChange?: (
@@ -84,19 +92,30 @@
   >;
   type PrefillField = "governorate" | "city" | "address";
 
+  const start = untrack(() => initial);
   const values = $state<Values>({
-    fullName: "",
-    phoneNumber: "",
-    governorate: undefined,
-    city: "",
-    address: "",
-    buildingNameOrNumber: "",
-    floor: "",
-    apartment: "",
-    additionalDetails: "",
-    latitude: null,
-    longitude: null,
+    fullName: start?.fullName ?? "",
+    phoneNumber: start?.phoneNumber.replace(/^\+20/, "0") ?? "",
+    governorate: start?.governorate,
+    city: start?.city ?? "",
+    address: start?.address ?? "",
+    buildingNameOrNumber: start?.buildingNameOrNumber ?? "",
+    floor: start?.floor ?? "",
+    apartment: start?.apartment ?? "",
+    additionalDetails: start?.additionalDetails ?? "",
+    latitude: start?.latitude ?? null,
+    longitude: start?.longitude ?? null,
   });
+  const fee = $derived(
+    values.governorate &&
+      (destination
+        ? editedShippingFee(
+            destination.shippingFee,
+            destination.governorate,
+            values.governorate,
+          )
+        : SHIPPING_RATES[values.governorate]),
+  );
   let errors = $state<Partial<Record<Field, string>>>({});
   let submitted = false;
   let form = $state<HTMLFormElement | null>(null);
@@ -169,7 +188,11 @@
     );
   }
 
-  function handleAddressFound({ governorate, city, street }: ReverseGeocodeResult) {
+  function handleAddressFound({
+    governorate,
+    city,
+    street,
+  }: ReverseGeocodeResult) {
     const options = (field: PrefillField) => ({
       shouldValidate: !!errors[field],
     });
@@ -207,7 +230,8 @@
   label: string,
   placeholder: string,
   attributes: {
-    autocomplete: "name" | "address-level2" | "address-line1" | "address-line2" | "off";
+    autocomplete:
+      "name" | "address-level2" | "address-line1" | "address-line2" | "off";
     inputmode?: "numeric";
   },
 )}
@@ -284,15 +308,15 @@
   <FormItem
     id="{uid}-governorate"
     label={m.checkout_addressForm_governorate()}
-    description={values.governorate &&
-      m.checkout_addressForm_shippingFee({
-        governorate: GOVERNORATES[values.governorate](),
-        price: formatCurrency(SHIPPING_RATES[values.governorate]),
-      })}
+    description={values.governorate && fee != null
+      ? m.checkout_addressForm_shippingFee({
+          governorate: GOVERNORATES[values.governorate](),
+          price: formatCurrency(fee),
+        })
+      : undefined}
     error={errors.governorate}
   >
     {#snippet children(control)}
-      <!-- starts empty: a preset governorate is easy to miss, and it decides the shipping fee -->
       <Select.Root
         type="single"
         items={governorates}

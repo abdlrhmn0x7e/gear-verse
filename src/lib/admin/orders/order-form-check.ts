@@ -31,6 +31,27 @@ assert.deepEqual(
   edit(() => {}),
   { id: 48 },
 );
+const addressEdit = {
+  expectedAddressId: initial.addressId,
+  address: {
+    fullName: "Test Customer",
+    phoneNumber: "01012345678",
+    governorate: "CAIRO" as const,
+    city: "Nasr City",
+    address: "Test Street",
+    buildingNameOrNumber: "12",
+  },
+};
+assert.deepEqual(
+  edit((values) => (values.addressEdit = addressEdit)),
+  {
+    id: 48,
+    addressEdit: {
+      ...addressEdit,
+      address: { ...addressEdit.address, phoneNumber: "+201012345678" },
+    },
+  },
+);
 // items go whole, without the line ids, once any line changed
 assert.deepEqual(
   edit((values) => (values.items[0]!.quantity = 2)),

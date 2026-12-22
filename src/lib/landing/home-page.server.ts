@@ -58,7 +58,7 @@ async function getCategoryCovers(locale: Locale) {
 function getCatalog(locale: Locale) {
   return cached(
     `home-page:${locale}`,
-    ["recent-products", "categories-menu", "brands"],
+    ["recent-products", "categories-menu", "brands", "reviews"],
     async () => {
       const [hero, latest, covers, brands] = await Promise.all([
         getHeroProducts(locale),

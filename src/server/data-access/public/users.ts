@@ -63,6 +63,7 @@ export const _users = {
                     productVariantId: inventoryItems.productVariantId,
                     quantity: inventoryItems.quantity,
                     allowBackorder: products.allowBackorder,
+                    comingSoon: products.comingSoon,
                   })
                   .from(inventoryItems)
                   .innerJoin(
@@ -84,7 +85,9 @@ export const _users = {
             new Map(
               stock.map((item) => [
                 cartLineKey(item),
-                item.allowBackorder ? Infinity : item.quantity,
+                item.comingSoon || item.allowBackorder
+                  ? Infinity
+                  : item.quantity,
               ]),
             ),
           );

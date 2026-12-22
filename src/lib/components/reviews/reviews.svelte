@@ -26,22 +26,17 @@
     "no-scrollbar -mx-6 -my-2 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 py-2 [contain:paint] md:m-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:p-0 md:[contain:none]";
   const cardClass =
     "flex min-h-72 w-[80vw] shrink-0 snap-start flex-col gap-6 rounded-3xl bg-card p-6 md:w-auto md:p-8";
-
-  /** The visitor's user id from Better Auth's session endpoint, or null without a session. */
-  async function fetchUserId() {
-    const response = await fetch("/api/auth/get-session");
-    if (!response.ok) return null;
-    const session = (await response.json()) as { user?: { id: string } } | null;
-    return session?.user ? Number(session.user.id) : null;
-  }
 </script>
 
 <script lang="ts">
   import { ParaglideMessage } from "@inlang/paraglide-js-svelte";
-  import { onMount } from "svelte";
+  import { page } from "$app/state";
+  import { useQueryClient } from "@tanstack/svelte-query";
+  import { account } from "#lib/components/auth/account.svelte.ts";
   import CircleCheckBigIcon from "~icons/lucide/circle-check-big";
   import { Badge } from "#lib/components/ui/badge/index.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
+  import { toast } from "#lib/components/ui/toast/index.ts";
   import { localizeHref } from "#lib/i18n/navigation.ts";
   import { m } from "#lib/paraglide/messages.js";
   import { getLocale } from "#lib/paraglide/runtime.js";
@@ -49,6 +44,7 @@
   import AddReview from "./add-review.svelte";
   import DeleteReview from "./delete-review.svelte";
   import EditReview from "./edit-reviews.svelte";
+  import ReviewSummary from "./review-summary.svelte";
   import StarRating from "./star-rating.svelte";
 
   /**
@@ -57,10 +53,13 @@
    */
   let {
     productId,
-    reviews: serverReviews,
+    productTitle,
+    reviews = $bindable(),
     otherReviews,
   }: {
     productId: number;
+    productTitle: string;
+    /** bound, so the rating beside the product's title follows a review written here */
     reviews: Review[];
     /** reviews of other gear, shown while this product has none, with the reviewer's name already shortened */
     otherReviews: FeaturedReview[];
@@ -68,30 +67,41 @@
 
   const dateFormat = DATE_FORMATS[getLocale()];
 
-  // after a write, the list comes from tRPC: the server's cached copy can lag a minute behind in other data centers
-  let fetchedReviews = $state<Review[]>();
-  const reviews = $derived(fetchedReviews ?? serverReviews);
-  const average = $derived(
-    reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length,
-  );
-
-  /** undefined until the session is read */
-  let userId = $state<number | null>();
+  // Follow the same session as the header, including a guest session created after hydration.
+  const userId = $derived(account.user ? Number(account.user.id) : null);
   const userHasReviewed = $derived(
     reviews.some((review) => review.user?.id === userId),
   );
 
-  onMount(async () => {
-    userId = await fetchUserId().catch(() => null);
-  });
-
+  // after a write, the list comes from tRPC: the server's cached copy can lag a minute behind in other data centers
+  const queryClient = useQueryClient();
   async function refresh() {
-    fetchedReviews = await trpc.public.reviews.queries.findAll.query({
-      productId,
+    void queryClient.invalidateQueries({
+      queryKey: ["public", "orders", "findById"],
     });
-    // a first review signs a visitor in anonymously
-    userId ??= await fetchUserId().catch(() => null);
+    await loadReviews();
   }
+
+  async function loadReviews() {
+    try {
+      reviews = await trpc.public.reviews.queries.findAll.query({ productId });
+    } catch {
+      toast.error(m.products_reviews_refreshError());
+    }
+  }
+
+  // A shared link has no customer identity. Resolve ownership after hydration, including recent writes.
+  let reviewOpen = $state(false);
+  $effect(() => {
+    if (page.url.hash !== "#review" || userId == null) return;
+    let active = true;
+    void loadReviews().then(() => {
+      if (active) reviewOpen = true;
+    });
+    return () => {
+      active = false;
+    };
+  });
 
   // the sign-in dialog loads on the first click
   let loginWanted = $state(false);
@@ -99,20 +109,17 @@
 </script>
 
 <section
+  id="review"
   aria-labelledby="reviews-heading"
-  class="flex flex-col gap-10 md:gap-12"
+  class="flex scroll-mt-28 flex-col gap-10 md:gap-12"
 >
   <div class="flex flex-col items-center gap-3 text-center">
-    <h2 id="reviews-heading" class="text-headline-sm text-balance">
+    <h2 id="reviews-heading" class="scroll-mt-28 text-headline-sm text-balance">
       {m.products_reviews_heading()}
     </h2>
     {#if reviews.length > 0}
       <div class="flex items-center gap-3">
-        <span class="text-title tabular-nums">{average.toFixed(1)}</span>
-        <StarRating rating={Math.round(average)} />
-        <span class="text-sm text-muted-foreground">
-          {m.products_reviews_count({ count: reviews.length })}
-        </span>
+        <ReviewSummary {reviews} />
       </div>
     {:else}
       <p class="text-pretty text-muted-foreground">
@@ -131,7 +138,12 @@
             <StarRating rating={review.rating} size="sm" />
             {#if userId != null && review.user?.id === userId}
               <div class="-my-2 -me-2 flex items-center">
-                <EditReview {review} onChange={refresh} />
+                <EditReview
+                  {review}
+                  {productTitle}
+                  bind:open={reviewOpen}
+                  onChange={refresh}
+                />
                 <DeleteReview id={review.id} onChange={refresh} />
               </div>
             {/if}
@@ -139,14 +151,19 @@
 
           <blockquote
             dir="auto"
-            class="text-body-lg leading-relaxed text-pretty text-muted-foreground"
+            class="text-body-lg leading-relaxed text-pretty wrap-anywhere text-muted-foreground"
           >
             {review.comment}
           </blockquote>
 
           <div class="mt-auto flex flex-col gap-1.5">
             <p class="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
-              {review.user?.name}
+              <!-- better-auth's name for a visitor who never signed in -->
+              {#if review.user?.name === "Anonymous"}
+                {m.products_reviews_guest()}
+              {:else}
+                <bdi>{review.user?.name}</bdi>
+              {/if}
               {#if review.user?.verifiedPurchaser}
                 <Badge variant="success">
                   <CircleCheckBigIcon />
@@ -171,12 +188,12 @@
           <StarRating rating={review.rating} size="sm" />
           <blockquote
             dir="auto"
-            class="text-body-lg leading-relaxed text-pretty text-muted-foreground"
+            class="text-body-lg leading-relaxed text-pretty wrap-anywhere text-muted-foreground"
           >
             {review.comment}
           </blockquote>
           <p class="mt-auto font-medium">
-            {review.name}
+            <bdi>{review.name}</bdi>
             <span class="font-normal text-muted-foreground">
               <ParaglideMessage
                 message={m.products_reviews_onProduct}
@@ -184,7 +201,9 @@
               >
                 {#snippet link({ children })}
                   <a
-                    href={localizeHref(`/products/${review.product.slug}`)}
+                    href={localizeHref(
+                      `/products/${review.product.slug}#reviews-heading`,
+                    )}
                     class="text-foreground underline decoration-from-font underline-offset-4"
                   >
                     <bdi>{@render children?.()}</bdi>
@@ -221,12 +240,20 @@
     {#if loginWanted}
       {#await import("#lib/components/auth/login-dialog.svelte") then { default: LoginDialog }}
         <!-- Google sends the visitor back to this product -->
-        <LoginDialog bind:open={loginOpen} callbackURL={location.pathname} />
+        <LoginDialog
+          bind:open={loginOpen}
+          callbackURL={location.pathname + location.hash}
+        />
       {/await}
     {/if}
   {:else if !userHasReviewed}
     <div class="self-center">
-      <AddReview {productId} onChange={refresh} />
+      <AddReview
+        {productId}
+        {productTitle}
+        bind:open={reviewOpen}
+        onChange={refresh}
+      />
     </div>
   {/if}
 </section>

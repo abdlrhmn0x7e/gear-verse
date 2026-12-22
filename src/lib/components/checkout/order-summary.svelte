@@ -11,15 +11,18 @@
   import { m } from "#lib/paraglide/messages.js";
   import type { AddressGovernoratesEnum } from "#lib/schemas/entities/address.ts";
   import { formatCurrency } from "#lib/utils/format-currency.ts";
+  import { getStockIssue } from "#lib/utils/cart-stock.ts";
   import OrderTotals from "./order-totals.svelte";
 
   let {
     cart,
+    subtotal,
     governorate,
     paymentMethod,
     isMobile = false,
   }: {
     cart: Cart;
+    subtotal: number;
     paymentMethod: OrderPaymentMethod;
     governorate: AddressGovernoratesEnum | null;
     /** the stacked list under the form, below xl */
@@ -27,8 +30,12 @@
   } = $props();
 
   const items = $derived(cart.items);
-  const subtotal = $derived(
-    items.reduce((acc, item) => acc + item.price * item.quantity, 0),
+  const deliveryNote = $derived(
+    items.some((item) => item.comingSoon)
+      ? m.checkout_incomingDelivery()
+      : items.some((item) => getStockIssue(item) === "backorder")
+        ? m.checkout_deliveryAfterDispatch()
+        : m.orders_totals_estimate(),
   );
   const cols = $derived(
     items.length > 1 ? (items.length % 2 === 0 ? 2 : 3) : 1,
@@ -63,6 +70,11 @@
     <Heading level={4}>{m.checkout_orderSummary()}</Heading>
     {@render empty()}
 
+    {#if items.length}
+      <OrderTotals {subtotal} {governorate} {paymentMethod} {deliveryNote} />
+      <Separator />
+    {/if}
+
     {#each items as item, index (`item-${item.id}-${index}`)}
       <div class="flex gap-3">
         <div
@@ -85,11 +97,6 @@
         </div>
       </div>
     {/each}
-
-    {#if items.length}
-      <Separator />
-      <OrderTotals {subtotal} {governorate} {paymentMethod} />
-    {/if}
   </div>
 {:else}
   <Card.Root class="h-fit space-y-3">
@@ -135,7 +142,7 @@
 
       {#if items.length}
         <Separator />
-        <OrderTotals {subtotal} {governorate} {paymentMethod} />
+        <OrderTotals {subtotal} {governorate} {paymentMethod} {deliveryNote} />
       {/if}
     </Card.Content>
   </Card.Root>

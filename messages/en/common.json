@@ -18,7 +18,7 @@
 	"common_whatsapp_question": "Hi Gear Verse, I have a question.",
 	"common_whatsapp_orderQuestion": "Hi Gear Verse, I have a question about my order.",
 	"common_whatsapp_orderQuestionNumbered": "Hi Gear Verse, I have a question about my order #{id}.",
-	"common_whatsapp_reportIssue": "Hi Gear Verse, I'd like to report a problem with a product from my order.",
+	"common_whatsapp_reportIssue": "Hi Gear Verse, I need help with a return, cancellation or problem with my order. My order number is: ",
 	"common_whatsapp_requestItem": "Hi Gear Verse, can you get me this? {item}",
 	"common_whatsapp_requestAnything": "Hi Gear Verse, I'm looking for something that isn't on the shelf."
 }

@@ -1,25 +1,11 @@
-import { eq, sql } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "#server/db/index.ts";
-import { orderItems, orders } from "#server/db/schema/index.ts";
 import { reviews, users } from "#server/db/schema/index.ts";
+import { isVerifiedPurchase } from "../common/verified-purchase";
 
 export const _reviews = {
   queries: {
     findAll: async (productId: number) => {
-      const isVerifiedPurchaserSubQuery = db
-        .select({
-          userId: orders.userId,
-          // order items always carry the product id, with or without a variant
-          verifiedPurchaser: sql<boolean>`
-            coalesce(bool_or(${orderItems.productId} = ${productId}), false)
-          `.as("verified_purchaser"),
-        })
-        .from(orders)
-        .leftJoin(orderItems, eq(orders.id, orderItems.orderId))
-        .where(eq(orders.userId, reviews.userId))
-        .groupBy(orders.userId)
-        .as("is_verified_purchaser");
-
       return db
         .select({
           id: reviews.id,
@@ -30,16 +16,13 @@ export const _reviews = {
             id: users.id,
             name: users.name,
             image: users.image,
-            verifiedPurchaser: isVerifiedPurchaserSubQuery.verifiedPurchaser,
+            verifiedPurchaser: isVerifiedPurchase,
           },
         })
         .from(reviews)
         .leftJoin(users, eq(reviews.userId, users.id))
-        .leftJoinLateral(
-          isVerifiedPurchaserSubQuery,
-          eq(reviews.userId, isVerifiedPurchaserSubQuery.userId),
-        )
-        .where(eq(reviews.productId, productId));
+        .where(eq(reviews.productId, productId))
+        .orderBy(desc(reviews.createdAt), desc(reviews.id));
     },
   },
 
@@ -48,7 +31,8 @@ export const _reviews = {
       return db
         .delete(reviews)
         .where(eq(reviews.id, id))
-        .returning({ id: reviews.id });
+        .returning({ id: reviews.id })
+        .then(([review]) => review);
     },
   },
 };

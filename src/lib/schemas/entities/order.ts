@@ -1,4 +1,5 @@
 import z from "zod";
+import { createAddressInputSchema } from "./address";
 
 export const orderStatusEnum = z.enum([
   "PENDING",
@@ -106,7 +107,14 @@ export const createFullOrderInputSchema = createOrderInputSchema.extend({
 });
 export type CreateFullOrderInput = z.infer<typeof createFullOrderInputSchema>;
 
+export const orderAddressEditSchema = z.object({
+  expectedAddressId: z.number().int().positive(),
+  address: createAddressInputSchema,
+});
+export type OrderAddressEdit = z.infer<typeof orderAddressEditSchema>;
+
 export const updateFullOrderInputSchema = createFullOrderInputSchema
   .omit({ createdAt: true })
+  .extend({ addressEdit: orderAddressEditSchema })
   .partial();
 export type UpdateFullOrderInput = z.infer<typeof updateFullOrderInputSchema>;

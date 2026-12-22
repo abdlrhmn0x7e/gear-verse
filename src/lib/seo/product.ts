@@ -34,25 +34,30 @@ export function joinSummary(summary: string) {
 /**
  * "Buy the {title} by {brand} in Egypt for {price}. {summary}. Cash on
  * delivery across Egypt." (or its Arabic twin), dropping summary features from
- * the end until it fits in about 160 characters.
+ * the end until it fits in about 160 characters. A coming soon product isn't
+ * for sale yet, so its lead says that instead of "Buy".
  */
 export function productMetaDescription({
   title,
   brand,
   price,
   summary,
+  comingSoon,
   locale = getLocale(),
 }: {
   title: string;
   brand: string | null;
   price: number;
   summary: string;
+  comingSoon: boolean;
   locale?: Locale;
 }) {
   const values = { title, price: formatCurrency(price, locale) };
-  const lead = brand
-    ? m.products_metadata_productDescription({ ...values, brand }, { locale })
-    : m.products_metadata_productDescriptionNoBrand(values, { locale });
+  const lead = comingSoon
+    ? m.products_metadata_productDescriptionComingSoon(values, { locale })
+    : brand
+      ? m.products_metadata_productDescription({ ...values, brand }, { locale })
+      : m.products_metadata_productDescriptionNoBrand(values, { locale });
   const close = m.products_metadata_productDescriptionClose({}, { locale });
 
   const features = joinSummary(summary).split(", ").filter(Boolean);

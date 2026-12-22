@@ -1,3 +1,4 @@
+import { awaitingConfirmation } from "#lib/orders/address.ts";
 import { and, asc, desc, eq, gte, inArray, lt, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "#server/db/index.ts";
@@ -44,8 +45,6 @@ const inPeriods = ({
 const lineTotal = sql`${orderItems.quantity} * coalesce(${orderItems.unitPrice}, ${productVariants.overridePrice}, ${products.price})`;
 
 const FALLBACK_LOW_STOCK_THRESHOLD = 2;
-
-const awaitingConfirmation = ["PENDING", "CONTACTED"] as const;
 
 export const _dashboard = {
   queries: {
@@ -169,10 +168,6 @@ export const _dashboard = {
           quantity: sql<number>`sum(${orderItems.quantity})::int`.as(
             "quantity",
           ),
-          backordered:
-            sql<boolean>`bool_or(${orderItems.backorderedQuantity} > 0)`.as(
-              "backordered",
-            ),
           lines: sql<Line[]>`jsonb_agg(
             jsonb_build_object(
               'title', concat_ws(' ', ${products.title}, ${variantLabels.label}),
@@ -214,7 +209,6 @@ export const _dashboard = {
             shippingFee: orders.shippingFee,
             total: sql<number>`coalesce(${lines.total}, 0) + coalesce(${orders.shippingFee}, 0)`,
             quantity: sql<number>`coalesce(${lines.quantity}, 0)`,
-            backordered: sql<boolean>`coalesce(${lines.backordered}, false)`,
             lines: sql<Line[]>`coalesce(${lines.lines}, '[]'::jsonb)`,
           })
           .from(orders)

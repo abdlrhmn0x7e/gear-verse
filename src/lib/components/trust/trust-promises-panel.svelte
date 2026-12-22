@@ -4,6 +4,7 @@
   import TrustPromiseItem from "./trust-promise-item.svelte";
   import {
     BACKORDER_DELIVERY_PROMISE,
+    COMING_SOON_DELIVERY,
     TRUST_PROMISES,
   } from "./trust-promises.ts";
 
@@ -11,12 +12,22 @@
    * justify-between makes both inner gaps equal and leaves the panel's own padding as the gap at each end. */
   let {
     backorder = false,
+    comingSoon = false,
     class: className,
   }: {
     /** the product is sourced on backorder, so delivery shows the sourcing time */
     backorder?: boolean;
+    comingSoon?: boolean;
     class?: string;
   } = $props();
+
+  const delivery = $derived(
+    comingSoon
+      ? COMING_SOON_DELIVERY
+      : backorder
+        ? BACKORDER_DELIVERY_PROMISE
+        : null,
+  );
 </script>
 
 <ul
@@ -28,9 +39,7 @@
 >
   {#each TRUST_PROMISES as promise (promise.id)}
     <TrustPromiseItem
-      promise={backorder && promise.id === "delivery"
-        ? BACKORDER_DELIVERY_PROMISE
-        : promise}
+      promise={delivery && promise.id === "delivery" ? delivery : promise}
     />
   {/each}
 </ul>

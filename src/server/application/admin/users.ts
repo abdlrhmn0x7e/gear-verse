@@ -4,6 +4,7 @@ import { auth } from "#server/auth.ts";
 import { paginate } from "../helpers/pagination";
 import { AppError } from "#lib/errors/app-error.ts";
 import { tryCatch } from "#lib/utils/try-catch.ts";
+import { invalidateCache } from "#server/actions/cache.ts";
 import {
   banDurations,
   type BanUserInput,
@@ -98,7 +99,10 @@ export const _users = {
         );
       }
 
-      return data.admin.users.mutations.rename(userId, name);
+      const renamed = await data.admin.users.mutations.rename(userId, name);
+      // the guest's reviews carry their name
+      await invalidateCache("reviews");
+      return renamed;
     },
 
     setRole: async ({ userId, role }: SetUserRoleInput, actor: Actor) => {

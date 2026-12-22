@@ -6,13 +6,17 @@ export type StockState =
   | { kind: "out" }
   /** out of stock, but the product takes backorders, so it can still be bought */
   | { kind: "backorder" }
+  /** already in transit to Egypt, available to reserve */
+  | { kind: "coming-soon" }
   /** the product has variants but the chosen option combination matches none */
   | { kind: "unselected" };
 
 export function getStockState(
   stock: number,
   allowBackorder: boolean,
+  comingSoon = false,
 ): StockState {
+  if (comingSoon) return { kind: "coming-soon" };
   if (stock <= 0) return { kind: allowBackorder ? "backorder" : "out" };
   if (stock < LOW_STOCK_THRESHOLD) return { kind: "low", count: stock };
   return { kind: "in-stock", count: stock };
@@ -22,7 +26,8 @@ export function canPurchase(state: StockState) {
   return (
     state.kind === "in-stock" ||
     state.kind === "low" ||
-    state.kind === "backorder"
+    state.kind === "backorder" ||
+    state.kind === "coming-soon"
   );
 }
 
@@ -71,6 +76,8 @@ export function openingVariant<V extends PricedVariant>(
 export function openingOffer(product: {
   price: number;
   stock: number | null;
+  allowBackorder: boolean;
+  comingSoon: boolean;
   variants: PricedVariant[];
   options: Parameters<typeof openingVariant>[1];
 }) {
@@ -81,6 +88,10 @@ export function openingOffer(product: {
   );
   return {
     price: variant?.overridePrice ?? product.price,
-    inStock: ((variant ? variant.stock : product.stock) ?? 0) > 0,
+    // Incoming stock can be reserved, but cannot ship from Egypt yet.
+    inStock:
+      !product.comingSoon &&
+      ((variant ? variant.stock : product.stock) ?? 0) > 0,
+    allowBackorder: product.comingSoon || product.allowBackorder,
   };
 }

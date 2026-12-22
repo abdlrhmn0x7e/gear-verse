@@ -1,3 +1,4 @@
+import { productRating } from "../common/product-rating";
 import {
   and,
   eq,
@@ -42,6 +43,7 @@ function localizedSummary(locale: Locale) {
 const productSelection = {
   price: products.price,
   allowBackorder: products.allowBackorder,
+  comingSoon: products.comingSoon,
   stock: inventoryItems.quantity,
   variants: sql<FullVariant[]>`coalesce(${fullVariantsCTE.json}, '[]'::jsonb)`,
   // the admin's option and value order; a variant's `options` object can't carry it, since jsonb sorts its keys
@@ -129,6 +131,9 @@ export const _products = {
           strikeThroughPrice: products.strikeThroughPrice,
           summary: localizedSummary(locale),
           trending: sql<boolean>`${products.pinnedPosition} is not null`,
+          rating: productRating,
+          featureTags: products.featureTags,
+          comingSoon: products.comingSoon,
           thumbnailUrl: media.url,
           stock: inventoryItems.quantity,
           category: {
@@ -174,6 +179,8 @@ export const _products = {
           and(
             sql`(
                 ${products.allowBackorder}
+                OR
+                ${products.comingSoon}
                 OR
                 coalesce(${inventoryItems.quantity}, 0) > 0
                 OR

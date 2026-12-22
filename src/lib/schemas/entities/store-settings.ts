@@ -187,8 +187,10 @@ const orderMessageTemplateSchema = z
 export const orderMessageTemplatesSchema = z.object({
   cod: orderMessageTemplateSchema,
   codBackorder: orderMessageTemplateSchema,
+  codBackorderOnly: orderMessageTemplateSchema,
   online: orderMessageTemplateSchema,
   onlineBackorder: orderMessageTemplateSchema,
+  onlineBackorderOnly: orderMessageTemplateSchema,
 }) satisfies z.ZodType<OrderMessageTemplates>;
 
 export function splitEmails(value: string) {

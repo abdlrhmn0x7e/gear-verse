@@ -44,6 +44,7 @@
   import { cn } from "#lib/utils/cn.ts";
   import { generateSlug } from "#lib/utils/slugs.ts";
   import type { z } from "zod";
+  import ProductFeatureTags from "./product-feature-tags.svelte";
   import ProductMediaField from "./product-media-field.svelte";
   import ProductOptions from "./product-options.svelte";
   import ProductVariants from "./product-variants.svelte";
@@ -202,6 +203,8 @@
       </Card.Content>
     </Card.Root>
 
+    <ProductFeatureTags {form} />
+
     <Card.Root
       class={cn(
         "gap-0 overflow-hidden pb-0",
@@ -262,6 +265,17 @@
           <Field.Description>
             Keeps it on sale when out of stock. Shoppers are told it takes about
             {BACKORDER_LEAD_DAYS} days to source.
+          </Field.Description>
+        </Field.Field>
+        <Field.Field class="gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <Field.Label for="product-coming-soon">Coming soon</Field.Label>
+            <Switch id="product-coming-soon" bind:checked={values.comingSoon} />
+          </div>
+          <Field.Description>
+            For shipments already on their way to Egypt. Customers can reserve
+            units as backorders without using on-hand stock. Turn this off when
+            the shipment arrives to resume normal stock and backorder rules.
           </Field.Description>
         </Field.Field>
       </Card.Content>

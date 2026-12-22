@@ -16,7 +16,7 @@ export type TrustPromise = {
 };
 
 /** The promises the store already makes, shown on the home page, product pages and in the cart. */
-export const TRUST_PROMISES: readonly TrustPromise[] = [
+export const TRUST_PROMISES = [
   {
     id: "delivery",
     icon: TruckIcon,
@@ -39,14 +39,21 @@ export const TRUST_PROMISES: readonly TrustPromise[] = [
     panelTitle: m.common_trust_cod_title,
     description: m.common_trust_cod_description,
   },
-];
+] as const satisfies readonly TrustPromise[];
 
 const backorderDeliveryTitle = () =>
   m.common_trust_delivery_backorderTitle({ days: BACKORDER_LEAD_DAYS });
 
 /** The delivery promise for a product that is out of stock and sourced on backorder. */
 export const BACKORDER_DELIVERY_PROMISE: TrustPromise = {
-  ...TRUST_PROMISES[0]!,
+  ...TRUST_PROMISES[0],
   title: backorderDeliveryTitle,
   panelTitle: backorderDeliveryTitle,
+};
+
+export const COMING_SOON_DELIVERY: TrustPromise = {
+  ...TRUST_PROMISES[0],
+  title: m.products_stock_comingSoon,
+  panelTitle: m.products_stock_comingSoon,
+  description: m.products_stock_comingSoonNote,
 };

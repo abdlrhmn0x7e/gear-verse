@@ -420,6 +420,8 @@ export const _products = {
           published: products.published,
           condition: products.condition,
           allowBackorder: products.allowBackorder,
+          featureTags: products.featureTags,
+          comingSoon: products.comingSoon,
           price: products.price,
           strikeThroughPrice: products.strikeThroughPrice,
           profit: products.profit,

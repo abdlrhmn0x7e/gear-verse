@@ -11,6 +11,7 @@
   <h2>{m.info_terms_order()}</h2>
   <p>{m.info_terms_checkout()}</p>
   <p>{m.info_terms_confirm()}</p>
+  <p>{m.returns_backorder()}</p>
   <h2>{m.info_terms_delivery()}</h2>
   <p>{m.products_payment_note()}</p>
   <p><a href={localizeHref("/shipping")}>{m.info_shipping_title()}</a></p>

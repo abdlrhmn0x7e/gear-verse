@@ -1,5 +1,7 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"cart_serverErrors_availabilityChanged": "Availability changed. Refresh checkout and review your cart.",
+	"cart_stock_comingSoon": "{#strong}Reservation{/strong}. On its way to Egypt. We’ll ship it to you once it arrives.",
 	"cart_title": "Your cart",
 	"cart_close": "Close cart",
 	"cart_loading": "Loading your cart…",

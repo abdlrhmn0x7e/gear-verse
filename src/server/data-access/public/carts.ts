@@ -18,6 +18,12 @@ import { alias } from "drizzle-orm/pg-core";
 type NewCart = typeof carts.$inferInsert;
 type NewCartItem = typeof cartItems.$inferInsert;
 
+// A reservation can bypass the stock limit, but it still needs a valid option.
+const noActiveVariants = sql`not exists (
+  select 1 from ${productVariants} as active_variant
+  where active_variant.product_id = ${products.id} and not active_variant.archived
+)`;
+
 export const _carts = {
   queries: {
     findCartId: async (userId: number) => {
@@ -92,11 +98,15 @@ export const _carts = {
               "stock",
             ),
           allowBackorder: products.allowBackorder,
+          comingSoon: products.comingSoon,
 
           available: sql<boolean>`(
             ${products.published}
             AND NOT ${products.archived}
-            AND (${cartItems.productVariantId} IS NULL OR NOT ${productVariants.archived})
+            AND (
+              (${cartItems.productVariantId} IS NULL AND ${noActiveVariants})
+              OR (${productVariants.id} IS NOT NULL AND NOT ${productVariants.archived})
+            )
           )`.as("available"),
         })
         .from(cartItems)
@@ -148,6 +158,7 @@ export const _carts = {
         quantity: number;
         stock: number;
         allowBackorder: boolean;
+        comingSoon: boolean;
         available: boolean;
 
         price: number;
@@ -168,6 +179,7 @@ export const _carts = {
                 'productVariantId', ${items.productVariantId},
                 'stock', ${items.stock},
                 'allowBackorder', ${items.allowBackorder},
+                'comingSoon', ${items.comingSoon},
                 'available', ${items.available},
                 'title', ${items.title},
                 'price', ${items.price},
@@ -211,7 +223,10 @@ export const _carts = {
       return db.transaction(async (tx) => {
         // only published, non-archived products (and live variants) can be bought
         const [purchasable] = await tx
-          .select({ allowBackorder: products.allowBackorder })
+          .select({
+            allowBackorder: products.allowBackorder,
+            comingSoon: products.comingSoon,
+          })
           .from(products)
           .leftJoin(
             productVariants,
@@ -227,10 +242,11 @@ export const _carts = {
               eq(products.archived, false),
               item.productVariantId
                 ? eq(productVariants.archived, false)
-                : undefined,
+                : noActiveVariants,
             ),
           )
-          .limit(1);
+          .limit(1)
+          .for("share", { of: products });
 
         // bad requests reach the customer as is, so these say what went wrong
         if (!purchasable) {
@@ -271,7 +287,8 @@ export const _carts = {
         }
 
         // backorder products sell past their stock
-        const { allowBackorder } = purchasable;
+        const allowBackorder =
+          purchasable.comingSoon || purchasable.allowBackorder;
 
         if (!allowBackorder && stock <= 0) {
           throw new AppError("This product is out of stock", "BAD_REQUEST");

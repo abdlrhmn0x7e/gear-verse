@@ -32,6 +32,8 @@ const fieldPaths = [
   ["variants"],
   ["published"],
   ["allowBackorder"],
+  ["featureTags"],
+  ["comingSoon"],
   ["price"],
   ["strikeThroughPrice"],
   ["originalCost"],

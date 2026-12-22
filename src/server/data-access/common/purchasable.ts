@@ -21,9 +21,9 @@ export function inStockSql(productId: AnyPgColumn | SQL): SQL<boolean> {
   )`;
 }
 
-/** True when the product can be bought: it has stock or takes backorders. Needs `products` in the query. */
-export function purchasableSql(): SQL<boolean> {
-  return sql<boolean>`(${products.allowBackorder} or ${inStockSql(products.id)})`;
+/** True when the store lists the product: it has stock, takes backorders or is coming soon. Needs `products` in the query. */
+export function listedSql(): SQL<boolean> {
+  return sql<boolean>`(${products.allowBackorder} or ${products.comingSoon} or ${inStockSql(products.id)})`;
 }
 
 /**
