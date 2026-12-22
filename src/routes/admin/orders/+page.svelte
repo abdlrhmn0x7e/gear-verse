@@ -220,12 +220,18 @@
 </script>
 
 {#snippet idCell(order: OrderRow)}
-  <!-- a real link, so the order can open in a new tab; the row itself opens the order drawer -->
+  <!-- a real link, so the order can open in a new tab; a plain click opens the drawer in place, like the row -->
   <Button
     variant="link"
     class="h-auto p-0"
     href={params.href({ orderId: order.id, editId: null, create: null })}
-    onclick={(event: MouseEvent) => event.stopPropagation()}
+    data-sveltekit-preload-data={false}
+    onclick={(event: MouseEvent) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
+      event.preventDefault();
+      void params.set({ orderId: order.id });
+    }}
   >
     # {order.id}
   </Button>
@@ -272,11 +278,7 @@
       id={order.id}
       phoneNumber={order.phoneNumber}
       addressLine={formatAddressLine(order.addressParts)}
-      editHref={params.href({
-        orderId: order.id,
-        editId: order.id,
-        create: null,
-      })}
+      onEdit={() => params.set({ orderId: order.id, editId: order.id })}
       onDelete={() => confirmDelete(order.id)}
     />
   </div>

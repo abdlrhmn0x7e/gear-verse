@@ -54,6 +54,7 @@
   } = $props();
 
   let editing = $state(false);
+  let editor = $state<Promise<typeof import("./edit-address.svelte")>>();
   const heading = $derived(`h${headingLevel}`);
   const subheading = $derived(headingLevel === 2 ? "h3" : "h4");
   const address = $derived(order.address);
@@ -320,24 +321,26 @@
             variant="outline"
             size="sm"
             class="mt-3"
-            onclick={() => (editing = true)}
+            onclick={() => {
+              editor ??= import("./edit-address.svelte");
+              editing = true;
+            }}
           >
             <PencilIcon data-icon="inline-start" />
             {m.orders_details_editAddress()}
           </Button>
-          {#if editing}
-            {#await import("./edit-address.svelte") then { default: EditAddress }}
-              {#key address.id}
-                <EditAddress
-                  bind:open={editing}
-                  orderId={order.id}
-                  {address}
-                  shippingFee={order.shippingFee}
-                  {onRefresh}
-                />
-              {/key}
-            {/await}
-          {/if}
+        {/if}
+        <!-- outlives the button and stays mounted once loaded: a drawer removed while open leaves the one under it scaled down -->
+        {#if editor}
+          {#await editor then { default: EditAddress }}
+            <EditAddress
+              bind:open={editing}
+              orderId={order.id}
+              {address}
+              shippingFee={order.shippingFee}
+              {onRefresh}
+            />
+          {/await}
         {/if}
       </div>
     {/if}

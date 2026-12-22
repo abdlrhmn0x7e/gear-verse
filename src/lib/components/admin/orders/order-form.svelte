@@ -320,7 +320,6 @@
   </Field.Field>
 </form>
 
-<!-- A mobile drawer renders in place, so keep its form outside the order form. -->
 {#if original && editingAddress}
   <AddressDialog
     bind:open={addressOpen}

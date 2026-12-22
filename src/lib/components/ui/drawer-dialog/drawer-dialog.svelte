@@ -2,7 +2,7 @@
   import * as Dialog from "#lib/components/ui/dialog/index.ts";
   import * as Drawer from "#lib/components/ui/drawer/index.ts";
   import type { Snippet } from "svelte";
-  import { setIsMobile } from "./context";
+  import { setIsDrawer } from "./context";
 
   let {
     open = $bindable(false),
@@ -14,10 +14,10 @@
     children?: Snippet;
   } = $props();
 
-  const mobile = setIsMobile();
+  const drawer = setIsDrawer();
 </script>
 
-{#if mobile.current}
+{#if drawer.current}
   <Drawer.Root bind:open onOpenChange={(next) => onOpenChange?.(next)}>
     {@render children?.()}
   </Drawer.Root>

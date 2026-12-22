@@ -20,7 +20,7 @@
 </script>
 
 <Drawer.Root bind:open swipeDirection={mobile.current ? "down" : "right"}>
-  <Drawer.Content class="data-[side=right]:sm:max-w-md">
+  <Drawer.Content>
     <Drawer.Header>
       <Drawer.Title class="text-lg">Name this guest</Drawer.Title>
       <Drawer.Description>
@@ -28,18 +28,16 @@
         here; they stay a guest until they sign up.
       </Drawer.Description>
     </Drawer.Header>
-    <!-- remounts on open, so the field starts from the current recipient -->
-    {#if open}
-      <Drawer.Body class="pt-2">
-        <RenameGuestForm
-          {formId}
-          {userId}
-          {defaultName}
-          bind:pending
-          onDone={() => (open = false)}
-        />
-      </Drawer.Body>
-    {/if}
+    <!-- the sheet mounts its content on open, so the field starts from the current recipient -->
+    <Drawer.Body class="pt-2">
+      <RenameGuestForm
+        {formId}
+        {userId}
+        {defaultName}
+        bind:pending
+        onDone={() => (open = false)}
+      />
+    </Drawer.Body>
     <Drawer.Footer class="flex-col-reverse sm:flex-row sm:justify-end">
       <Button variant="outline" onclick={() => (open = false)}>
         <XIcon data-icon="inline-start" />

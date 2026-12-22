@@ -252,6 +252,11 @@ primitive there.
   renders into the drawer, which then treats presses on it as inside.
 - `Drawer.Root swipeDirection="left" | "right"` names the edge in LTR terms. RTL mirrors it.
 - `DrawerDialog` is a drawer below 768px and a dialog above. Its server HTML is the dialog.
+- Whatever opens inside a drawer is a drawer stacked over it, never a dialog: `Drawer.Root`, `DrawerDialog` and the
+  admin's `ConfirmDialog` read the drawer around them (`getDrawer` in `ui/drawer/context.ts`) and take its edge. The one
+  underneath scales down and its edge shows. Set a side drawer's width with `[--drawer-width:36rem]` on
+  `Drawer.Content`; the drawers inside inherit it, so the stack lines up. Keep a nested drawer mounted while it closes:
+  one removed while open leaves the drawer under it scaled down.
 
 ### Icons
 
@@ -679,7 +684,7 @@ It renders a `<form id={id}>` with no button, so the submit button can sit anywh
 `form={id}`. `onSubmit` receives the parsed `CreateAddressInput` (the phone in E.164). A pin dropped on the map fills
 the empty fields from the reverse geocode and leaves typed ones alone.
 
-The admin's add-address dialog (`#lib/components/admin/orders/add-address-dialog.svelte`) uses `AddressForm` with its
+The admin's add-address drawer (`#lib/components/admin/orders/add-address-drawer.svelte`) uses `AddressForm` with its
 own `id` and calls `admin.addresses` from `onSubmit`. Its copy comes from Paraglide, so on `/admin` it renders in
 English. It pulls in libphonenumber's metadata (about 30 KB gzipped) through the phone schema, as legacy did.
 
@@ -726,8 +731,8 @@ dialogs load when first opened.
   `#lib/admin/orders/order-form.ts`, not superforms, so an edit sends what legacy's dirty fields sent: `{ id }` plus each
   field whose input changed, and `items` whole, without line ids, when any line changed. The server prices the order;
   the form computes no totals. `bun src/lib/admin/orders/order-form-check.ts` checks the payloads.
-- The drawers, the forms, the three comboboxes and the dialogs load on first use. The customer and address dialogs open
-  from the comboboxes' footers and render outside the popover.
+- The drawers, the forms, the three comboboxes and the dialogs load on first use. The customer and address drawers open
+  from the comboboxes' footers and stack over the form's drawer.
 - `Drawer.Root` refuses an Escape close while a Bits popover, select, menu or dialog is open inside it, so Escape closes
   the top layer only.
 - First load is about 286 KB gzipped, 125 KB of it over the admin layouts (brands is 159 KB, users 175 KB). On demand,

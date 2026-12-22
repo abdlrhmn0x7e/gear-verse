@@ -2,12 +2,12 @@
   import * as Dialog from "#lib/components/ui/dialog/index.ts";
   import * as Drawer from "#lib/components/ui/drawer/index.ts";
   import type { ComponentProps } from "svelte";
-  import { isMobile } from "./context";
+  import { isDrawer } from "./context";
 
   let props: ComponentProps<typeof Dialog.Header> = $props();
 </script>
 
-{#if isMobile()}
+{#if isDrawer()}
   <Drawer.Header {...props as ComponentProps<typeof Drawer.Header>} />
 {:else}
   <Dialog.Header {...props} />

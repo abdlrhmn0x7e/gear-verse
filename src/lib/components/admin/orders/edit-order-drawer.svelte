@@ -98,7 +98,7 @@
   bind:open={() => editId !== null, (open) => !open && onClose()}
   swipeDirection={mobile.current ? "down" : "right"}
 >
-  <Drawer.Content class="data-[side=right]:sm:max-w-xl">
+  <Drawer.Content>
     <Drawer.Header>
       <Drawer.Title class="text-lg">
         Edit order <span class="tabular-nums">#{shown}</span>

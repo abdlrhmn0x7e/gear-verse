@@ -24,14 +24,14 @@
     id,
     phoneNumber,
     addressLine,
-    editHref,
+    onEdit,
     onDelete,
   }: {
     id: number;
     phoneNumber: string | null;
     addressLine: string;
     /** Opens the order's edit drawer over its details. */
-    editHref: string;
+    onEdit: () => void;
     onDelete: () => void;
   } = $props();
 
@@ -61,13 +61,9 @@
     <DropdownMenu.Group class="w-3xs space-y-1">
       <DropdownMenu.Label>Order Actions</DropdownMenu.Label>
 
-      <DropdownMenu.Item>
-        {#snippet child({ props })}
-          <a href={editHref} {...props}>
-            <PencilIcon class="text-muted-foreground" />
-            Edit
-          </a>
-        {/snippet}
+      <DropdownMenu.Item onSelect={onEdit}>
+        <PencilIcon class="text-muted-foreground" />
+        Edit
       </DropdownMenu.Item>
 
       <DropdownMenu.Sub>

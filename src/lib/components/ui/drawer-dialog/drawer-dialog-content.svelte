@@ -3,7 +3,7 @@
   import * as Drawer from "#lib/components/ui/drawer/index.ts";
   import { cn } from "#lib/utils/cn.ts";
   import type { Snippet } from "svelte";
-  import { isMobile } from "./context";
+  import { isDrawer } from "./context";
 
   let {
     class: className,
@@ -16,7 +16,7 @@
   } = $props();
 </script>
 
-{#if isMobile()}
+{#if isDrawer()}
   <Drawer.Content class={cn("px-4", className)}>
     {@render children()}
   </Drawer.Content>

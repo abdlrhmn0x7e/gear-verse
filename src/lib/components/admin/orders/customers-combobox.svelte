@@ -23,7 +23,7 @@
   import * as Popover from "#lib/components/ui/popover/index.ts";
   import { debounced } from "#lib/hooks/debounced.svelte.ts";
   import { trpc } from "#lib/trpc.ts";
-  import AddCustomerDialog from "./add-customer-dialog.svelte";
+  import AddCustomerDrawer from "./add-customer-drawer.svelte";
 
   let {
     value,
@@ -175,4 +175,4 @@
   </Popover.Root>
 {/if}
 
-<AddCustomerDialog bind:open={adding} />
+<AddCustomerDrawer bind:open={adding} />

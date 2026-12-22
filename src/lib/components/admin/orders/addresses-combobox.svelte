@@ -15,7 +15,7 @@
   import * as Command from "#lib/components/ui/command/index.ts";
   import * as Popover from "#lib/components/ui/popover/index.ts";
   import { trpc } from "#lib/trpc.ts";
-  import AddAddressDialog from "./add-address-dialog.svelte";
+  import AddAddressDrawer from "./add-address-drawer.svelte";
 
   /** The chosen customer's addresses; disabled until a customer is chosen. */
   let {
@@ -180,5 +180,5 @@
       {/if}
     </div>
   {/if}
-  <AddAddressDialog {userId} bind:open={adding} />
+  <AddAddressDrawer {userId} bind:open={adding} />
 {/if}

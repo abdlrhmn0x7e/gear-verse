@@ -34,9 +34,9 @@
 
 <DrawerDialog.Root bind:open>
   <!-- the map makes the form taller than a laptop screen, so the dialog scrolls its body between a fixed header and
-       footer -->
+       footer; a drawer's body scrolls by itself -->
   <DrawerDialog.Content
-    class="md:max-h-[calc(100dvh-2rem)] md:grid-rows-[auto_minmax(0,1fr)_auto]"
+    class="data-[slot=dialog-content]:max-h-[calc(100dvh-2rem)] data-[slot=dialog-content]:grid-rows-[auto_minmax(0,1fr)_auto]"
   >
     <DrawerDialog.Header>
       <DrawerDialog.Title>
@@ -50,11 +50,12 @@
     </DrawerDialog.Header>
 
     <DrawerDialog.Body
-      class="md:-mx-6 md:-my-1 md:min-h-0 md:overflow-y-auto md:px-6 md:py-1"
+      class="in-data-[slot=dialog-content]:-mx-6 in-data-[slot=dialog-content]:-my-1 in-data-[slot=dialog-content]:min-h-0 in-data-[slot=dialog-content]:overflow-y-auto in-data-[slot=dialog-content]:px-6 in-data-[slot=dialog-content]:py-1"
     >
-      {#if open}
+      <!-- starts over if the address changes underneath, so an edit is never saved over one it didn't start from -->
+      {#key initial}
         <AddressForm id={formId} {initial} {destination} {onSubmit} />
-      {/if}
+      {/key}
     </DrawerDialog.Body>
 
     <DrawerDialog.Footer>

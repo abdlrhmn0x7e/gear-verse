@@ -167,7 +167,7 @@
   bind:open={() => open, (next) => !next && onClose()}
   swipeDirection={mobile.current ? "down" : "right"}
 >
-  <Drawer.Content class="data-[side=right]:sm:max-w-xl">
+  <Drawer.Content class="[--drawer-width:36rem]">
     {#if !details.data}
       {@render skeleton()}
     {:else}

@@ -47,7 +47,7 @@
   swipeDirection={mobile.current ? "down" : "right"}
 >
   <Drawer.Content
-    class="data-[side=bottom]:max-h-[min(92svh,calc(var(--drawer-visible-height,100svh)-1.5rem))] data-[side=left]:sm:max-w-xl data-[side=right]:sm:max-w-xl"
+    class="[--drawer-width:36rem] data-[side=bottom]:max-h-[min(92svh,calc(var(--drawer-visible-height,100svh)-1.5rem))]"
   >
     <Drawer.Header
       class="gap-1 px-3 pt-3 pb-4 text-start group-data-[side=bottom]/drawer-content:text-start"
@@ -57,8 +57,13 @@
       </Drawer.Title>
       <Drawer.Description class="flex flex-wrap items-center gap-x-3 gap-y-1">
         {#if order.data}
-          <span>{m.orders_placed({ date: formatDate(order.data.createdAt) })}</span>
-          <OrderStatusLabel status={order.data.status} class="text-foreground" />
+          <span>
+            {m.orders_placed({ date: formatDate(order.data.createdAt) })}
+          </span>
+          <OrderStatusLabel
+            status={order.data.status}
+            class="text-foreground"
+          />
         {:else if order.isError}
           {m.orders_drawer_loadError()}
         {:else}

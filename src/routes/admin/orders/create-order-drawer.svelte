@@ -38,15 +38,13 @@
   bind:open={() => open, (next) => !next && onClose()}
   swipeDirection={mobile.current ? "down" : "right"}
 >
-  <Drawer.Content class="data-[side=right]:sm:max-w-2xl">
+  <Drawer.Content class="[--drawer-width:42rem]">
     <Drawer.Header>
       <Drawer.Title class="text-lg">New order</Drawer.Title>
     </Drawer.Header>
     <Drawer.Body class="pt-2">
-      <!-- a fresh form each time it opens, as legacy's drawer mounted its content on open -->
-      {#if open}
-        <OrderForm {formId} onSubmit={(values) => create.mutate(values)} />
-      {/if}
+      <!-- a fresh form each time, as the drawer mounts its content on open -->
+      <OrderForm {formId} onSubmit={(values) => create.mutate(values)} />
     </Drawer.Body>
     <Drawer.Footer>
       <Button type="submit" form={formId} disabled={create.isPending}>
