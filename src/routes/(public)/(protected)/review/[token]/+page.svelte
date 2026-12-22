@@ -4,6 +4,7 @@
   import ImageWithFallback from "#lib/components/image-with-fallback.svelte";
   import MaxWidthWrapper from "#lib/components/max-width-wrapper.svelte";
   import ReviewForm from "#lib/components/reviews/review-form.svelte";
+  import ShareOnGoogle from "#lib/components/reviews/share-on-google.svelte";
   import { Button } from "#lib/components/ui/button/index.ts";
   import { localizeHref } from "#lib/i18n/navigation.ts";
   import { m } from "#lib/paraglide/messages.js";
@@ -12,8 +13,11 @@
   let { data }: PageProps = $props();
 
   let heading = $state<HTMLHeadingElement>();
+  /** What they just wrote. Gone after a reload, when the plain Google link shows instead. */
+  let written = $state("");
   /** The form is gone by now, so the new heading takes the focus and is read out. */
-  async function onSent() {
+  async function onSent(comment: string) {
+    written = comment;
     await tick();
     heading?.focus();
   }
@@ -60,13 +64,17 @@
     </div>
     <ReviewForm {onSent} />
   {:else}
+    <!-- Google shows to everyone, whatever they rated: it allows no picking of happy customers -->
+    {@const googleUrl = data.state === "used" ? data.googleReviewUrl : null}
+    {#if googleUrl && written}
+      <ShareOnGoogle text={written} url={googleUrl} />
+    {/if}
     <div class="flex flex-wrap gap-3">
-      <!-- shown to everyone, whatever they rated: Google allows no picking of happy customers -->
-      {#if data.state === "used" && data.googleReviewUrl}
+      {#if googleUrl && !written}
         <Button
           variant="outline"
           size="lg"
-          href={data.googleReviewUrl}
+          href={googleUrl}
           target="_blank"
           rel="noopener"
         >

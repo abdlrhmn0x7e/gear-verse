@@ -480,7 +480,9 @@ review in. There is no account in it and nothing is sent automatically.
 - An order gets one link per product, once the customer has received it. A chat order's link is made at
   `/admin/reviews` with no order.
 - Reject takes only spam or abuse. Never add a rating as a reason, and show the Google button to everyone after a
-  review: Google forbids picking happy customers. It appears once its link is saved in Store settings.
+  review: Google forbids picking happy customers. It appears once its link is saved in Store settings. Right after
+  sending, `share-on-google.svelte` copies what they wrote and opens Google on the same press. Never tell them which
+  stars to pick there.
 - The home page shows up to 6 featured reviews and hides the section under 3 (`landing/testimonials.svelte`).
 
 ## Storefront chrome

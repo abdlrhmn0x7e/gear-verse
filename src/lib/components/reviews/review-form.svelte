@@ -16,7 +16,7 @@
   import StarInput from "./star-input.svelte";
 
   /** The buyer's review form. It posts to the page's own action, which checks everything again. */
-  let { onSent }: { onSent: () => void } = $props();
+  let { onSent }: { onSent: (comment: string) => void } = $props();
 
   const uid = $props.id();
   let rating = $state(0);
@@ -70,7 +70,7 @@
       // anything but success keeps the form as typed, a lost connection included
       if (result.type === "success") {
         await update({ reset: false });
-        onSent();
+        onSent(comment.trim());
       } else {
         const reason =
           result.type === "failure" ? String(result.data?.error) : "";
