@@ -1,6 +1,5 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
-	"orders_reviewRequest": "شكرًا إنك طلبت من Gear Verse! يهمنا نعرف رأيك بصراحة بعد ما جرّبت طلبك، حلو أو وحش. مش هياخد منك غير دقيقة ومن غير تسجيل دخول. كل لينك بيشتغل مرة واحدة.",
 	"orders_title": "طلباتك",
 	"orders_description": "تابع كل طلب من أول رسالة التأكيد لحد باب بيتك.",
 	"orders_questions": "عندك سؤال؟ كلّمنا على واتساب على {#number/}.",

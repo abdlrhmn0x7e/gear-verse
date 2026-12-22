@@ -1,7 +1,9 @@
 <script lang="ts">
   import MessageSquarePlusIcon from "~icons/lucide/message-square-plus";
+  import SaveIcon from "~icons/lucide/save";
   import { createMutation, useQueryClient } from "@tanstack/svelte-query";
   import type { ComponentProps } from "svelte";
+  import { reviewTitle, toDay, type ReviewRow } from "#lib/admin/reviews.ts";
   import FormDrawer from "#lib/components/admin/form-drawer.svelte";
   import { uploadFile } from "#lib/components/admin/media/upload.ts";
   import type { ReviewDetails } from "#lib/schemas/entities/reviews.ts";
@@ -15,18 +17,21 @@
   /**
    * Types in a review the customer sent some other way, such as on WhatsApp. It shows on the store at once. Give it the
    * order's `item`, with the unused link the review answers as `linkId`, or neither for a chat order, where it asks for
-   * the product.
+   * the product. With a `review` it edits everything that one says.
    */
   let {
     open = $bindable(false),
+    review,
     linkId = null,
     item,
     initial = { orderType: "IN_STOCK", confirmedOn: null, deliveredOn: null },
     onSaved,
   }: {
     open?: boolean;
+    review?: ReviewRow;
     linkId?: number | null;
-    item?: { orderId: number | null; productId: number; title: string };
+    /** a null `productId` is the whole order */
+    item?: { orderId: number | null; productId: number | null; title: string };
     initial?: ReviewDetails;
     onSaved?: (id: number) => void;
   } = $props();
@@ -35,19 +40,37 @@
   const queryClient = useQueryClient();
   let reading = $state(false);
 
-  const add = createMutation(() => ({
-    mutationFn: async ([review, productId, photos]: SubmitArguments) => {
-      const uploads = await Promise.all(
-        photos.map((photo) =>
-          uploadFile(new File([photo], "review.jpg", { type: photo.type })),
+  const save = createMutation(() => ({
+    mutationFn: async ([typed, productId, picked]: SubmitArguments) => {
+      const photos = await Promise.all(
+        picked.map(async ({ blob, url }) =>
+          blob
+            ? (
+                await uploadFile(
+                  new File([blob], "review.jpg", { type: blob.type }),
+                )
+              ).url
+            : url,
         ),
       );
+      if (review) {
+        return trpc.admin.reviews.mutations.edit.mutate({
+          ...typed,
+          id: review.id,
+          photos,
+          // the same day keeps its time, and so its place in the list
+          sentOn:
+            review.submittedAt && toDay(review.submittedAt) === typed.sentOn
+              ? undefined
+              : typed.sentOn,
+        });
+      }
       return trpc.admin.reviews.mutations.add.mutate({
-        ...review,
+        ...typed,
         linkId,
-        productId: item?.productId ?? productId,
+        productId: item ? item.productId : productId,
         orderId: item?.orderId ?? null,
-        photos: uploads.map(({ url }) => url),
+        photos,
         consent: true,
       });
     },
@@ -65,25 +88,28 @@
     (next) => {
       open = next;
       // the form starts empty next time, so its error goes too
-      if (!next) add.reset();
+      if (!next) save.reset();
     }
   }
-  title="Add a review"
-  description={item?.title ??
-    "One a customer sent you in a chat. If their order is in the system, add it from the order instead."}
+  title={review ? "Edit review" : "Add a review"}
+  description={review
+    ? reviewTitle(review)
+    : (item?.title ??
+      "One a customer sent you in a chat. If their order is in the system, add it from the order instead.")}
   {formId}
-  submitLabel="Add review"
-  submitIcon={MessageSquarePlusIcon}
-  submitting={add.isPending || reading}
-  error={add.error
-    ? add.error.message || "Couldn't save. Try again."
+  submitLabel={review ? "Save" : "Add review"}
+  submitIcon={review ? SaveIcon : MessageSquarePlusIcon}
+  submitting={save.isPending || reading}
+  error={save.error
+    ? save.error.message || "Couldn't save. Try again."
     : undefined}
 >
   <AddReviewForm
     {formId}
-    pickProduct={!item}
-    {initial}
+    pickProduct={!item && !review}
+    initial={review ?? initial}
+    {review}
     bind:reading
-    onSubmit={(...review) => add.mutate(review)}
+    onSubmit={(...submitted) => save.mutate(submitted)}
   />
 </FormDrawer>

@@ -30,7 +30,7 @@
   <ul class="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
     {#each data.reviews as review (review.id)}
       <li>
-        <ReviewCard {review} product={review.product} class="h-full bg-card" />
+        <ReviewCard {review} showProduct class="h-full bg-card" />
       </li>
     {/each}
   </ul>

@@ -10,19 +10,22 @@
   import { cn } from "#lib/utils/cn.ts";
   import StarRating from "./star-rating.svelte";
 
-  /** One approved review. Give it a surface with `class`, and `product` where the page isn't that product's own. */
+  /** One approved review. Give it a surface with `class`. A review of a whole order always lists its products. */
   let {
     review,
-    product,
+    showProduct = false,
     clamp = false,
     class: className,
   }: {
     review: ProductReview;
-    product?: { title: string; slug: string; live: boolean };
+    /** names and links the product, where the page isn't that product's own */
+    showProduct?: boolean;
     /** cut a long review short, where the full one is a link away */
     clamp?: boolean;
     class?: string;
   } = $props();
+
+  const joint = $derived(review.products.length > 1);
 
   // Arabic keeps Western digits, as format-currency does; Cairo time, so the server and the browser print one date
   const date = $derived(
@@ -34,6 +37,19 @@
     }).format(review.submittedAt),
   );
 </script>
+
+{#snippet productLink(product: ProductReview["products"][number])}
+  {#if product.live}
+    <a
+      href={localizeHref(`/products/${product.slug}#reviews-heading`)}
+      class="text-foreground underline decoration-from-font underline-offset-4"
+    >
+      <bdi>{product.title}</bdi>
+    </a>
+  {:else}
+    <bdi>{product.title}</bdi>
+  {/if}
+{/snippet}
 
 <article class={cn("flex flex-col gap-5 rounded-3xl p-6", className)}>
   <div class="flex flex-wrap items-center justify-between gap-2">
@@ -108,25 +124,26 @@
     </p>
     <p class="text-sm text-muted-foreground">
       <time datetime={review.submittedAt.toISOString()}>{date}</time>
-      {#if product}
+      {#if joint}
+        {m.products_reviews_onOrder()}
+      {:else if showProduct && review.products[0]}
+        {@const product = review.products[0]}
         <ParaglideMessage
           message={m.products_reviews_onProduct}
           inputs={{ title: product.title }}
         >
-          {#snippet link({ children })}
-            {#if product.live}
-              <a
-                href={localizeHref(`/products/${product.slug}#reviews-heading`)}
-                class="text-foreground underline decoration-from-font underline-offset-4"
-              >
-                <bdi>{@render children?.()}</bdi>
-              </a>
-            {:else}
-              <bdi>{@render children?.()}</bdi>
-            {/if}
-          {/snippet}
+          {#snippet link()}{@render productLink(product)}{/snippet}
         </ParaglideMessage>
       {/if}
     </p>
+    {#if joint}
+      <ul class="space-y-1 text-sm text-muted-foreground">
+        {#each review.products as product (product.id)}
+          <li class="text-pretty wrap-anywhere">
+            {@render productLink(product)}
+          </li>
+        {/each}
+      </ul>
+    {/if}
   </div>
 </article>

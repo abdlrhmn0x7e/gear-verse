@@ -3,6 +3,7 @@ import {
   addReviewInputSchema,
   createReviewLinkInputSchema,
   editReviewDetailsInputSchema,
+  editReviewInputSchema,
   moderateReviewInputSchema,
 } from "#lib/schemas/entities/reviews.ts";
 import { tryCatch } from "#lib/utils/try-catch.ts";
@@ -21,11 +22,11 @@ export const reviewsRouter = createTRPCRouter({
       return data;
     }),
 
-    findOrderItems: adminProcedure
+    findOrderLinks: adminProcedure
       .input(z.object({ orderId: z.number() }))
       .query(async ({ ctx, input }) => {
         const { data, error } = await tryCatch(
-          ctx.app.admin.reviews.queries.findOrderItems(input.orderId),
+          ctx.app.admin.reviews.queries.findOrderLinks(input.orderId),
         );
         if (error) {
           throw errorMap(error);
@@ -52,6 +53,18 @@ export const reviewsRouter = createTRPCRouter({
       .mutation(async ({ ctx, input }) => {
         const { data, error } = await tryCatch(
           ctx.app.admin.reviews.mutations.add(input),
+        );
+        if (error) {
+          throw errorMap(error);
+        }
+        return data;
+      }),
+
+    edit: adminProcedure
+      .input(editReviewInputSchema)
+      .mutation(async ({ ctx, input }) => {
+        const { data, error } = await tryCatch(
+          ctx.app.admin.reviews.mutations.edit(input),
         );
         if (error) {
           throw errorMap(error);

@@ -2,19 +2,25 @@ import { and, desc, eq, gt, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import type { SubmitReviewInput } from "#lib/schemas/entities/reviews.ts";
 import { db } from "#server/db/index.ts";
-import { buyerReviews, media, products } from "#server/db/schema/index.ts";
+import { buyerReviews } from "#server/db/schema/index.ts";
+import {
+  closeOtherLinks,
+  isAbout,
+  isOnStore,
+  reviewProducts,
+} from "../common/review-products.ts";
 
 /** A column the table's checks fill in before a review leaves INVITED, so it's never null on an approved one. */
 const filled = <C extends PgColumn>(column: C) =>
   sql`${column}`.mapWith(column);
 
 const approved = eq(buyerReviews.status, "APPROVED");
-const live = sql<boolean>`(${products.published} and not ${products.archived})`;
 const newestFirst = [desc(buyerReviews.submittedAt), desc(buyerReviews.id)];
 
 /** What the site shows of a review. The link's token and the order stay out of it. */
 const publicReview = {
   id: buyerReviews.id,
+  products: reviewProducts,
   rating: filled(buyerReviews.rating),
   comment: filled(buyerReviews.comment),
   name: filled(buyerReviews.name),
@@ -28,7 +34,6 @@ const publicReview = {
     number | null
   >`case when ${buyerReviews.orderType} = 'BACKORDER' then ${buyerReviews.deliveredOn} - ${buyerReviews.confirmedOn} end`,
 };
-const reviewedProduct = { title: products.title, slug: products.slug, live };
 
 export const _reviews = {
   queries: {
@@ -36,17 +41,16 @@ export const _reviews = {
       return db
         .select(publicReview)
         .from(buyerReviews)
-        .where(and(approved, eq(buyerReviews.productId, productId)))
+        .where(and(approved, isAbout(productId)))
         .orderBy(...newestFirst);
     },
 
     /** The ones an admin picked, on products still on the store. */
     findFeatured: async (limit: number) => {
       return db
-        .select({ ...publicReview, product: reviewedProduct })
+        .select(publicReview)
         .from(buyerReviews)
-        .innerJoin(products, eq(products.id, buyerReviews.productId))
-        .where(and(approved, eq(buyerReviews.featured, true), live))
+        .where(and(approved, eq(buyerReviews.featured, true), isOnStore))
         .orderBy(...newestFirst)
         .limit(limit);
     },
@@ -66,9 +70,8 @@ export const _reviews = {
     getPage: async ({ page, pageSize }: { page: number; pageSize: number }) => {
       const [reviews, count] = await Promise.all([
         db
-          .select({ ...publicReview, product: reviewedProduct })
+          .select(publicReview)
           .from(buyerReviews)
-          .innerJoin(products, eq(products.id, buyerReviews.productId))
           .where(approved)
           .orderBy(...newestFirst)
           .limit(pageSize)
@@ -83,16 +86,9 @@ export const _reviews = {
         .select({
           status: buyerReviews.status,
           expiresAt: buyerReviews.expiresAt,
-          product: {
-            title: products.title,
-            slug: products.slug,
-            thumbnailUrl: media.url,
-            live,
-          },
+          products: reviewProducts,
         })
         .from(buyerReviews)
-        .innerJoin(products, eq(products.id, buyerReviews.productId))
-        .leftJoin(media, eq(media.id, products.thumbnailMediaId))
         .where(eq(buyerReviews.token, token))
         .then(([link]) => link);
     },
@@ -133,6 +129,7 @@ export const _reviews = {
             submittedAt: now,
           })
           .where(eq(buyerReviews.id, link.id));
+        await closeOtherLinks(tx, link.id);
         return true;
       });
     },

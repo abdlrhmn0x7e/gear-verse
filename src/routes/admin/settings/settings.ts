@@ -19,5 +19,6 @@ export function toFormValues(
     lowStockThreshold: settings.lowStockThreshold,
     orderNotificationEmails: settings.orderNotificationEmails.join("\n"),
     orderMessageTemplates: settings.orderMessageTemplates,
+    reviewMessageTemplates: settings.reviewMessageTemplates,
   };
 }

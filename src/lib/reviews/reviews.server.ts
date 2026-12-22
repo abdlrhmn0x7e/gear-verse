@@ -15,7 +15,7 @@ const localized = <T extends { governorate: AddressGovernoratesEnum }>(
 
 /** The reviews an admin featured, for the home page and for products that have none of their own yet. */
 export async function getFeaturedReviews(limit: number) {
-  const reviews = await cached(`featured-reviews:v2:${limit}`, TAGS, () =>
+  const reviews = await cached(`featured-reviews:v3:${limit}`, TAGS, () =>
     app.public.reviews.queries.findFeatured(limit),
   );
   return reviews.map(localized);
@@ -34,7 +34,7 @@ export async function getReviewSummary() {
  * the section still reassures.
  */
 export async function getProductReviews(productId: number) {
-  const reviews = await cached(`product-reviews:v2:${productId}`, TAGS, () =>
+  const reviews = await cached(`product-reviews:v3:${productId}`, TAGS, () =>
     app.public.reviews.queries.findAll(productId),
   );
   return {
@@ -45,7 +45,7 @@ export async function getProductReviews(productId: number) {
 
 /** One page of every approved review in the store, and how many there are in all. */
 export async function getReviewsPage(page: number) {
-  const { reviews, count } = await cached(`reviews-page:${page}`, TAGS, () =>
+  const { reviews, count } = await cached(`reviews-page:v2:${page}`, TAGS, () =>
     app.public.reviews.queries.getPage({ page, pageSize: REVIEWS_PAGE_SIZE }),
   );
   return { reviews: reviews.map(localized), count };

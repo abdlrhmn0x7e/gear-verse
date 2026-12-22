@@ -259,7 +259,7 @@ export function productJsonLd({
     thumbnailUrl: string;
     media: string[];
     brand: { name: string | null } | null;
-    /** approved reviews of this product: their average and count, and the reviews themselves, newest first */
+    /** approved reviews of this product alone: their average and count, and the reviews themselves, newest first */
     rating: { average: number; count: number } | null;
     reviews: {
       name: string;

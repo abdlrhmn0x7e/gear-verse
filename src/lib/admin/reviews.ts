@@ -39,6 +39,16 @@ export function reviewStatus(
   return reviewLinkState(review) === "expired" ? "EXPIRED" : review.status;
 }
 
+/** The day on the admin's own calendar, as a date input holds it: "2026-12-22". */
+export const toDay = (date: Date) => date.toLocaleDateString("en-CA");
+
+/** The product, or "Whole order, 3 items". */
+export function reviewTitle({ products }: Pick<ReviewRow, "products">) {
+  return products.length > 1
+    ? `Whole order, ${products.length} items`
+    : (products[0]?.title ?? "Deleted product");
+}
+
 /** "Backorder, 12 days", from confirmation to delivery, as the store counts them. */
 export function orderTypeLabel({
   orderType,

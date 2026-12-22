@@ -423,7 +423,7 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
 | `products/buy-now-button.svelte`             | `productId`, `disabled`, `disabledLabel`, `size`, `class`                                     |
 | `products/quantity-stepper.svelte`           | `quantity`, `itemLabel`, `onDecrement`, `onIncrement`, `canIncrement`, `pending`              |
 | `reviews/reviews.svelte`                     | `reviews` (the product's own, newest first), `otherReviews` (featured ones, shown while it has none) |
-| `reviews/review-card.svelte`                 | `review`, `product` (names and links the product), `clamp`, `class`                          |
+| `reviews/review-card.svelte`                 | `review`, `showProduct` (names and links the product), `clamp`, `class`                      |
 | `reviews/review-summary.svelte`              | `average`, `count` (at least one), from `summarizeRatings(reviews)` in `#lib/reviews/review.ts` |
 | `reviews/star-rating.svelte`                 | `rating`, `size`                                                                              |
 | `reviews/review-form.svelte`                 | `onSent`; posts to the action of the page it is on                                            |
@@ -467,7 +467,9 @@ review in. There is no account in it and nothing is sent automatically.
   photo upload leaves it open. The token is a secret, so keep it and the order out of every public query.
 - "Add review" (`add-review-drawer.svelte`) is for a review sent in a chat. It opens from `/admin/reviews`, from an
   order's product and from an unused link, which it spends so nobody reviews twice. The review is `APPROVED` at once,
-  dated the day it was sent. The words and the stars are the customer's own: never write or guess either.
+  dated the day it was sent. Agents never write or guess the words or the stars.
+- "Edit" on a review opens the same form and changes anything it says. The first edit keeps what the customer sent in
+  `original`, which only admins see.
 - Both forms use `star-input`, `governorate-select` and `photo-picker` from `components/reviews`. The admin's photos go
   through `/admin/media/upload`.
 - Photos are shrunk in the browser (`#lib/reviews/shrink-photo.ts`), which also drops the location in them, and checked
@@ -477,12 +479,18 @@ review in. There is no account in it and nothing is sent automatically.
 - A backorder review shows the days from confirmation to delivery, or just "Backorder" when a date is missing. Orders
   save both dates as their status changes (`#server/data-access/common/status-dates.ts`, checked by
   `status-dates-check.ts`), a link copies them, and an admin can correct them on the review.
-- An order gets one link per product, once the customer has received it. A chat order's link is made at
-  `/admin/reviews` with no order.
-- Reject takes only spam or abuse. Never add a rating as a reason, and show the Google button to everyone after a
-  review: Google forbids picking happy customers. It appears once its link is saved in Store settings. Right after
-  sending, `share-on-google.svelte` copies what they wrote and opens Google on the same press. Never tell them which
-  stars to pick there.
+- An order gets one link per product, once the customer has received it, and with several products also one link for all
+  of them together. A chat order's link is made at `/admin/reviews` with no order.
+- A whole-order review is one row with `product_ids` in place of `product_id`. It shows on each product's page and card
+  rating, counts once everywhere else, and stays out of the product JSON-LD, because Google takes ratings of one item
+  only. A customer uses one kind or the other: a review of either kind closes the order's unused links of the other
+  (`closeOtherLinks`). Read what a review is about with `reviewProducts` and `isAbout` in
+  `#server/data-access/common/review-products.ts`, never from `product_id`.
+- The WhatsApp message that asks for a review is edited in Store settings, in Arabic and English, with `{{links}}` where
+  the products and links go. The defaults are in `#lib/reviews/review-message.ts`.
+- Show the Google button to everyone after a review, whatever they rated: Google forbids picking happy customers. It
+  appears once its link is saved in Store settings. Right after sending, `share-on-google.svelte` copies what they wrote
+  and opens Google on the same press. Never tell them which stars to pick there.
 - The home page shows the newest 6 featured reviews, from the first one on (`landing/testimonials.svelte`). The average
   above them covers every approved review, so featuring only the best ones can't raise it.
 
@@ -821,10 +829,10 @@ dialogs load when first opened.
   runs, and `ondelete` hears every removal, from an edge's button or Backspace. Nodes reach the page's single edit
   and delete dialogs through `getAttributeActions()`.
 - `/admin/settings` saves the whole form with `settings.mutations.update`. The WhatsApp template editor is Tiptap,
-  imported when the page mounts, with `{{key}}` placeholders as atom chips; its preview is
-  `renderOrderMessage` from `#lib/order-message.ts` on the sample values. Each payment method has in-stock, mixed
-  and backorder-only templates. A partly backordered line counts as mixed. `{{subtotal}}` excludes shipping and
-  `{{total}}` includes it. Run `bun src/lib/orders/order-edits-check.ts` for address and template checks.
+  imported when the page mounts, with `{{key}}` placeholders as atom chips; its preview is `renderOrderMessage` from
+  `#lib/order-message.ts` on the sample values. Each payment method has in-stock, mixed and backorder-only templates.
+  The review message uses the same editor. A partly backordered line counts as mixed. `{{subtotal}}` excludes shipping
+  and `{{total}}` includes it. Run `bun src/lib/orders/order-edits-check.ts` for address and template checks.
 
 ## Admin products
 

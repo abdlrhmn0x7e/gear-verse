@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { ComponentProps } from "svelte";
+  import { untrack, type ComponentProps } from "svelte";
+  import { toDay, type ReviewRow } from "#lib/admin/reviews.ts";
   import FormItem from "#lib/components/forms/form-item.svelte";
   import GovernorateSelect from "#lib/components/reviews/governorate-select.svelte";
   import PhotoPicker, {
@@ -22,37 +23,42 @@
     "rating" | "comment" | "name" | "governorate" | "sentOn"
   >;
 
-  /** What a customer sent in a chat: the order's details with the review itself. */
+  /** What a customer sent in a chat, or the `review` to edit: the order's details with the review itself. */
   let {
     formId,
     pickProduct,
     initial,
+    review,
     reading = $bindable(false),
     onSubmit,
   }: Omit<
     ComponentProps<typeof ReviewDetailsForm>,
     "children" | "invalid" | "onSubmit"
   > & {
+    review?: ReviewRow;
     /** true while photos are being shrunk, when the form shouldn't be sent */
     reading?: boolean;
     onSubmit: (
       review: ReviewDetails & Written,
       productId: number,
-      photos: Blob[],
+      photos: ReviewPhoto[],
     ) => void;
   } = $props();
 
-  // the admin's own day, as "2026-12-22"
-  const today = new Date().toLocaleDateString("en-CA");
-  const values = $state({
-    rating: 0,
-    comment: "",
-    name: "",
-    governorate: "",
-    sentOn: today,
-  });
-  let consent = $state(false);
-  let photos = $state.raw<ReviewPhoto[]>([]);
+  const today = toDay(new Date());
+  const values = $state(
+    untrack(() => ({
+      rating: review?.rating ?? 0,
+      comment: review?.comment ?? "",
+      name: review?.name ?? "",
+      governorate: review?.governorate ?? "",
+      sentOn: review?.submittedAt ? toDay(review.submittedAt) : today,
+    })),
+  );
+  let consent = $state(untrack(() => !!review));
+  let photos = $state.raw<ReviewPhoto[]>(
+    untrack(() => review?.photos.map((url) => ({ url })) ?? []),
+  );
 
   const missing = $derived({
     rating: values.rating ? undefined : "Choose the stars they gave",
@@ -77,7 +83,7 @@
         governorate: values.governorate as Written["governorate"],
       },
       productId,
-      photos.map(({ blob }) => blob),
+      photos,
     )}
 >
   {#snippet children({ tried })}
@@ -85,15 +91,12 @@
     <StarInput
       bind:value={values.rating}
       error={errors.rating}
-      description="The stars the customer gave. If they didn't say, ask them."
+      description={review
+        ? undefined
+        : "The stars the customer gave. If they didn't say, ask them."}
     />
 
-    <FormItem
-      id="{formId}-comment"
-      label="Review"
-      error={errors.comment}
-      description="Word for word, in the language they wrote it."
-    >
+    <FormItem id="{formId}-comment" label="Review" error={errors.comment}>
       {#snippet children(control)}
         <Textarea
           {...control}
@@ -154,31 +157,33 @@
 
     <PhotoPicker bind:photos bind:reading />
 
-    <div class="grid gap-2">
-      <div class="flex items-start gap-3">
-        <Checkbox
-          id="{formId}-consent"
-          bind:checked={consent}
-          aria-required="true"
-          aria-invalid={!!errors.consent}
-          aria-describedby={errors.consent
-            ? `${formId}-consent-message`
-            : undefined}
-          class="mt-0.5"
-        />
-        <Label
-          for="{formId}-consent"
-          class="leading-normal font-normal text-pretty"
-        >
-          The customer agreed to show this review, their first name, governorate
-          and photos on the store.
-        </Label>
+    {#if !review}
+      <div class="grid gap-2">
+        <div class="flex items-start gap-3">
+          <Checkbox
+            id="{formId}-consent"
+            bind:checked={consent}
+            aria-required="true"
+            aria-invalid={!!errors.consent}
+            aria-describedby={errors.consent
+              ? `${formId}-consent-message`
+              : undefined}
+            class="mt-0.5"
+          />
+          <Label
+            for="{formId}-consent"
+            class="leading-normal font-normal text-pretty"
+          >
+            The customer agreed to show this review, their first name,
+            governorate and photos on the store.
+          </Label>
+        </div>
+        {#if errors.consent}
+          <p id="{formId}-consent-message" class="text-sm text-destructive">
+            {errors.consent}
+          </p>
+        {/if}
       </div>
-      {#if errors.consent}
-        <p id="{formId}-consent-message" class="text-sm text-destructive">
-          {errors.consent}
-        </p>
-      {/if}
-    </div>
+    {/if}
   {/snippet}
 </ReviewDetailsForm>

@@ -5,6 +5,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -15,6 +16,16 @@ import { sql } from "drizzle-orm";
 import { addressGovernoratesEnum } from "./addresses";
 import { orders } from "./orders";
 import { products } from "./products";
+
+/** What a customer sent, before an admin edited it. */
+type OriginalReview = {
+  rating: number;
+  comment: string;
+  name: string;
+  governorate: string;
+  photos: string[];
+  submittedAt: string;
+};
 
 export const buyerReviewStatusEnum = pgEnum("buyer_review_status", [
   "INVITED",
@@ -48,9 +59,12 @@ export const buyerReviews = pgTable(
     expiresAt: timestamp("expires_at").notNull(),
     status: buyerReviewStatusEnum("status").notNull().default("INVITED"),
 
-    productId: bigint("product_id", { mode: "number" })
-      .references(() => products.id, { onDelete: "cascade" })
-      .notNull(),
+    // what the review is about: one product, or in `productIds` every product of an order reviewed together
+    productId: bigint("product_id", { mode: "number" }).references(
+      () => products.id,
+      { onDelete: "cascade" },
+    ),
+    productIds: bigint("product_ids", { mode: "number" }).array(),
     // null for an order taken over chat that isn't in the system
     orderId: bigint("order_id", { mode: "number" }).references(
       () => orders.id,
@@ -70,6 +84,8 @@ export const buyerReviews = pgTable(
       .default(sql`'{}'::text[]`),
     // neither form can be sent without ticking the consent box. A review an admin typed in has the day it was sent
     submittedAt: timestamp("submitted_at"),
+    // null until an admin edits the review
+    original: jsonb("original").$type<OriginalReview>(),
 
     rejection: reviewRejectionEnum("rejection"),
     reply: text("reply"),
@@ -87,7 +103,15 @@ export const buyerReviews = pgTable(
       table.orderId,
       table.productId,
     ),
+    // and one for the whole order
+    uniqueIndex("buyer_reviews_joint_order_id_unique")
+      .on(table.orderId)
+      .where(sql`${table.productIds} IS NOT NULL`),
     index("buyer_reviews_product_id_idx").on(table.productId),
+    check(
+      "buyer_reviews_one_product_or_many",
+      sql`(${table.productId} IS NULL) <> (${table.productIds} IS NULL) AND cardinality(${table.productIds}) > 1`,
+    ),
     check("buyer_reviews_rating_range", sql`${table.rating} BETWEEN 1 AND 5`),
     check(
       "buyer_reviews_submitted_complete",

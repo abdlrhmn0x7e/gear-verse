@@ -50,17 +50,26 @@
   </header>
 
   {#if data.state === "open"}
-    <div class="flex items-center gap-4">
-      <ImageWithFallback
-        src={data.product.thumbnailUrl}
-        alt=""
-        width={64}
-        height={64}
-        class="size-16 shrink-0 rounded-2xl"
-      />
-      <p class="min-w-0 font-medium wrap-anywhere">
-        <bdi>{data.product.title}</bdi>
-      </p>
+    <div class="space-y-4">
+      {#if data.products.length > 1}
+        <p>{m.products_reviews_form_wholeOrder()}</p>
+      {/if}
+      <ul class="space-y-3">
+        {#each data.products as product (product.id)}
+          <li class="flex items-center gap-4">
+            <ImageWithFallback
+              src={product.thumbnailUrl}
+              alt=""
+              width={64}
+              height={64}
+              class="size-16 shrink-0 rounded-2xl"
+            />
+            <p class="min-w-0 font-medium wrap-anywhere">
+              <bdi>{product.title}</bdi>
+            </p>
+          </li>
+        {/each}
+      </ul>
     </div>
     <ReviewForm {onSent} />
   {:else}

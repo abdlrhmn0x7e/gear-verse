@@ -24,7 +24,14 @@
   import {
     orderMessageVariantLabels,
     orderMessageGroups,
+    orderMessagePlaceholders,
+    orderMessageSampleValues,
+    renderOrderMessage,
   } from "#lib/order-message.ts";
+  import {
+    renderReviewMessage,
+    reviewMessagePlaceholders,
+  } from "#lib/reviews/review-message.ts";
   import {
     socialHosts,
     updateStoreSettingsInputSchema,
@@ -70,6 +77,11 @@
       },
     ];
 
+  const reviewMessageLanguages = [
+    { locale: "ar", label: "Arabic" },
+    { locale: "en", label: "English" },
+  ] as const;
+
   const formId = "store-settings-form";
   const schema = zod4(updateStoreSettingsInputSchema);
   // what the inputs went back to after the last save; the save bar shows while they differ
@@ -84,6 +96,7 @@
       for (const router of ["orders", "dashboard"]) {
         void queryClient.invalidateQueries({ queryKey: ["admin", router] });
       }
+      void queryClient.invalidateQueries({ queryKey: ["admin", "settings"] });
       saved = toFormValues(stored);
       form.reset({ data: saved, newState: saved });
       toast.success("Store settings saved");
@@ -354,8 +367,12 @@
                     {orderMessageVariantLabels[variant].description}
                   </Form.Description>
                   <MessageTemplateEditor
-                    {variant}
                     value={$values.orderMessageTemplates[variant]}
+                    placeholders={orderMessagePlaceholders}
+                    preview={renderOrderMessage(
+                      $values.orderMessageTemplates[variant],
+                      orderMessageSampleValues(variant),
+                    )}
                     onChange={(text: string) =>
                       ($values.orderMessageTemplates[variant] = text)}
                     label={`${group.label}, ${orderMessageVariantLabels[variant].label} message`}
@@ -366,6 +383,48 @@
               </Tabs.Content>
             {/each}
           </Tabs.Root>
+        </Tabs.Content>
+      {/each}
+    </Tabs.Root>
+  </SettingsSection>
+
+  <SettingsSection
+    title="Review message"
+    description="What the WhatsApp button types in to ask a customer for a review, in the language you pick when you send it."
+  >
+    <Tabs.Root value="ar" class="gap-3">
+      <Tabs.List aria-label="Message language" class="w-full sm:w-fit">
+        {#each reviewMessageLanguages as { locale, label } (locale)}
+          <Tabs.Trigger value={locale} class="sm:flex-none">
+            {label}
+          </Tabs.Trigger>
+        {/each}
+      </Tabs.List>
+      {#each reviewMessageLanguages as { locale, label } (locale)}
+        <Tabs.Content value={locale}>
+          <Form.Field {form} name={`reviewMessageTemplates.${locale}`}>
+            <Form.Description>
+              “Review links” becomes the products and their links.
+            </Form.Description>
+            <MessageTemplateEditor
+              value={$values.reviewMessageTemplates[locale]}
+              placeholders={reviewMessagePlaceholders}
+              preview={renderReviewMessage(
+                $values.reviewMessageTemplates[locale],
+                [
+                  {
+                    titles: ["Moondrop Chu II"],
+                    url: `https://gearverse-eg.com/${locale === "ar" ? "ar/" : ""}review/…`,
+                  },
+                ],
+              )}
+              onChange={(text: string) =>
+                ($values.reviewMessageTemplates[locale] = text)}
+              label={`${label} review message`}
+              invalid={!!$errors.reviewMessageTemplates?.[locale]}
+            />
+            <Form.FieldErrors />
+          </Form.Field>
         </Tabs.Content>
       {/each}
     </Tabs.Root>

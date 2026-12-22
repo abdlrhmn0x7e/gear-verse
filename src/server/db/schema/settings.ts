@@ -9,6 +9,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import type { OrderMessageTemplates } from "#lib/order-message.ts";
+import type { ReviewMessageTemplates } from "#lib/reviews/review-message.ts";
 
 /**
  * The store's own details, one row only: the `id = 1` check keeps a second
@@ -42,6 +43,10 @@ export const storeSettings = pgTable(
     orderMessageTemplates: jsonb(
       "order_message_templates",
     ).$type<OrderMessageTemplates>(),
+    /** What asks a customer for a review; `null` until first saved, which means the defaults. */
+    reviewMessageTemplates: jsonb(
+      "review_message_templates",
+    ).$type<ReviewMessageTemplates>(),
 
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()

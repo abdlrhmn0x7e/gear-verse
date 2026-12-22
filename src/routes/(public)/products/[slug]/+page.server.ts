@@ -3,6 +3,7 @@ import { m } from "#lib/paraglide/messages.js";
 import { getLocale } from "#lib/paraglide/runtime.js";
 import { getProductPage } from "#lib/products/product-page.server.ts";
 import { openingOffer } from "#lib/products/stock.ts";
+import { summarizeRatings } from "#lib/reviews/review.ts";
 import { getProductReviews } from "#lib/reviews/reviews.server.ts";
 import { pageMetadata } from "#lib/seo/metadata.ts";
 import { productMetaDescription, productPageTitle } from "#lib/seo/product.ts";
@@ -25,6 +26,11 @@ export const load: PageServerLoad = async ({ params, url }) => {
     getStoreSettings(),
     getProductReviews(details.product.id),
   ]);
+
+  // Google takes ratings of the one product only, so a review of a whole order stays out of them
+  const ownReviews = reviews.reviews.filter(
+    ({ products }) => products.length === 1,
+  );
 
   const { seo } = metadata;
   const path = `/products/${metadata.slug}`;
@@ -58,7 +64,8 @@ export const load: PageServerLoad = async ({ params, url }) => {
           ...metadata,
           variantCount: details.product.variants.length,
           ...openingOffer(details.product),
-          reviews: reviews.reviews,
+          rating: ownReviews.length > 0 ? summarizeRatings(ownReviews) : null,
+          reviews: ownReviews,
         },
         categoryPath: details.categoryPath,
         locale,

@@ -14,6 +14,7 @@
     orderTypeLabel,
     reviewStatus,
     reviewStatusMap,
+    reviewTitle,
     type ReviewRow,
   } from "#lib/admin/reviews.ts";
   import ConfirmDialog from "#lib/components/admin/confirm-dialog.svelte";
@@ -52,8 +53,9 @@
 
   let adding = $state(false);
   let editing = $state(false);
+  let editingDetails = $state(false);
   let rejecting = $state(false);
-  let reason = $state("SPAM");
+  let reason = $state("OTHER");
 
   const queryClient = useQueryClient();
   const moderate = createMutation(() => ({
@@ -88,8 +90,9 @@
     {#if shown}
       {@const current = shown}
       {@const status = reviewStatus(current)}
+      {@const titles = current.products.map(({ title }) => title)}
       <Drawer.Header>
-        <Drawer.Title><bdi>{current.product.title}</bdi></Drawer.Title>
+        <Drawer.Title><bdi>{reviewTitle(current)}</bdi></Drawer.Title>
         <Drawer.Description
           aria-live="polite"
           class="flex flex-wrap items-center gap-2"
@@ -114,7 +117,9 @@
               )}.
             </p>
             <ReviewLinks
-              links={[{ token: current.token, title: current.product.title }]}
+              links={[
+                { token: current.token, title: reviewTitle(current), titles },
+              ]}
             />
           </section>
         {:else if status === "EXPIRED"}
@@ -126,8 +131,19 @@
               : "Create a new one to ask again."}
           </p>
         {:else}
+          {@const original = current.original}
           <section class="space-y-3">
-            <StarRating rating={current.rating ?? 0} />
+            <div class="flex min-h-8 items-center justify-between gap-2">
+              <StarRating rating={current.rating ?? 0} />
+              <Button
+                variant="ghost"
+                size="sm"
+                onclick={() => (editing = true)}
+              >
+                <PencilIcon data-icon="inline-start" />
+                Edit
+              </Button>
+            </div>
             <p dir="auto" class="wrap-anywhere whitespace-pre-line">
               {current.comment}
             </p>
@@ -157,6 +173,24 @@
                 · {format(current.submittedAt, "dd MMM yyyy")}
               {/if}
             </p>
+            {#if original && (original.rating !== current.rating || original.comment !== current.comment || original.name !== current.name)}
+              <details class="text-sm">
+                <summary
+                  class="w-fit cursor-pointer text-muted-foreground hover:text-foreground"
+                >
+                  Before your edits
+                </summary>
+                <div class="mt-3 space-y-2 border-s-2 ps-4">
+                  <StarRating rating={original.rating} size="sm" />
+                  <p dir="auto" class="wrap-anywhere whitespace-pre-line">
+                    {original.comment}
+                  </p>
+                  <p class="text-muted-foreground">
+                    <bdi>{original.name}</bdi>
+                  </p>
+                </div>
+              </details>
+            {/if}
           </section>
 
           <section class="space-y-3">
@@ -185,10 +219,16 @@
         <section class="space-y-3 text-sm">
           <div class="flex min-h-8 items-center justify-between gap-2">
             <Heading level={4}>Order</Heading>
-            <Button variant="ghost" size="sm" onclick={() => (editing = true)}>
-              <PencilIcon data-icon="inline-start" />
-              Edit
-            </Button>
+            {#if current.status === "INVITED"}
+              <Button
+                variant="ghost"
+                size="sm"
+                onclick={() => (editingDetails = true)}
+              >
+                <PencilIcon data-icon="inline-start" />
+                Edit
+              </Button>
+            {/if}
           </div>
           <dl class="space-y-3">
             <div class="grid grid-cols-2 gap-2">
@@ -206,6 +246,18 @@
                 {/if}
               </dd>
             </div>
+            {#if titles.length > 1}
+              <div class="grid grid-cols-2 gap-2">
+                <dt>Items</dt>
+                <dd class="text-muted-foreground">
+                  <ul class="space-y-1">
+                    {#each titles as title, index (index)}
+                      <li><bdi>{title}</bdi></li>
+                    {/each}
+                  </ul>
+                </dd>
+              </div>
+            {/if}
             {@render detail("Shown as", orderTypeLabel(current))}
             {@render detail("Confirmed on", day(current.confirmedOn))}
             {@render detail("Delivered on", day(current.deliveredOn))}
@@ -273,20 +325,21 @@
         linkId={current.id}
         item={{
           orderId: current.orderId,
-          productId: current.product.id,
-          title: current.product.title,
+          productId: null,
+          title: titles.join(", "),
         }}
         initial={current}
       />
+      <AddReviewDrawer bind:open={editing} review={current} />
       <ReviewDetailsDrawer
-        bind:open={editing}
+        bind:open={editingDetails}
         reviewId={current.id}
         initial={current}
       />
       <ConfirmDialog
         bind:open={rejecting}
         title="Reject this review?"
-        description="Only for spam or abuse. A low rating isn't a reason: approve it and reply instead."
+        description="It won't show on the store. You can still approve it later."
         confirmLabel="Reject"
         confirmIcon={XIcon}
         pending={moderate.isPending}
@@ -294,7 +347,7 @@
           moderate.mutate({
             id: current.id,
             action: "reject",
-            reason: reason === "ABUSE" ? "ABUSE" : "SPAM",
+            reason: reason === "SPAM" || reason === "ABUSE" ? reason : null,
           })}
       >
         <RadioGroup.Root
@@ -309,6 +362,10 @@
           <Label class="font-normal">
             <RadioGroup.Item value="ABUSE" />
             Abuse
+          </Label>
+          <Label class="font-normal">
+            <RadioGroup.Item value="OTHER" />
+            Other
           </Label>
         </RadioGroup.Root>
       </ConfirmDialog>

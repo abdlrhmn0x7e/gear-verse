@@ -9,24 +9,22 @@ import Document from "@tiptap/extension-document";
 import { Paragraph } from "@tiptap/extension-paragraph";
 import Text from "@tiptap/extension-text";
 import { UndoRedo } from "@tiptap/extensions";
-import {
-  isOrderMessagePlaceholder,
-  orderMessagePlaceholders,
-  PLACEHOLDER_PATTERN,
-  type OrderMessagePlaceholder,
-} from "#lib/order-message.ts";
+import { PLACEHOLDER_PATTERN } from "#lib/order-message.ts";
 
-const placeholderLabels = Object.fromEntries(
-  orderMessagePlaceholders.map(({ key, label }) => [key, label]),
-) as Record<OrderMessagePlaceholder, string>;
+/** What a message can have filled in: the `{{key}}` it is stored as, and the name on its chip. */
+export type Placeholders = readonly { key: string; label: string }[];
 
 /** A `{{key}}` token shown as one chip, so it can't be half deleted or mistyped. */
-const Placeholder = Node.create({
+const Placeholder = Node.create<{ placeholders: Placeholders }>({
   name: "placeholder",
   group: "inline",
   inline: true,
   atom: true,
   selectable: false,
+
+  addOptions() {
+    return { placeholders: [] };
+  },
 
   addAttributes() {
     return {
@@ -52,8 +50,8 @@ const Placeholder = Node.create({
           "mx-0.5 rounded-md bg-brand-subtle px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-brand-text",
         dir: "ltr",
       }),
-      placeholderLabels[node.attrs.key as OrderMessagePlaceholder] ??
-        node.attrs.key,
+      this.options.placeholders.find(({ key }) => key === node.attrs.key)
+        ?.label ?? node.attrs.key,
     ];
   },
 
@@ -62,7 +60,7 @@ const Placeholder = Node.create({
   },
 
   addInputRules() {
-    const keys = orderMessagePlaceholders.map(({ key }) => key).join("|");
+    const keys = this.options.placeholders.map(({ key }) => key).join("|");
     return [
       nodeInputRule({
         find: new RegExp(`\\{\\{(${keys})\\}\\}$`),
@@ -74,7 +72,10 @@ const Placeholder = Node.create({
 });
 
 /** One paragraph per line, each `{{key}}` of a known placeholder as a chip. */
-export function toDoc(template: string): JSONContent {
+export function toDoc(
+  template: string,
+  placeholders: Placeholders,
+): JSONContent {
   return {
     type: "doc",
     content: template.split("\n").map((line) => {
@@ -82,7 +83,7 @@ export function toDoc(template: string): JSONContent {
       let last = 0;
       for (const match of line.matchAll(PLACEHOLDER_PATTERN)) {
         const key = match[1]!;
-        if (!isOrderMessagePlaceholder(key)) continue;
+        if (!placeholders.some((known) => known.key === key)) continue;
         if (match.index > last) {
           content.push({ type: "text", text: line.slice(last, match.index) });
         }
@@ -104,19 +105,27 @@ export const templateText = (editor: Editor) =>
 export function createTemplateEditor({
   element,
   value,
+  placeholders,
   label,
   onChange,
 }: {
   element: HTMLElement;
   value: string;
+  placeholders: Placeholders;
   /** the field's name for screen readers, which can't follow a label to a contenteditable */
   label: string;
   onChange: (value: string) => void;
 }) {
   return new Editor({
     element,
-    extensions: [Document, Paragraph, Text, Placeholder, UndoRedo],
-    content: toDoc(value),
+    extensions: [
+      Document,
+      Paragraph,
+      Text,
+      Placeholder.configure({ placeholders }),
+      UndoRedo,
+    ],
+    content: toDoc(value, placeholders),
     editorProps: {
       attributes: {
         class:

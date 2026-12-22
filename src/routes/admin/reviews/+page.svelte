@@ -13,6 +13,7 @@
     reviewStatus,
     reviewStatuses,
     reviewStatusMap,
+    reviewTitle,
     type ReviewRow,
   } from "#lib/admin/reviews.ts";
   import FilterPill from "#lib/components/admin/filter-pill.svelte";
@@ -134,7 +135,14 @@
 {/snippet}
 
 {#snippet productCell(review: ReviewRow)}
-  <bdi class="block max-w-44 truncate 2xl:max-w-56">{review.product.title}</bdi>
+  <bdi class="block max-w-44 truncate 2xl:max-w-56">{reviewTitle(review)}</bdi>
+  {#if review.products.length > 1}
+    <bdi
+      class="block max-w-44 truncate text-xs text-muted-foreground 2xl:max-w-56"
+    >
+      {review.products.map(({ title }) => title).join(", ")}
+    </bdi>
+  {/if}
 {/snippet}
 
 {#snippet orderCell(review: ReviewRow)}

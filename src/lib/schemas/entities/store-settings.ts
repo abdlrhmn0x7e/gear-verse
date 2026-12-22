@@ -1,5 +1,6 @@
 import * as z from "zod";
 import type { OrderMessageTemplates } from "#lib/order-message.ts";
+import type { ReviewMessageTemplates } from "#lib/reviews/review-message.ts";
 
 /** The store's contact details and social links, as the storefront reads them. */
 export type StoreSettings = {
@@ -202,6 +203,16 @@ export const orderMessageTemplatesSchema = z.object({
   onlineBackorderOnly: orderMessageTemplateSchema,
 }) satisfies z.ZodType<OrderMessageTemplates>;
 
+const reviewMessageTemplateSchema = orderMessageTemplateSchema.refine(
+  (text) => text.includes("{{links}}"),
+  "Insert the review links, or the customer has nothing to open",
+);
+
+export const reviewMessageTemplatesSchema = z.object({
+  ar: reviewMessageTemplateSchema,
+  en: reviewMessageTemplateSchema,
+}) satisfies z.ZodType<ReviewMessageTemplates>;
+
 export function splitEmails(value: string) {
   return value.split("\n").filter(Boolean);
 }
@@ -218,6 +229,7 @@ export const updateStoreSettingsInputSchema = z.object({
   lowStockThreshold: lowStockThresholdSchema,
   orderNotificationEmails: orderNotificationEmailsSchema,
   orderMessageTemplates: orderMessageTemplatesSchema,
+  reviewMessageTemplates: reviewMessageTemplatesSchema,
 });
 /** What the settings form holds: text as typed, empty strings for none. */
 export type UpdateStoreSettingsFormValues = z.input<

@@ -62,7 +62,9 @@
       formElement.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
       return;
     }
-    for (const { blob } of photos) formData.append("photos", blob, "photo.jpg");
+    for (const { blob } of photos) {
+      if (blob) formData.append("photos", blob, "photo.jpg");
+    }
     failure = undefined;
     pending = true;
 

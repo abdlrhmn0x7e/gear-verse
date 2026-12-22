@@ -1,15 +1,22 @@
-import { and, desc, eq, inArray, ne, not, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, ne, not, sql } from "drizzle-orm";
 import { db } from "#server/db/index.ts";
 import {
   buyerReviews,
-  media,
   orderItems,
   orders,
   products,
 } from "#server/db/schema/index.ts";
+import { closeOtherLinks, reviewProducts } from "../common/review-products.ts";
 
 type NewLink = typeof buyerReviews.$inferInsert;
 type ReviewStatus = NonNullable<NewLink["status"]>;
+
+const link = {
+  id: buyerReviews.id,
+  status: buyerReviews.status,
+  token: buyerReviews.token,
+  expiresAt: buyerReviews.expiresAt,
+};
 
 export const _reviews = {
   queries: {
@@ -34,17 +41,11 @@ export const _reviews = {
           rejection: buyerReviews.rejection,
           reply: buyerReviews.reply,
           featured: buyerReviews.featured,
+          original: buyerReviews.original,
           createdAt: buyerReviews.createdAt,
-          product: {
-            id: products.id,
-            title: products.title,
-            slug: products.slug,
-            thumbnailUrl: media.url,
-          },
+          products: reviewProducts,
         })
         .from(buyerReviews)
-        .innerJoin(products, eq(products.id, buyerReviews.productId))
-        .leftJoin(media, eq(media.id, products.thumbnailMediaId))
         .orderBy(
           desc(
             sql`coalesce(${buyerReviews.submittedAt}, ${buyerReviews.createdAt})`,
@@ -70,12 +71,7 @@ export const _reviews = {
           deliveredOn: sql<
             string | null
           >`max(coalesce(${orderItems.deliveredOn}, ${orders.deliveredOn}))`,
-          link: {
-            id: buyerReviews.id,
-            status: buyerReviews.status,
-            token: buyerReviews.token,
-            expiresAt: buyerReviews.expiresAt,
-          },
+          link,
         })
         .from(orders)
         .innerJoin(orderItems, eq(orderItems.orderId, orders.id))
@@ -99,22 +95,58 @@ export const _reviews = {
         .groupBy(orders.id, products.id, buyerReviews.id)
         .orderBy(products.id);
     },
+
+    /** The order's one link for everything in it, if it was made. */
+    findJointLink: async (orderId: number) => {
+      return db
+        .select({ ...link, products: reviewProducts })
+        .from(buyerReviews)
+        .where(
+          and(
+            eq(buyerReviews.orderId, orderId),
+            isNotNull(buyerReviews.productIds),
+          ),
+        )
+        .then(([joint]) => joint ?? null);
+    },
   },
 
   mutations: {
     /**
-     * Makes a link, or a whole review, in place of the order item's unused link. Undefined when that item already has
-     * its review.
+     * Makes a link, or a whole review, in place of the unused link of the same order item, or of the same whole order.
+     * Undefined when that already has its review.
      */
-    create: async (link: NewLink) => {
+    create: async (review: NewLink) => {
       return db
         .insert(buyerReviews)
-        .values(link)
+        .values(review)
         .onConflictDoUpdate({
-          target: [buyerReviews.orderId, buyerReviews.productId],
-          set: link,
+          ...(review.productIds
+            ? {
+                target: buyerReviews.orderId,
+                targetWhere: isNotNull(buyerReviews.productIds),
+              }
+            : { target: [buyerReviews.orderId, buyerReviews.productId] }),
+          set: review,
           setWhere: eq(buyerReviews.status, "INVITED"),
         })
+        .returning({ id: buyerReviews.id })
+        .then(([saved]) => saved);
+    },
+
+    closeOtherLinks: (id: number) => closeOtherLinks(db, id),
+
+    /** Changes what a review says. The first time, what the customer sent is kept beside it. */
+    edit: async (id: number, changes: Partial<NewLink>) => {
+      const { rating, comment, name, governorate, photos, submittedAt } =
+        buyerReviews;
+      return db
+        .update(buyerReviews)
+        .set({
+          ...changes,
+          original: sql`coalesce(${buyerReviews.original}, jsonb_build_object('rating', ${rating}, 'comment', ${comment}, 'name', ${name}, 'governorate', ${governorate}, 'photos', ${photos}, 'submittedAt', ${submittedAt}))`,
+        })
+        .where(and(eq(buyerReviews.id, id), ne(buyerReviews.status, "INVITED")))
         .returning({ id: buyerReviews.id })
         .then(([saved]) => saved);
     },

@@ -9,6 +9,7 @@ import {
   defaultOrderMessageTemplates,
   withDefaultTemplates,
 } from "#lib/order-message.ts";
+import { defaultReviewMessageTemplates } from "#lib/reviews/review-message.ts";
 import { data } from "#server/data-access/index.ts";
 import { isUndefinedTable } from "#server/data-access/common/errors.ts";
 import { invalidateCache } from "#server/actions/cache.ts";
@@ -31,6 +32,7 @@ export const _settings = {
             ...defaultStoreSettings,
             orderNotificationEmails: [] as string[],
             orderMessageTemplates: defaultOrderMessageTemplates,
+            reviewMessageTemplates: defaultReviewMessageTemplates,
             ready: false,
           };
         }
@@ -48,6 +50,8 @@ export const _settings = {
           orderNotificationEmails: [] as string[],
         }),
         orderMessageTemplates: withDefaultTemplates(row?.orderMessageTemplates),
+        reviewMessageTemplates:
+          row?.reviewMessageTemplates ?? defaultReviewMessageTemplates,
         ready: true,
       };
     },
@@ -80,6 +84,8 @@ export const _settings = {
       return {
         ...row,
         orderMessageTemplates: withDefaultTemplates(row.orderMessageTemplates),
+        reviewMessageTemplates:
+          row.reviewMessageTemplates ?? defaultReviewMessageTemplates,
         ready: true,
       };
     },

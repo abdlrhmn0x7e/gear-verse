@@ -37,37 +37,63 @@ const datesError = {
   path: ["deliveredOn"],
 };
 
+/** What a new link or review is about. */
+const subjectShape = {
+  /** null for everything the order's customer has received, in one review */
+  productId: z.number().int().positive().nullable(),
+  /** null for an order taken over chat that isn't in the system */
+  orderId: z.number().int().positive().nullable(),
+};
+const hasSubject = (subject: {
+  productId: number | null;
+  orderId: number | null;
+}) => subject.productId !== null || subject.orderId !== null;
+const subjectError = { error: "Choose a product", path: ["productId"] };
+
 export const createReviewLinkInputSchema = z
-  .object({
-    productId: z.number().int().positive(),
-    /** null for an order taken over chat that isn't in the system */
-    orderId: z.number().int().positive().nullable(),
-    ...reviewDetailsShape,
-  })
+  .object({ ...subjectShape, ...reviewDetailsShape })
+  .refine(hasSubject, subjectError)
   .refine(datesInOrder, datesError);
 export type CreateReviewLinkInput = z.infer<typeof createReviewLinkInputSchema>;
+
+/** Everything a review says, as an admin types it in. */
+const typedShape = {
+  ...reviewDetailsShape,
+  rating: ratingSchema,
+  ...writtenShape,
+  /** already uploaded through `/admin/media/upload` */
+  photos: z.array(z.url()).max(REVIEW_LIMITS.photos),
+  sentOn: z.iso.date("Enter a date"),
+};
 
 /** A review the customer sent some other way, such as on WhatsApp, typed in by an admin. */
 export const addReviewInputSchema = z
   .object({
-    /** the unused link it answers, whose product and order it keeps; null when there's none */
+    /** the unused link it answers, whose products and order it keeps; null when there's none */
     linkId: z.number().int().positive().nullable(),
-    productId: z.number().int().positive(),
-    /** null for an order taken over chat that isn't in the system */
-    orderId: z.number().int().positive().nullable(),
-    ...reviewDetailsShape,
-    rating: ratingSchema,
-    ...writtenShape,
-    /** already uploaded through `/admin/media/upload` */
-    photos: z.array(z.url()).max(REVIEW_LIMITS.photos),
-    sentOn: z.iso.date("Enter a date"),
+    ...subjectShape,
+    ...typedShape,
     consent: z.literal(true),
   })
+  .refine(
+    (review) => review.linkId !== null || hasSubject(review),
+    subjectError,
+  )
   .refine(datesInOrder, datesError);
 export type AddReviewInput = Omit<
   z.infer<typeof addReviewInputSchema>,
   "consent"
 >;
+
+export const editReviewInputSchema = z
+  .object({
+    id: z.number().int().positive(),
+    ...typedShape,
+    /** left out while the day is the same, so the review keeps its time and its place in the list */
+    sentOn: typedShape.sentOn.optional(),
+  })
+  .refine(datesInOrder, datesError);
+export type EditReviewInput = z.infer<typeof editReviewInputSchema>;
 
 export const editReviewDetailsInputSchema = z
   .object({ id: z.number().int().positive(), ...reviewDetailsShape })
@@ -79,11 +105,11 @@ export type EditReviewDetailsInput = z.infer<
 const reviewId = { id: z.number().int().positive() };
 export const moderateReviewInputSchema = z.discriminatedUnion("action", [
   z.object({ ...reviewId, action: z.literal("approve") }),
-  // a low rating is never a reason, so these two are all there is
   z.object({
     ...reviewId,
     action: z.literal("reject"),
-    reason: z.enum(["SPAM", "ABUSE"]),
+    /** null for any other reason */
+    reason: z.enum(["SPAM", "ABUSE"]).nullable(),
   }),
   z.object({
     ...reviewId,

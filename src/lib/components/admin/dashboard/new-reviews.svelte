@@ -44,7 +44,7 @@
               {review.comment}
             </span>
             <span class="block truncate text-xs text-muted-foreground">
-              {review.productTitle}
+              {review.products.map(({ title }) => title).join(", ")}
             </span>
           </a>
         </li>

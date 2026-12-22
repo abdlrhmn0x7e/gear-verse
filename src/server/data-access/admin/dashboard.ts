@@ -16,6 +16,7 @@ import {
   users,
 } from "#server/db/schema/index.ts";
 import { orderedOptionValues } from "../common/cte";
+import { reviewProducts } from "../common/review-products.ts";
 
 type Period = { start: Date; end: Date };
 type ComparedPeriod = Period & { previousStart: Date; previousEnd: Date };
@@ -365,11 +366,10 @@ export const _dashboard = {
           status: buyerReviews.status,
           rating: buyerReviews.rating,
           comment: buyerReviews.comment,
-          productTitle: products.title,
+          products: reviewProducts,
           authorName: buyerReviews.name,
         })
         .from(buyerReviews)
-        .innerJoin(products, eq(buyerReviews.productId, products.id))
         .where(
           and(
             gte(buyerReviews.submittedAt, start),

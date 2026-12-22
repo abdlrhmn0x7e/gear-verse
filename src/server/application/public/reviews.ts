@@ -31,7 +31,7 @@ export const _reviews = {
     findLink: async (token: string) => {
       const link = await queries.findLink(token);
       if (!link) throw new AppError("Review link not found", "NOT_FOUND");
-      return { product: link.product, state: reviewLinkState(link) };
+      return { products: link.products, state: reviewLinkState(link) };
     },
   },
 

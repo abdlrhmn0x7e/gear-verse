@@ -1,6 +1,6 @@
 <script lang="ts" module>
-  /** A picked photo, already shrunk, with a URL to preview it. */
-  export type ReviewPhoto = { blob: Blob; url: string };
+  /** A picked photo, already shrunk, with a URL to preview it. One that is already saved has only its URL. */
+  export type ReviewPhoto = { blob?: Blob; url: string };
 </script>
 
 <script lang="ts">

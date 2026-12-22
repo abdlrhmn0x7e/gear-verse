@@ -22,6 +22,7 @@ const columns = {
   lowStockThreshold: storeSettings.lowStockThreshold,
   orderNotificationEmails: storeSettings.orderNotificationEmails,
   orderMessageTemplates: storeSettings.orderMessageTemplates,
+  reviewMessageTemplates: storeSettings.reviewMessageTemplates,
   updatedAt: storeSettings.updatedAt,
 };
 

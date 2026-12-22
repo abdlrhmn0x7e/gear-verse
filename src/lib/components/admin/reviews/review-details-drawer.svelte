@@ -10,7 +10,7 @@
 
   /**
    * What a review says about its order. With a `reviewId` it edits that review. Without one it creates a link: for an
-   * order's item when `item` is given, or for a chat order, where it asks for the product.
+   * order's item, or the whole order, when `item` is given, or for a chat order, where it asks for the product.
    */
   let {
     open = $bindable(false),
@@ -21,7 +21,8 @@
   }: {
     open?: boolean;
     reviewId?: number;
-    item?: { orderId: number; productId: number; title: string };
+    /** a null `productId` is the whole order */
+    item?: { orderId: number; productId: number | null; title: string };
     initial?: ReviewDetails;
     onSaved?: (id: number) => void;
   } = $props();
@@ -34,7 +35,7 @@
       reviewId === undefined
         ? trpc.admin.reviews.mutations.createLink.mutate({
             ...input.details,
-            productId: item?.productId ?? input.productId,
+            productId: item ? item.productId : input.productId,
             orderId: item?.orderId ?? null,
           })
         : trpc.admin.reviews.mutations.editDetails.mutate({

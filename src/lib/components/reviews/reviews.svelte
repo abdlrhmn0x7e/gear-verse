@@ -54,11 +54,7 @@
       {:else}
         {#each otherReviews as review (review.id)}
           <li>
-            <ReviewCard
-              {review}
-              product={review.product}
-              class="h-full bg-card"
-            />
+            <ReviewCard {review} showProduct class="h-full bg-card" />
           </li>
         {/each}
       {/each}

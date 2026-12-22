@@ -1,6 +1,5 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
-	"orders_reviewRequest": "Thanks for ordering from Gear Verse! How did you get on with your gear? We’d love your honest feedback, good or bad. It takes a minute, no account needed. Each link works once.",
 	"orders_title": "Your orders",
 	"orders_description": "Follow each order from our confirmation message to your door.",
 	"orders_questions": "Questions? WhatsApp us at {#number/}.",

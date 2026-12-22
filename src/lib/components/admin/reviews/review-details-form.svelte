@@ -3,6 +3,7 @@
   import ProductsCombobox, {
     type ProductComboboxValue,
   } from "#lib/components/admin/orders/products-combobox.svelte";
+  import { toDay } from "#lib/admin/reviews.ts";
   import FormItem from "#lib/components/forms/form-item.svelte";
   import { Input } from "#lib/components/ui/input/index.ts";
   import { Label } from "#lib/components/ui/label/index.ts";
@@ -50,8 +51,7 @@
     { value: "IN_STOCK", label: "In stock" },
     { value: "BACKORDER", label: "Backorder" },
   ];
-  // the admin's own day, as "2026-12-22"
-  const today = new Date().toLocaleDateString("en-CA");
+  const today = toDay(new Date());
 </script>
 
 <form

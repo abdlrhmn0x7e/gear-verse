@@ -4,28 +4,25 @@
   import { onMount } from "svelte";
   import { Button } from "#lib/components/ui/button/index.ts";
   import { Skeleton } from "#lib/components/ui/skeleton/index.ts";
-  import {
-    orderMessagePlaceholders,
-    orderMessageSampleValues,
-    type OrderMessageVariant,
-    renderOrderMessage,
-  } from "#lib/order-message.ts";
   import { cn } from "#lib/utils/cn.ts";
+  import type { Placeholders } from "./template-editor.ts";
 
   /**
    * A WhatsApp message with `{{placeholder}}` tokens, edited as text with the
-   * tokens as chips, and a preview filled with sample values below it. Tiptap
+   * tokens as chips, and a `preview` filled with sample values below it. Tiptap
    * loads after the page, so the settings page's first load stays light.
    */
   let {
     value,
-    variant,
+    placeholders,
+    preview,
     onChange,
     label,
     invalid = false,
   }: {
     value: string;
-    variant: OrderMessageVariant;
+    placeholders: Placeholders;
+    preview: string;
     onChange: (value: string) => void;
     label: string;
     invalid?: boolean;
@@ -43,6 +40,7 @@
       editor = module.createTemplateEditor({
         element,
         value,
+        placeholders,
         label,
         onChange: (text) => onChange(text),
       });
@@ -57,7 +55,9 @@
   $effect(() => {
     const text = value;
     if (editor && helpers && helpers.templateText(editor) !== text) {
-      editor.commands.setContent(helpers.toDoc(text), { emitUpdate: false });
+      editor.commands.setContent(helpers.toDoc(text, placeholders), {
+        emitUpdate: false,
+      });
     }
   });
 </script>
@@ -78,7 +78,7 @@
 
   <div class="flex flex-wrap items-center gap-1.5">
     <span class="me-1 text-xs text-muted-foreground">Insert</span>
-    {#each orderMessagePlaceholders as { key, label: placeholderLabel } (key)}
+    {#each placeholders as { key, label: placeholderLabel } (key)}
       <Button
         type="button"
         variant="outline"
@@ -105,7 +105,7 @@
       dir="auto"
       class="rounded-lg bg-muted/60 px-3 py-2.5 text-sm/6 whitespace-pre-wrap"
     >
-      {renderOrderMessage(value, orderMessageSampleValues(variant))}
+      {preview}
     </p>
   </div>
 </div>

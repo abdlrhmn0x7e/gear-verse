@@ -46,12 +46,7 @@
     >
       {#each reviews as review (review.id)}
         <li>
-          <ReviewCard
-            {review}
-            product={review.product}
-            clamp
-            class="h-full bg-card"
-          />
+          <ReviewCard {review} showProduct clamp class="h-full bg-card" />
         </li>
       {/each}
     </ul>
