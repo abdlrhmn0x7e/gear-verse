@@ -24,6 +24,7 @@ export const _reviews = {
   queries: {
     findAll: (productId: number) => queries.findAll(productId),
     findFeatured: (limit: number) => queries.findFeatured(limit),
+    summarize: () => queries.summarize(),
     getPage: (input: { page: number; pageSize: number }) =>
       queries.getPage(input),
 

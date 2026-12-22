@@ -33,7 +33,7 @@
 {/if}
 <WhyUs pick={data.pick} covers={data.covers} />
 {#if data.reviews.length > 0}
-  <Testimonials reviews={data.reviews} />
+  <Testimonials reviews={data.reviews} summary={data.reviewSummary} />
 {/if}
 <Faq whatsappNumber={data.whatsappNumber} discordUrl={data.discordUrl} />
 {#if data.whatsappNumber}

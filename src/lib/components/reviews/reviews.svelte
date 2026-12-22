@@ -3,6 +3,7 @@
   import { Button } from "#lib/components/ui/button/index.ts";
   import { localizeHref } from "#lib/i18n/navigation.ts";
   import { m } from "#lib/paraglide/messages.js";
+  import { summarizeRatings } from "#lib/reviews/review.ts";
   import type {
     FeaturedReview,
     ProductReview,
@@ -32,7 +33,7 @@
     </h2>
     {#if reviews.length > 0}
       <div class="flex items-center gap-3">
-        <ReviewSummary {reviews} />
+        <ReviewSummary {...summarizeRatings(reviews)} />
       </div>
     {:else}
       <p class="text-pretty text-muted-foreground">

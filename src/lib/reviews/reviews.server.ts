@@ -21,6 +21,14 @@ export async function getFeaturedReviews(limit: number) {
   return reviews.map(localized);
 }
 
+/** The store's average rating and how many approved reviews it comes from. */
+export async function getReviewSummary() {
+  const { average, count } = await cached("review-summary", TAGS, () =>
+    app.public.reviews.queries.summarize(),
+  );
+  return { average: average ?? 0, count };
+}
+
 /**
  * The product's reviews, or when it has none, up to three featured ones from across the store, labelled as such, so
  * the section still reassures.

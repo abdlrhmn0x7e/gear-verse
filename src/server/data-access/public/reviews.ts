@@ -51,6 +51,18 @@ export const _reviews = {
         .limit(limit);
     },
 
+    /** Over every approved review in the store; the average is null while there are none. */
+    summarize: async () => {
+      return db
+        .select({
+          average: sql<number | null>`avg(${buyerReviews.rating})::float`,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(buyerReviews)
+        .where(approved)
+        .then(([summary]) => summary!);
+    },
+
     getPage: async ({ page, pageSize }: { page: number; pageSize: number }) => {
       const [reviews, count] = await Promise.all([
         db

@@ -198,10 +198,10 @@
         value={reviews.data.filter(({ status }) => status === "PENDING").length}
         label="to approve"
       />
-      <!-- the home page shows up to 6, and hides the section under 3 -->
+      <!-- the home page shows the newest 6, and hides the section without any -->
       <ListStat
         value={reviews.data.filter(({ featured }) => featured).length}
-        label="featured (home page needs 3)"
+        label="featured (home page shows 6)"
       />
       <ListStat><DataGridPagination {table} /></ListStat>
     {/snippet}

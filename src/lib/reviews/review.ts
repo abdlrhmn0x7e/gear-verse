@@ -21,3 +21,10 @@ export function reviewLinkState(
   if (link.status !== "INVITED") return "used";
   return link.expiresAt > now ? "open" : "expired";
 }
+
+/** What `review-summary.svelte` shows for these reviews. There must be at least one. */
+export const summarizeRatings = (reviews: { rating: number }[]) => ({
+  average:
+    reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length,
+  count: reviews.length,
+});

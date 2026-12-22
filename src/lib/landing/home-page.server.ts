@@ -1,6 +1,9 @@
 import type { Locale } from "#lib/i18n/routing.ts";
 import { getDiscountPercentage } from "#lib/products/stock.ts";
-import { getFeaturedReviews } from "#lib/reviews/reviews.server.ts";
+import {
+  getFeaturedReviews,
+  getReviewSummary,
+} from "#lib/reviews/reviews.server.ts";
 import { app } from "#server/application/index.ts";
 import { cached } from "#server/cache.ts";
 
@@ -96,12 +99,12 @@ function getCatalog(locale: Locale) {
 
 /** The home page's data: the same for every visitor, so the page can be cached at the edge. */
 export async function getHomePage(locale: Locale) {
-  const [catalog, reviews] = await Promise.all([
+  const [catalog, reviews, reviewSummary] = await Promise.all([
     getCatalog(locale),
     getFeaturedReviews(6),
+    getReviewSummary(),
   ]);
-  // one or two reviews make a store look empty, so the section waits for three
-  return { ...catalog, reviews: reviews.length < 3 ? [] : reviews };
+  return { ...catalog, reviews, reviewSummary };
 }
 
 export type HomePage = Awaited<ReturnType<typeof getHomePage>>;

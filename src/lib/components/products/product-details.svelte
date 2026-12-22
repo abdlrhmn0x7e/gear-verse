@@ -69,6 +69,7 @@
     setProductSelection,
     type SelectableVariant,
   } from "#lib/products/selection.svelte.ts";
+  import { summarizeRatings } from "#lib/reviews/review.ts";
   import { BACKORDER_LEAD_DAYS } from "#lib/utils/cart-stock.ts";
   import { cn } from "#lib/utils/cn.ts";
   import { formatWhatsAppNumber, whatsAppLink } from "#lib/whatsapp.ts";
@@ -210,7 +211,7 @@
             href="#reviews-heading"
             class="flex w-fit items-center gap-2 rounded-sm py-1 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            <ReviewSummary reviews={ratings} />
+            <ReviewSummary {...summarizeRatings(ratings)} />
           </a>
         {/if}
         <!-- Google wants a used or refurbished item's condition on the page too -->

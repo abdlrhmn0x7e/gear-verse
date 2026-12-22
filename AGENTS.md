@@ -424,7 +424,7 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
 | `products/quantity-stepper.svelte`           | `quantity`, `itemLabel`, `onDecrement`, `onIncrement`, `canIncrement`, `pending`              |
 | `reviews/reviews.svelte`                     | `reviews` (the product's own, newest first), `otherReviews` (featured ones, shown while it has none) |
 | `reviews/review-card.svelte`                 | `review`, `product` (names and links the product), `clamp`, `class`                          |
-| `reviews/review-summary.svelte`              | `reviews` (at least one): the average, its stars and the count                                |
+| `reviews/review-summary.svelte`              | `average`, `count` (at least one), from `summarizeRatings(reviews)` in `#lib/reviews/review.ts` |
 | `reviews/star-rating.svelte`                 | `rating`, `size`                                                                              |
 | `reviews/review-form.svelte`                 | `onSent`; posts to the action of the page it is on                                            |
 | `trust/trust-promises-panel.svelte`          | `backorder` (delivery shows the sourcing time, as the product page does for a backorder item), `class` |
@@ -483,7 +483,8 @@ review in. There is no account in it and nothing is sent automatically.
   review: Google forbids picking happy customers. It appears once its link is saved in Store settings. Right after
   sending, `share-on-google.svelte` copies what they wrote and opens Google on the same press. Never tell them which
   stars to pick there.
-- The home page shows up to 6 featured reviews and hides the section under 3 (`landing/testimonials.svelte`).
+- The home page shows the newest 6 featured reviews, from the first one on (`landing/testimonials.svelte`). The average
+  above them covers every approved review, so featuring only the best ones can't raise it.
 
 ## Storefront chrome
 
