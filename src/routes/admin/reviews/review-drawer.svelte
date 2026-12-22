@@ -1,5 +1,6 @@
 <script lang="ts">
   import CheckIcon from "~icons/lucide/check";
+  import MessageSquarePlusIcon from "~icons/lucide/message-square-plus";
   import PencilIcon from "~icons/lucide/pencil";
   import ReplyIcon from "~icons/lucide/reply";
   import StarIcon from "~icons/lucide/star";
@@ -16,6 +17,7 @@
     type ReviewRow,
   } from "#lib/admin/reviews.ts";
   import ConfirmDialog from "#lib/components/admin/confirm-dialog.svelte";
+  import AddReviewDrawer from "#lib/components/admin/reviews/add-review-drawer.svelte";
   import ReviewDetailsDrawer from "#lib/components/admin/reviews/review-details-drawer.svelte";
   import ReviewLinks from "#lib/components/admin/reviews/review-links.svelte";
   import Heading from "#lib/components/heading.svelte";
@@ -48,6 +50,7 @@
     shown = review;
   });
 
+  let adding = $state(false);
   let editing = $state(false);
   let rejecting = $state(false);
   let reason = $state("SPAM");
@@ -151,7 +154,7 @@
                 · {formatGovernorate(current.governorate)}
               {/if}
               {#if current.submittedAt}
-                · {format(current.submittedAt, "dd MMM yyyy, HH:mm")}
+                · {format(current.submittedAt, "dd MMM yyyy")}
               {/if}
             </p>
           </section>
@@ -210,7 +213,18 @@
         </section>
       </Drawer.Body>
 
-      {#if status !== "INVITED" && status !== "EXPIRED"}
+      {#if status === "INVITED" || status === "EXPIRED"}
+        <Drawer.Footer>
+          <p class="text-sm text-pretty text-muted-foreground">
+            Did they send you the review in the chat? Add it here and the link
+            closes.
+          </p>
+          <Button variant="outline" onclick={() => (adding = true)}>
+            <MessageSquarePlusIcon data-icon="inline-start" />
+            Add their review
+          </Button>
+        </Drawer.Footer>
+      {:else}
         <Drawer.Footer class="flex-row flex-wrap justify-end gap-2">
           {#if status !== "REJECTED"}
             <Button
@@ -254,6 +268,16 @@
         </Drawer.Footer>
       {/if}
 
+      <AddReviewDrawer
+        bind:open={adding}
+        linkId={current.id}
+        item={{
+          orderId: current.orderId,
+          productId: current.product.id,
+          title: current.product.title,
+        }}
+        initial={current}
+      />
       <ReviewDetailsDrawer
         bind:open={editing}
         reviewId={current.id}

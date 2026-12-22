@@ -1,6 +1,8 @@
 import { AppError } from "#lib/errors/app-error.ts";
 import { REVIEW_LINK_DAYS } from "#lib/reviews/review.ts";
+import { s3IsPublicUrl } from "#lib/s3.ts";
 import type {
+  AddReviewInput,
   CreateReviewLinkInput,
   EditReviewDetailsInput,
   ModerateReviewInput,
@@ -17,6 +19,30 @@ function newToken() {
 
 const { queries, mutations } = data.admin.reviews;
 
+/** Makes a link, or a review that needs none, for a chat order or for something the order's customer has received. */
+async function create(
+  review: Omit<Parameters<typeof mutations.create>[0], "token" | "expiresAt">,
+) {
+  if (review.orderId) {
+    const items = await queries.findOrderItems(review.orderId);
+    if (!items.some((item) => item.productId === review.productId)) {
+      throw new AppError(
+        "The customer hasn't received that product on this order",
+        "BAD_REQUEST",
+      );
+    }
+  }
+  const saved = await mutations.create({
+    ...review,
+    token: newToken(),
+    expiresAt: new Date(Date.now() + REVIEW_LINK_DAYS * 86_400_000),
+  });
+  if (!saved) {
+    throw new AppError("This item already has its review", "CONFLICT");
+  }
+  return saved;
+}
+
 export const _reviews = {
   queries: {
     findAll: () => queries.findAll(),
@@ -24,25 +50,35 @@ export const _reviews = {
   },
 
   mutations: {
-    createLink: async (input: CreateReviewLinkInput) => {
-      if (input.orderId !== null) {
-        const items = await queries.findOrderItems(input.orderId);
-        if (!items.some((item) => item.productId === input.productId)) {
-          throw new AppError(
-            "The customer hasn't received that product on this order",
-            "BAD_REQUEST",
-          );
-        }
+    createLink: (input: CreateReviewLinkInput) => create(input),
+
+    /** Shows at once: the admin typing it in has read it. It spends the link it answers, so nobody reviews twice. */
+    add: async ({
+      linkId,
+      productId,
+      orderId,
+      sentOn,
+      ...review
+    }: AddReviewInput) => {
+      if (!review.photos.every(s3IsPublicUrl)) {
+        throw new AppError("Photos must be uploaded files", "BAD_REQUEST");
       }
-      const link = await mutations.saveLink({
-        ...input,
-        token: newToken(),
-        expiresAt: new Date(Date.now() + REVIEW_LINK_DAYS * 86_400_000),
-      });
-      if (!link) {
-        throw new AppError("This item already has its review", "CONFLICT");
+      // midday in Egypt, so the store prints the day that was picked, but never later than now
+      const sentAt = Date.parse(`${sentOn}T10:00:00Z`);
+      const written = {
+        ...review,
+        status: "APPROVED" as const,
+        submittedAt: new Date(Math.min(sentAt, Date.now())),
+      };
+      const saved =
+        linkId === null
+          ? await create({ ...written, productId, orderId })
+          : await mutations.update(linkId, written, ["INVITED"]);
+      if (!saved) {
+        throw new AppError("This link already has its review", "CONFLICT");
       }
-      return link;
+      await invalidateCache("reviews");
+      return saved;
     },
 
     editDetails: async ({ id, ...details }: EditReviewDetailsInput) => {

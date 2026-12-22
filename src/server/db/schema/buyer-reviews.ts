@@ -33,7 +33,8 @@ export const reviewRejectionEnum = pgEnum("review_rejection", [
 
 /**
  * One row per review link. An admin creates it as INVITED, and the buyer who opens the link fills in the rest, once.
- * Nobody can review without a row here, so every review comes from a buyer.
+ * A review the buyer sent another way is typed in by an admin, as APPROVED. Nobody else can add a row, so every review
+ * comes from a buyer.
  */
 export const buyerReviews = pgTable(
   "buyer_reviews",
@@ -67,7 +68,7 @@ export const buyerReviews = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
-    // the form can't be sent without ticking the consent box, so this is also when they agreed to be shown
+    // neither form can be sent without ticking the consent box. A review an admin typed in has the day it was sent
     submittedAt: timestamp("submitted_at"),
 
     rejection: reviewRejectionEnum("rejection"),

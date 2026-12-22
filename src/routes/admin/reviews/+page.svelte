@@ -1,6 +1,7 @@
 <script lang="ts">
   import LinkIcon from "~icons/lucide/link";
   import MessageSquareIcon from "~icons/lucide/message-square";
+  import MessageSquarePlusIcon from "~icons/lucide/message-square-plus";
   import { createQuery } from "@tanstack/svelte-query";
   import { createTable, renderSnippet } from "@tanstack/svelte-table";
   import { format } from "date-fns";
@@ -18,6 +19,7 @@
   import ListGrid from "#lib/components/admin/list-grid.svelte";
   import ListStat from "#lib/components/admin/list-stat.svelte";
   import PageLayout from "#lib/components/admin/page-layout.svelte";
+  import AddReviewDrawer from "#lib/components/admin/reviews/add-review-drawer.svelte";
   import ReviewDetailsDrawer from "#lib/components/admin/reviews/review-details-drawer.svelte";
   import {
     dataGridFeatures,
@@ -47,6 +49,8 @@
     ),
   );
   let creating = $state(false);
+  let adding = $state(false);
+  const show = (id: number) => params.set({ reviewId: id, status: null });
 
   const columns: DataGridColumn<ReviewRow>[] = [
     {
@@ -150,9 +154,13 @@
 
 <PageLayout title="Reviews" contentWidth="table">
   {#snippet actions()}
+    <Button variant="outline" onclick={() => (adding = true)}>
+      <MessageSquarePlusIcon data-icon="inline-start" />
+      Add review
+    </Button>
     <Button onclick={() => (creating = true)}>
       <LinkIcon data-icon="inline-start" />
-      New review link
+      New link
     </Button>
   {/snippet}
   {#snippet toolbar()}
@@ -181,7 +189,7 @@
       : {
           title: "No reviews yet",
           description:
-            "Create a link from a delivered order, or here for a chat order, and send it to the customer.",
+            "Create a link from a delivered order, or here for a chat order, and send it to the customer. You can also add a review they already sent you.",
           icon: MessageSquareIcon,
         }}
   >
@@ -199,10 +207,8 @@
     {/snippet}
   </ListGrid>
 
-  <ReviewDetailsDrawer
-    bind:open={creating}
-    onSaved={(id) => params.set({ reviewId: id, status: null })}
-  />
+  <ReviewDetailsDrawer bind:open={creating} onSaved={show} />
+  <AddReviewDrawer bind:open={adding} onSaved={show} />
   <ReviewDrawer
     review={reviews.data.find(({ id }) => id === params.reviewId)}
     onClose={() => params.set({ reviewId: null })}

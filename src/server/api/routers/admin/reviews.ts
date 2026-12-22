@@ -1,5 +1,6 @@
 import z from "zod";
 import {
+  addReviewInputSchema,
   createReviewLinkInputSchema,
   editReviewDetailsInputSchema,
   moderateReviewInputSchema,
@@ -39,6 +40,18 @@ export const reviewsRouter = createTRPCRouter({
       .mutation(async ({ ctx, input }) => {
         const { data, error } = await tryCatch(
           ctx.app.admin.reviews.mutations.createLink(input),
+        );
+        if (error) {
+          throw errorMap(error);
+        }
+        return data;
+      }),
+
+    add: adminProcedure
+      .input(addReviewInputSchema)
+      .mutation(async ({ ctx, input }) => {
+        const { data, error } = await tryCatch(
+          ctx.app.admin.reviews.mutations.add(input),
         );
         if (error) {
           throw errorMap(error);

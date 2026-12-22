@@ -18,6 +18,7 @@
     submitLabel,
     submitIcon: SubmitIcon,
     submitting = false,
+    error,
     trigger,
     children,
   }: {
@@ -29,6 +30,8 @@
     submitLabel: string;
     submitIcon?: Component;
     submitting?: boolean;
+    /** Why the last submit failed, shown above the button. A toast would cover the button. */
+    error?: string;
     /** A `Drawer.Trigger` that opens it; leave out for a drawer opened by state. */
     trigger?: Snippet;
     children: Snippet;
@@ -51,6 +54,9 @@
     </Drawer.Header>
     <Drawer.Body>{@render children()}</Drawer.Body>
     <Drawer.Footer>
+      {#if error}
+        <p role="alert" class="text-sm text-destructive">{error}</p>
+      {/if}
       <Button type="submit" form={formId} disabled={submitting}>
         {#if submitting}
           <Spinner data-icon="inline-start" />

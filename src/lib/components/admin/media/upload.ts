@@ -50,7 +50,7 @@ export function rejectionMessage(rejections: FileRejection[]) {
 type StoredFile = { name: string; mimeType: string; url: string };
 
 /** Sends one file to the upload route, reporting bytes sent; fetch can't report upload progress. */
-function put(file: File, onProgress: (loaded: number) => void) {
+export function uploadFile(file: File, onProgress?: (loaded: number) => void) {
   return new Promise<StoredFile>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open(
@@ -59,7 +59,7 @@ function put(file: File, onProgress: (loaded: number) => void) {
     );
     xhr.responseType = "json";
     xhr.setRequestHeader("Content-Type", file.type);
-    xhr.upload.onprogress = (event) => onProgress(event.loaded);
+    xhr.upload.onprogress = (event) => onProgress?.(event.loaded);
     xhr.onload = () =>
       xhr.status >= 200 && xhr.status < 300
         ? resolve(xhr.response)
@@ -81,7 +81,7 @@ export async function uploadFiles(
   const loaded = new Map<File, number>();
   const uploads = await Promise.allSettled(
     files.map((file) =>
-      put(file, (bytes) => {
+      uploadFile(file, (bytes) => {
         loaded.set(file, bytes);
         onProgress?.([...loaded.values()].reduce((a, b) => a + b, 0) / total);
       }),

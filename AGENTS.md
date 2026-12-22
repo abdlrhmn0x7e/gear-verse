@@ -456,8 +456,8 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
 
 ## Buyer reviews
 
-Only a buyer can review, through a single-use link an admin sends them. There is no account in it and nothing is sent
-automatically.
+Only a buyer can review, through a single-use link an admin sends them, or in a chat, from which an admin types the
+review in. There is no account in it and nothing is sent automatically.
 
 - One `buyer_reviews` row is both the link and the review: created as `INVITED` with a random token and 90 days to run,
   filled in by the buyer (`PENDING`), then `APPROVED` or `REJECTED`. Checks on the table keep a row past `INVITED`
@@ -465,6 +465,11 @@ automatically.
 - `(protected)/review/[token]` is the form. Opening it never spends the link, because WhatsApp fetches every link it
   previews. The action spends it in one transaction with the row locked: a second send finds it used, and a failed
   photo upload leaves it open. The token is a secret, so keep it and the order out of every public query.
+- "Add review" (`add-review-drawer.svelte`) is for a review sent in a chat. It opens from `/admin/reviews`, from an
+  order's product and from an unused link, which it spends so nobody reviews twice. The review is `APPROVED` at once,
+  dated the day it was sent. The words and the stars are the customer's own: never write or guess either.
+- Both forms use `star-input`, `governorate-select` and `photo-picker` from `components/reviews`. The admin's photos go
+  through `/admin/media/upload`.
 - Photos are shrunk in the browser (`#lib/reviews/shrink-photo.ts`), which also drops the location in them, and checked
   by their bytes on the server. Limits are in `#lib/reviews/review.ts`.
 - `#lib/reviews/reviews.server.ts` has the cached public reads, all under the `reviews` tag and approved only. The admin

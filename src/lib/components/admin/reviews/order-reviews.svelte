@@ -1,11 +1,13 @@
 <script lang="ts">
   import LinkIcon from "~icons/lucide/link";
+  import MessageSquarePlusIcon from "~icons/lucide/message-square-plus";
   import { createQuery } from "@tanstack/svelte-query";
   import { reviewStatus, reviewStatusMap } from "#lib/admin/reviews.ts";
   import Heading from "#lib/components/heading.svelte";
   import { Badge } from "#lib/components/ui/badge/index.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
   import { trpc, type RouterOutput } from "#lib/trpc.ts";
+  import AddReviewDrawer from "./add-review-drawer.svelte";
   import ReviewDetailsDrawer from "./review-details-drawer.svelte";
   import ReviewLinks from "./review-links.svelte";
 
@@ -34,6 +36,7 @@
   // set while the drawer closes too, so it doesn't blank out
   let selected = $state<Item | null>(null);
   let creating = $state(false);
+  let adding = $state(false);
 </script>
 
 {#if rows.length > 0}
@@ -58,18 +61,30 @@
               {reviewStatusMap[row.status].label}
             </Badge>
           {:else}
-            <Button
-              variant="outline"
-              size="sm"
-              class="shrink-0"
-              onclick={() => {
-                selected = row;
-                creating = true;
-              }}
-            >
-              <LinkIcon data-icon="inline-start" />
-              {row.link ? "Replace expired link" : "Create link"}
-            </Button>
+            <div class="flex shrink-0 flex-wrap justify-end gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onclick={() => {
+                  selected = row;
+                  adding = true;
+                }}
+              >
+                <MessageSquarePlusIcon data-icon="inline-start" />
+                Add review
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onclick={() => {
+                  selected = row;
+                  creating = true;
+                }}
+              >
+                <LinkIcon data-icon="inline-start" />
+                {row.link ? "Replace expired link" : "Create link"}
+              </Button>
+            </div>
           {/if}
         </li>
       {/each}
@@ -77,10 +92,12 @@
   </section>
 
   {#if selected}
-    <ReviewDetailsDrawer
-      bind:open={creating}
-      item={{ orderId, productId: selected.productId, title: selected.title }}
-      initial={selected}
-    />
+    {@const item = {
+      orderId,
+      productId: selected.productId,
+      title: selected.title,
+    }}
+    <ReviewDetailsDrawer bind:open={creating} {item} initial={selected} />
+    <AddReviewDrawer bind:open={adding} {item} initial={selected} />
   {/if}
 {/if}

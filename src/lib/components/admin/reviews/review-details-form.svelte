@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { tick, untrack, type Snippet } from "svelte";
   import ProductsCombobox, {
     type ProductComboboxValue,
   } from "#lib/components/admin/orders/products-combobox.svelte";
@@ -13,12 +13,18 @@
     formId,
     pickProduct,
     initial,
+    children,
+    invalid = false,
     onSubmit,
   }: {
     formId: string;
     /** asks for the product first, and hands it to `onSubmit` */
     pickProduct: boolean;
     initial: ReviewDetails;
+    /** more fields, under the product. `tried` is when to show what's missing in them. */
+    children?: Snippet<[{ tried: boolean }]>;
+    /** something is missing in `children` */
+    invalid?: boolean;
     onSubmit: (details: ReviewDetails, productId: number) => void;
   } = $props();
 
@@ -51,10 +57,15 @@
 <form
   id={formId}
   class="space-y-5"
-  onsubmit={(event) => {
+  onsubmit={async (event) => {
     event.preventDefault();
+    const form = event.currentTarget;
     tried = true;
-    if (productMissing || datesReversed) return;
+    if (productMissing || datesReversed || invalid) {
+      await tick();
+      form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      return;
+    }
     onSubmit(
       {
         orderType: values.orderType,
@@ -83,6 +94,8 @@
       {/snippet}
     </FormItem>
   {/if}
+
+  {@render children?.({ tried })}
 
   <div class="grid gap-2">
     <span id="{formId}-type" class="text-sm font-medium">Order type</span>

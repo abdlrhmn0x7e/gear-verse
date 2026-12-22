@@ -102,15 +102,17 @@ export const _reviews = {
   },
 
   mutations: {
-    /** Makes a link, or replaces the order item's unused one. Undefined when that item already has its review. */
-    saveLink: async (link: NewLink) => {
-      const { token, expiresAt, orderType, confirmedOn, deliveredOn } = link;
+    /**
+     * Makes a link, or a whole review, in place of the order item's unused link. Undefined when that item already has
+     * its review.
+     */
+    create: async (link: NewLink) => {
       return db
         .insert(buyerReviews)
         .values(link)
         .onConflictDoUpdate({
           target: [buyerReviews.orderId, buyerReviews.productId],
-          set: { token, expiresAt, orderType, confirmedOn, deliveredOn },
+          set: link,
           setWhere: eq(buyerReviews.status, "INVITED"),
         })
         .returning({ id: buyerReviews.id })
