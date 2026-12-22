@@ -8,6 +8,7 @@
     FeaturedReview,
     ProductReview,
   } from "#lib/reviews/reviews.server.ts";
+  import ReviewBreakdown from "./review-breakdown.svelte";
   import ReviewCard from "./review-card.svelte";
   import ReviewSummary from "./review-summary.svelte";
 
@@ -35,6 +36,7 @@
       <div class="flex items-center gap-3">
         <ReviewSummary {...summarizeRatings(reviews)} />
       </div>
+      <ReviewBreakdown {reviews} />
     {:else}
       <p class="text-pretty text-muted-foreground">
         {otherReviews.length > 0

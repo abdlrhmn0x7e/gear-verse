@@ -424,6 +424,7 @@ logic that is not markup in `src/lib/products`. Prop names follow the legacy Rea
 | `products/quantity-stepper.svelte`           | `quantity`, `itemLabel`, `onDecrement`, `onIncrement`, `canIncrement`, `pending`              |
 | `reviews/reviews.svelte`                     | `reviews` (the product's own, newest first), `otherReviews` (featured ones, shown while it has none) |
 | `reviews/review-card.svelte`                 | `review`, `showProduct` (names and links the product), `clamp`, `class`                      |
+| `reviews/review-breakdown.svelte`            | `reviews` (at least one): a bar per star rating, 5 to 1, with how many gave it                |
 | `reviews/review-summary.svelte`              | `average`, `count` (at least one), from `summarizeRatings(reviews)` in `#lib/reviews/review.ts` |
 | `reviews/star-rating.svelte`                 | `rating`, `size`                                                                              |
 | `reviews/review-form.svelte`                 | `onSent`; posts to the action of the page it is on                                            |
